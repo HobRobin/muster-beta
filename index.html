@@ -98,6 +98,25 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .imp .field label{font-weight:700}.imp .seg button{min-height:44px;min-width:64px;font-size:16px}
 .ur{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px dashed var(--line);background:none;text-align:left;overflow-wrap:anywhere}
 .ur .hint{display:block}.ur>span:last-child{flex:none}
+/* Army builder */
+.bld .pk,.bld p{font-size:16px}.bld .pk b{font-size:18px}.bld .pk .hint{display:block}.bld .pk.no{opacity:1;border-style:dashed;color:var(--mute);cursor:not-allowed}
+.bld .cap{font-size:14px}.bld .seg{margin-top:8px}.bld .chip{min-height:44px;font-size:16px;margin-top:8px}
+.why{display:block;margin-top:2px;font-size:16px;font-weight:600;color:var(--warn)}
+.no .why{color:inherit;font-weight:400}.setup.bld h1{font-size:24px}
+.badge.ok{color:var(--ok);border-color:var(--ok);white-space:nowrap}
+.bsteps{display:flex;gap:4px;margin:8px 0 12px}
+.bsteps button{flex:1 1 auto;min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid var(--line);background:none;font-size:14px;font-weight:600;color:var(--mute)}
+.bsteps button[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
+.pbar{padding:8px 0 0;border-top:1px solid var(--line)}.pbar p{margin:0 0 6px;font-size:18px}.pbar.over p{color:var(--warn)}
+.ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ptrack i{display:block;height:100%;background:var(--ink)}.over .ptrack i{background:var(--warn)}
+.bld .stick .big{margin-top:10px}.bld .ur.in{padding-left:16px;border-left:4px solid var(--line)}.bld .ur b{font-size:16px}
+.ar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.ar>div{flex:1;min-width:0;overflow-wrap:anywhere}.ar>div>b{font-size:18px}.ar .hint{display:block}
+.ar .more{display:block;margin:0;padding:0}
+.addb{flex:none;width:76px;min-height:56px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:14px}.addb b{display:block;font-size:18px}
+.addb[aria-disabled]{border-style:dashed;color:var(--mute);cursor:not-allowed}
+.bld .step{flex:none;display:flex;align-items:center;gap:12px;font-size:18px}.bld .step .ib:disabled{opacity:.45}
+.card.bad{border-color:var(--warn)}
 .setup h1{font-size:30px;margin:6px 0 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
 .card h2{margin:0 0 6px;font-size:18px}
@@ -314,6 +333,263 @@ const FIXABLE = SECS.filter(x => x.fv).map(x => x.id);
 const SEC_ROUND = 15, SEC_GAME = 45, FIXED_CARD = 20;
 const PH = [['cmd', 'Command'], ['move', 'Move'], ['shoot', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight'], ['end', 'End']];
 
+// ================= POINTS: every Space Marines and Dark Angels unit, for the army builder =================
+// sizes: [models, points]. from and more: from this copy on, each costs this much extra. opts: weapons that cost points, each.
+// lead and sup: the units it can join as a Leader or as Support. ch: the Chapter it belongs to. for: which armies can take a detachment.
+// enh: [name, points, 1 if it is an Upgrade]. A tag may appear only once in an army.
+// POINTS START (written by tools/update-points.mjs from the official points pages; don't edit by hand)
+const POINTS = { version: '1.7',
+  dets: {
+    "Assault Brethren": {"dp":1,"disp":["Take and Hold"],"enh":[["Furious Assault",15,1],["Imperium’s Sword",30]],"tag":"Doctrines","for":["sm","da"]},
+    "Blade of Ultramar": {"dp":3,"disp":["Take and Hold","Priority Assets"],"enh":[["Armour of Antoninus",15],["Oath of Macragge",20],["Student of the Codex",20],["Veteran of Behemoth",20]],"for":["sm"]},
+    "Ceramite Sentinels": {"dp":2,"disp":["Take and Hold"],"enh":[["Castellum Omnivox",10],["Defensive Mastery",10],["Honour Indefatigable",10],["Spy-skull Data Link",10]],"for":["sm"]},
+    "Darkflight Pursuit": {"dp":1,"disp":["Reconnaissance"],"enh":[["Nightforged Battery",10,1],["Thundercowl Turbines",15,1]],"tag":"Ironstorm","for":["da"]},
+    "Deathwatch Support": {"dp":1,"disp":["Disruption"],"enh":[["Beacon Angelis",25]],"for":["sm","da"]},
+    "Devastator Brethren": {"dp":1,"disp":["Purge the Foe"],"enh":[["Honour of Vigilance",20],["Master-forged Firearms",15]],"tag":"Doctrines","for":["sm","da"]},
+    "Forgefather’s Seekers": {"dp":2,"disp":["Priority Assets"],"enh":[["Adamantine Mantle",20],["Forged in Battle",25],["Immolator",20],["War-tempered Artifice",25]],"for":["sm"]},
+    "Gauntlet Task Force": {"dp":1,"disp":["Reconnaissance"],"enh":[["Damocles-class Uplink",15],["Linebreaker Onslaught",20]],"for":["sm","da"]},
+    "Gladius Task Force": {"dp":3,"disp":["Take and Hold","Priority Assets"],"enh":[["Adept of the Codex",20],["Artificer Armour",15],["Laurels of Triumph",20],["Standard of the Emperor Ascendant",25]],"for":["sm","da"]},
+    "Gravis Linebreaker Force": {"dp":1,"disp":["Take and Hold"],"enh":[["Indefatigable Fortitude",20],["Relentless Advance",20]],"tag":"Gravis","for":["sm","da"]},
+    "Gravis Siege Force": {"dp":1,"disp":["Take and Hold"],"enh":[["Immovable Conquerors",15,1],["Narthecis Gauntlet",20]],"tag":"Gravis","for":["sm","da"]},
+    "Inner Circle Task Force": {"dp":1,"disp":["Priority Assets"],"enh":[["Champion of the Deathwing",20],["Singular Will",20]],"for":["da"]},
+    "Ironclad Champions": {"dp":1,"disp":["Priority Assets"],"enh":[["Artificer Sarcophagus",40,1],["Venerable Champion (Aura)",30,1]],"for":["sm","da"]},
+    "Ironstorm Spearhead": {"dp":1,"disp":["Purge the Foe"],"enh":[["Gunnery Honours",15,1],["Redoubtable Machine Spirit",25,1]],"tag":"Ironstorm","for":["sm","da"]},
+    "Medusa’s Wrath": {"dp":2,"disp":["Purge the Foe"],"enh":[["Adept of the Omnissiah",25],["Master of the Machine War",25],["Target Augury Web",30],["The Flesh is Weak",15]],"tag":"Ironstorm","for":["sm"]},
+    "Phobos Shadow Force": {"dp":1,"disp":["Disruption"],"enh":[["Execute and Redeploy",25],["Venator Omni-auspex",15]],"tag":"Phobos","for":["sm","da"]},
+    "Phobos Shock Force": {"dp":1,"disp":["Disruption"],"enh":[["Seal of Shrouding",15],["Venator Omni-auspex",15]],"tag":"Phobos","for":["sm","da"]},
+    "Shadowmark Talon": {"dp":2,"disp":["Disruption"],"enh":[["Blackwing Shroud",25],["Coronal Susurrant",30],["Hunter’s Instincts",25],["Umbral Raptor",15]],"tag":"Phobos","for":["sm"]},
+    "Spearpoint Task Force": {"dp":2,"disp":["Reconnaissance"],"enh":[["Chogorian Huntmaster",20,1],["Hunter’s Eye",25],["Spearpoint Paragon",25],["Stormseers’ Wisdom",15]],"for":["sm"]},
+    "Stormlance Task Force": {"dp":1,"disp":["Reconnaissance"],"enh":[["Auspex Triangulation Shrines",10,1],["Supercharged Engines",10,1]],"for":["sm","da"]},
+    "Tactical Brethren": {"dp":1,"disp":["Priority Assets"],"enh":[["Laurels of Vigilance",10],["Tactical Insight",15]],"tag":"Doctrines","for":["sm","da"]},
+    "Tacticus Attack Force": {"dp":1,"disp":["Take and Hold"],"enh":[["Martial Paragon",10],["Spearpoint War Leader",15]],"tag":"Tacticus","for":["sm","da"]},
+    "Tacticus Firestorm Force": {"dp":1,"disp":["Priority Assets"],"enh":[["Cyber-familiar",15],["Tempered in Battle (Aura)",10]],"tag":"Tacticus","for":["sm","da"]},
+    "Terminator Storm Force": {"dp":1,"disp":["Priority Assets"],"enh":[["Champion of the First Company",20],["Corporeum Reliquary",25]],"tag":"Terminator","for":["sm","da"]},
+    "Wrath of the Rock": {"dp":2,"disp":["Take and Hold"],"enh":[["Ancient Weapons",20],["Deathwing Assault",15],["Lord of the Ravenwing",15],["Tempered in Battle (Aura)",10]],"tag":"Terminator","for":["da"]}
+  },
+  units: [
+    {"n":"Adrax Agatone","sizes":[[1,90]],"ch":"Salamanders","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Infernus Squad","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Aethon Shaan","sizes":[[1,105]],"ch":"Raven Guard"},
+    {"n":"Aggressor Squad","sizes":[[3,95],[6,190]]},
+    {"n":"Ancient","sizes":[[1,40]],"sup":["Assault Intercessor Squad","Crusader Squad","Deathwatch Veterans","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad"]},
+    {"n":"Ancient in Terminator Armour","sizes":[[1,95]],"sup":["Deathwatch Terminator Squad","Deathwing Knights","Deathwing Terminator Squad","Terminator Assault Squad","Terminator Squad","Wolf Guard Terminators"]},
+    {"n":"Apothecary","sizes":[[1,45]],"sup":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Crusader Squad","Deathwatch Veterans","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad","Vanguard Veteran Squad"]},
+    {"n":"Apothecary Biologis","sizes":[[1,60]],"sup":["Aggressor Squad","Eradicator Squad with Heavy Bolters","Eradicator Squad with Melta Rifles","Heavy Intercessor Squad","Indomitor Kill Team"]},
+    {"n":"Asmodai","sizes":[[1,80]],"ch":"Dark Angels","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad"]},
+    {"n":"Assault Intercessor Squad","sizes":[[5,80],[10,160]]},
+    {"n":"Assault Intercessors with Jump Packs","sizes":[[5,90],[10,180]],"from":3,"more":10},
+    {"n":"Astraeus","sizes":[[1,550]],"from":2,"more":100},
+    {"n":"Azrael","sizes":[[1,150]],"ch":"Dark Angels","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad"]},
+    {"n":"Ballistus Dreadnought","sizes":[[1,150]],"from":3,"more":20},
+    {"n":"Belial","sizes":[[1,100]],"ch":"Dark Angels","lead":["Deathwing Knights","Deathwing Terminator Squad","Terminator Assault Squad","Terminator Squad"]},
+    {"n":"Bladeguard Ancient","sizes":[[1,70]],"sup":["Bladeguard Veteran Squad"]},
+    {"n":"Bladeguard Veteran Squad","sizes":[[3,95],[6,190]],"from":3,"more":20},
+    {"n":"Brutalis Dreadnought","sizes":[[1,160]],"from":3,"more":20},
+    {"n":"Caanok Var","sizes":[[1,110]],"ch":"Iron Hands","lead":["Terminator Assault Squad","Terminator Squad"]},
+    {"n":"Captain","sizes":[[1,90]],"lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Crusader Squad","Deathwatch Veterans","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad","Vanguard Veteran Squad","Victrix Honour Guard"]},
+    {"n":"Captain in Gravis Armour","sizes":[[1,90]],"lead":["Aggressor Squad","Eradicator Squad with Heavy Bolters","Eradicator Squad with Melta Rifles","Heavy Intercessor Squad","Indomitor Kill Team"]},
+    {"n":"Captain in Phobos Armour","sizes":[[1,75]],"lead":["Eliminator Squad","Incursor Squad","Infiltrator Squad","Reiver Squad","Scout Squad","Spectrus Kill Team","Wolf Scouts"]},
+    {"n":"Captain in Terminator Armour","sizes":[[1,90]],"lead":["Deathwatch Terminator Squad","Deathwing Knights","Deathwing Terminator Squad","Terminator Assault Squad","Terminator Squad","Wolf Guard Terminators"]},
+    {"n":"Captain on Bike","sizes":[[1,110]],"lead":["Outrider Squad","Ravenwing Black Knights"]},
+    {"n":"Captain Titus","sizes":[[1,115]],"ch":"Ultramarines","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Hellblaster Squad","Infernus Squad","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Captain with Jump Pack","sizes":[[1,90]],"lead":["Assault Intercessors with Jump Packs","Sanguinary Guard","Talonstrike Kill Team","Vanguard Veteran Squad with Jump Packs"]},
+    {"n":"Cato Sicarius","sizes":[[1,115]],"ch":"Ultramarines","lead":["Victrix Honour Guard"],"sup":["Victrix Honour Guard"]},
+    {"n":"Chaplain","sizes":[[1,60]],"lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Crusader Squad","Death Company Marines","Deathwatch Veterans","Decimus Kill Team","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad","Vanguard Veteran Squad"]},
+    {"n":"Chaplain in Terminator Armour","sizes":[[1,75]],"lead":["Deathwatch Terminator Squad","Deathwing Knights","Deathwing Terminator Squad","Terminator Assault Squad","Terminator Squad","Wolf Guard Terminators"]},
+    {"n":"Chaplain on Bike","sizes":[[1,85]],"from":3,"lead":["Outrider Squad","Ravenwing Black Knights"],"more":10},
+    {"n":"Chaplain with Jump Pack","sizes":[[1,75]],"lead":["Assault Intercessors with Jump Packs","Death Company Marines with Jump Packs","Talonstrike Kill Team","Vanguard Veteran Squad with Jump Packs"]},
+    {"n":"Chief Librarian Tigurius","sizes":[[1,115]],"ch":"Ultramarines","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Desolation Squad","Infernus Squad","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Company Heroes","sizes":[[4,135]],"from":2,"more":20},
+    {"n":"Damned Legionnaires","sizes":[[10,165]],"from":2,"more":15},
+    {"n":"Darnath Lysander","sizes":[[1,160]],"ch":"Imperial Fists","lead":["Terminator Assault Squad","Terminator Squad"]},
+    {"n":"Deathwing Knights","sizes":[[5,255]],"ch":"Dark Angels","from":3,"more":20},
+    {"n":"Deathwing Terminator Squad","sizes":[[5,190],[10,400]],"ch":"Dark Angels","from":3,"opts":[["Cyclone Missile Launcher",10],["Chainfist",5]],"more":40},
+    {"n":"Desolation Squad","sizes":[[5,140]],"from":3,"opts":[["Vengor Launcher",5]],"more":10},
+    {"n":"Drop Pod","sizes":[[1,60]],"from":4,"more":10},
+    {"n":"Eliminator Squad","sizes":[[3,85]],"from":3,"opts":[["Las Fusil",5]],"more":10},
+    {"n":"Eradicator Squad with Heavy Bolters","sizes":[[3,100],[6,215]],"from":3,"more":30},
+    {"n":"Eradicator Squad with Melta Rifles","sizes":[[3,110],[6,200]],"from":3,"more":20},
+    {"n":"Ezekiel","sizes":[[1,110]],"ch":"Dark Angels","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad"]},
+    {"n":"Firestrike Servo-Turrets","sizes":[[1,80],[2,160]]},
+    {"n":"Gladiator Lancer","sizes":[[1,160]],"from":3,"more":20},
+    {"n":"Gladiator Reaper","sizes":[[1,165]],"from":3,"more":20},
+    {"n":"Gladiator Valiant","sizes":[[1,165]],"from":3,"more":20},
+    {"n":"Heavy Intercessor Squad","sizes":[[5,115],[10,230]]},
+    {"n":"Hellblaster Squad","sizes":[[5,115],[10,230]],"from":3,"more":15},
+    {"n":"Impulsor","sizes":[[1,90]],"from":4,"opts":[["Orbital Comms Array",10],["Bellicatus Missile Array",5],["Ironhail Skytalon Array",5]],"more":10},
+    {"n":"Inceptor Squad","sizes":[[3,130],[6,260]],"from":3,"more":20},
+    {"n":"Incursor Squad","sizes":[[5,95],[10,170]],"from":3,"more":10},
+    {"n":"Infernus Squad","sizes":[[5,95],[10,190]],"from":3,"more":10},
+    {"n":"Infiltrator Squad","sizes":[[5,85],[10,150]]},
+    {"n":"Inner Circle Companions","sizes":[[3,90],[6,180]],"ch":"Dark Angels","from":3,"more":15},
+    {"n":"Intercessor Squad","sizes":[[5,80],[10,150]]},
+    {"n":"Invader ATVs","sizes":[[1,65],[2,130]],"from":3,"opts":[["Multi-melta",5]],"more":10},
+    {"n":"Invictor Tactical Warsuit","sizes":[[1,145]],"from":3,"more":15},
+    {"n":"Iron Father Feirros","sizes":[[1,105]],"ch":"Iron Hands","lead":["Aggressor Squad","Eradicator Squad with Heavy Bolters","Eradicator Squad with Melta Rifles","Heavy Intercessor Squad"]},
+    {"n":"Judiciar","sizes":[[1,50]],"sup":["Assault Intercessor Squad","Bladeguard Veteran Squad","Crusader Squad","Deathwatch Veterans","Decimus Kill Team","Fortis Kill Team","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad"]},
+    {"n":"Kaius Konorius","sizes":[[1,100]],"ch":"Ultramarines","sup":["Assault Intercessor Squad","Bladeguard Veteran Squad","Sternguard Veteran Squad","Vanguard Veteran Squad","Victrix Honour Guard"]},
+    {"n":"Kayvaan Shrike","sizes":[[1,95]],"ch":"Raven Guard","lead":["Assault Intercessors with Jump Packs","Vanguard Veteran Squad with Jump Packs"]},
+    {"n":"Kor’sarro Khan","sizes":[[1,80]],"ch":"White Scars","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Land Raider","sizes":[[1,245]],"from":2,"more":20},
+    {"n":"Land Raider Crusader","sizes":[[1,220]],"from":2,"more":20},
+    {"n":"Land Raider Redeemer","sizes":[[1,260]],"from":2,"more":20},
+    {"n":"Land Speeder","sizes":[[1,115]],"from":3,"more":10},
+    {"n":"Land Speeder Vengeance","sizes":[[1,160]],"ch":"Dark Angels","from":3,"more":15},
+    {"n":"Lazarus","sizes":[[1,80]],"ch":"Dark Angels","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad"]},
+    {"n":"Librarian","sizes":[[1,75]],"lead":["Assault Intercessor Squad","Deathwatch Veterans","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Librarian in Phobos Armour","sizes":[[1,85]],"from":3,"lead":["Eliminator Squad","Incursor Squad","Infiltrator Squad","Reiver Squad","Scout Squad","Spectrus Kill Team","Wolf Scouts"],"more":10},
+    {"n":"Librarian in Terminator Armour","sizes":[[1,80]],"lead":["Deathwatch Terminator Squad","Deathwing Knights","Deathwing Terminator Squad","Terminator Assault Squad","Terminator Squad","Wolf Guard Terminators"]},
+    {"n":"Lieutenant","sizes":[[1,50]],"sup":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Crusader Squad","Deathwatch Veterans","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Hellblaster Squad","Infernus Squad","Inner Circle Companions","Intercessor Squad","Sternguard Veteran Squad","Sword Brethren Squad"]},
+    {"n":"Lieutenant in Phobos Armour","sizes":[[1,40]],"sup":["Eliminator Squad","Incursor Squad","Infiltrator Squad","Reiver Squad","Spectrus Kill Team","Wolf Scouts"]},
+    {"n":"Lieutenant with Combi-weapon","sizes":[[1,85]]},
+    {"n":"Lion El’Jonson","sizes":[[1,385]],"ch":"Dark Angels"},
+    {"n":"Marneus Calgar","sizes":[[1,200]],"ch":"Ultramarines","lead":["Aggressor Squad","Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Eradicator Squad with Heavy Bolters","Eradicator Squad with Melta Rifles","Heavy Intercessor Squad","Infernus Squad","Intercessor Squad","Sternguard Veteran Squad","Terminator Assault Squad","Terminator Squad","Vanguard Veteran Squad","Victrix Honour Guard"]},
+    {"n":"Nephilim Jetfighter","sizes":[[1,210]],"ch":"Dark Angels"},
+    {"n":"Outrider Squad","sizes":[[3,90],[6,180]]},
+    {"n":"Ravenwing Black Knights","sizes":[[3,85],[6,170]],"ch":"Dark Angels","from":3,"more":10},
+    {"n":"Ravenwing Command Squad","sizes":[[3,135]],"ch":"Dark Angels","from":2,"sup":["Outrider Squad","Ravenwing Black Knights"],"more":20},
+    {"n":"Ravenwing Dark Talon","sizes":[[1,190]],"ch":"Dark Angels"},
+    {"n":"Ravenwing Darkshroud","sizes":[[1,110]],"ch":"Dark Angels"},
+    {"n":"Redemptor Dreadnought","sizes":[[1,180]],"from":3,"opts":[["Macro plasma incinerator",10]],"more":20},
+    {"n":"Reiver Squad","sizes":[[5,85],[10,165]]},
+    {"n":"Repulsor","sizes":[[1,200]],"from":3,"more":20},
+    {"n":"Repulsor Executioner","sizes":[[1,270]],"from":3,"opts":[["Heavy Laser Destroyer",10]],"more":20},
+    {"n":"Rhino","sizes":[[1,75]],"from":4,"more":10},
+    {"n":"Roboute Guilliman","sizes":[[1,430]],"ch":"Ultramarines"},
+    {"n":"Sammael","sizes":[[1,120]],"ch":"Dark Angels","lead":["Outrider Squad","Ravenwing Black Knights"]},
+    {"n":"Scout Squad","sizes":[[5,65],[10,120]]},
+    {"n":"Sternguard Veteran Squad","sizes":[[5,105],[10,210]],"from":3,"more":15},
+    {"n":"Storm Speeder Hailstrike","sizes":[[1,110]],"from":3,"more":10},
+    {"n":"Storm Speeder Hammerstrike","sizes":[[1,140]],"from":3,"more":15},
+    {"n":"Storm Speeder Thunderstrike","sizes":[[1,155]],"from":3,"more":15},
+    {"n":"Suboden Khan","sizes":[[1,105]],"ch":"White Scars","lead":["Outrider Squad"]},
+    {"n":"Techmarine","sizes":[[1,55]],"lead":["Assault Intercessor Squad","Crusader Squad","Decimus Kill Team","Desolation Squad","Fortis Kill Team","Intercessor Squad","Sword Brethren Squad","Vanguard Veteran Squad"]},
+    {"n":"Terminator Assault Squad","sizes":[[5,170],[10,360]],"from":3,"opts":[["Storm Shield",10]],"more":40},
+    {"n":"Terminator Squad","sizes":[[5,190],[10,400]],"from":3,"opts":[["Chainfist",5],["Cyclone Missile Launcher",10]],"more":40},
+    {"n":"Thunderhawk Gunship","sizes":[[1,850]],"from":2,"more":100},
+    {"n":"Tor Garadon","sizes":[[1,90]],"ch":"Imperial Fists","lead":["Aggressor Squad","Eradicator Squad with Heavy Bolters","Eradicator Squad with Melta Rifles","Heavy Intercessor Squad"]},
+    {"n":"Vanguard Veteran Squad with Jump Packs","sizes":[[5,100],[10,210]],"from":3,"more":20},
+    {"n":"Victrix Honour Guard","sizes":[[3,120],[6,250]],"ch":"Ultramarines","from":3,"opts":[["Banner of Macragge",15]],"more":30},
+    {"n":"Vulkan He’stan","sizes":[[1,105]],"ch":"Salamanders","lead":["Assault Intercessor Squad","Bladeguard Veteran Squad","Company Heroes","Eradicator Squad with Melta Rifles","Infernus Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]},
+    {"n":"Wardens of Ultramar","sizes":[[6,135]],"ch":"Ultramarines","sup":["Assault Intercessor Squad","Bladeguard Veteran Squad","Intercessor Squad","Sternguard Veteran Squad","Vanguard Veteran Squad"]}
+  ] };
+// POINTS END
+
+// ================= BUILDER RULES START (tests/army-builder.test.mjs runs POINTS and everything down to BUILDER RULES END) =================
+// What each unit counts as. The points pages don't say, so docs/RULES.md lists where this comes from. A unit missing here fails a test.
+const KINDS = {
+  epic: ['Adrax Agatone', 'Aethon Shaan', 'Asmodai', 'Azrael', 'Belial', 'Caanok Var', 'Captain Titus', 'Cato Sicarius', 'Chief Librarian Tigurius', 'Darnath Lysander', 'Ezekiel', 'Iron Father Feirros', 'Kaius Konorius', 'Kayvaan Shrike', 'Kor’sarro Khan', 'Lazarus', 'Lion El’Jonson', 'Marneus Calgar', 'Roboute Guilliman', 'Sammael', 'Suboden Khan', 'Tor Garadon', 'Vulkan He’stan', 'Wardens of Ultramar'],
+  char: ['Ancient', 'Ancient in Terminator Armour', 'Apothecary', 'Apothecary Biologis', 'Bladeguard Ancient', 'Captain', 'Captain in Gravis Armour', 'Captain in Phobos Armour', 'Captain in Terminator Armour', 'Captain on Bike', 'Captain with Jump Pack', 'Chaplain', 'Chaplain in Terminator Armour', 'Chaplain on Bike', 'Chaplain with Jump Pack', 'Judiciar', 'Librarian', 'Librarian in Phobos Armour', 'Librarian in Terminator Armour', 'Lieutenant', 'Lieutenant in Phobos Armour', 'Lieutenant with Combi-weapon', 'Ravenwing Command Squad', 'Techmarine'],
+  line: ['Assault Intercessor Squad', 'Heavy Intercessor Squad', 'Intercessor Squad'],
+  inf: ['Aggressor Squad', 'Assault Intercessors with Jump Packs', 'Bladeguard Veteran Squad', 'Company Heroes', 'Damned Legionnaires', 'Deathwing Knights', 'Deathwing Terminator Squad', 'Desolation Squad', 'Eliminator Squad', 'Eradicator Squad with Heavy Bolters', 'Eradicator Squad with Melta Rifles', 'Hellblaster Squad', 'Inceptor Squad', 'Incursor Squad', 'Infernus Squad', 'Infiltrator Squad', 'Inner Circle Companions', 'Reiver Squad', 'Scout Squad', 'Sternguard Veteran Squad', 'Terminator Assault Squad', 'Terminator Squad', 'Vanguard Veteran Squad with Jump Packs', 'Victrix Honour Guard'],
+  veh: ['Astraeus', 'Ballistus Dreadnought', 'Brutalis Dreadnought', 'Firestrike Servo-Turrets', 'Gladiator Lancer', 'Gladiator Reaper', 'Gladiator Valiant', 'Invader ATVs', 'Invictor Tactical Warsuit', 'Land Raider', 'Land Raider Crusader', 'Land Raider Redeemer', 'Land Speeder', 'Land Speeder Vengeance', 'Nephilim Jetfighter', 'Outrider Squad', 'Ravenwing Black Knights', 'Ravenwing Dark Talon', 'Ravenwing Darkshroud', 'Redemptor Dreadnought', 'Repulsor', 'Repulsor Executioner', 'Storm Speeder Hailstrike', 'Storm Speeder Hammerstrike', 'Storm Speeder Thunderstrike', 'Thunderhawk Gunship'],
+  trans: ['Drop Pod', 'Impulsor', 'Rhino']
+};
+const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, list]) => list.map(n => [n, k])));
+// Detachments that belong to one Chapter. The other Chapters can't be in the same army.
+const DET_CHAPTER = { 'Blade of Ultramar': 'Ultramarines', 'Ceramite Sentinels': 'Imperial Fists', 'Forgefather’s Seekers': 'Salamanders', 'Medusa’s Wrath': 'Iron Hands', 'Shadowmark Talon': 'Raven Guard', 'Spearpoint Task Force': 'White Scars' };
+const ARMY_TYPES = { da: { n: 'Dark Angels', faction: 'Space Marines · Dark Angels' }, sm: { n: 'Space Marines', faction: 'Space Marines' } };
+// Core rules 25.03. each: how many units with the same datasheet. Battleline and Dedicated Transports get double, named characters one.
+const BATTLES = { 1000: { n: 'Incursion', dp: 2, enh: 2, each: 2 }, 2000: { n: 'Strike Force', dp: 3, enh: 4, each: 3 } };
+const PRICE = Object.fromEntries(POINTS.units.map(p => [p.n, p]));
+
+// A build: { army, limit, dets, disp, units: [{ id, n, models, opts, enh, warlord }], attach: { leader id: unit id } }
+const newBuild = () => ({ army: 'da', limit: 2000, name: '', dets: [], disp: '', units: [], attach: {} });
+const isHero = n => KIND[n] === 'epic' || KIND[n] === 'char';
+const forArmy = (b, n) => PRICE[n].ch !== 'Dark Angels' ? b.army === 'sm' || !PRICE[n].ch : b.army === 'da';
+const copyLimit = (b, n) => KIND[n] === 'epic' ? 1 : BATTLES[b.limit].each * (KIND[n] === 'line' || KIND[n] === 'trans' ? 2 : 1);
+const copies = (b, n) => b.units.filter(u => u.n === n);
+const chaptersIn = b => [...new Set([...b.units.map(u => PRICE[u.n].ch), ...b.dets.map(n => DET_CHAPTER[n])].filter(Boolean))];
+const enhList = b => { const seen = new Set(); return b.dets.flatMap(d => POINTS.dets[d].enh.map(([n, pts, up]) => ({ n, pts, up: !!up, det: d }))).filter(e => !seen.has(e.n) && seen.add(e.n)); };
+const enhOf = (b, u) => u.enh ? enhList(b).find(e => e.n === u.enh) : null;
+// Later copies of some units cost more, so the price depends on the unit's place among its copies.
+function costOf(b, u) {
+  const p = PRICE[u.n], nth = copies(b, u.n).indexOf(u) + 1;
+  return p.sizes.find(s => s[0] === u.models)[1] + (p.from && nth >= p.from ? p.more : 0)
+    + (p.opts || []).reduce((t, [n, pts]) => t + pts * (u.opts[n] || 0), 0) + (enhOf(b, u)?.pts || 0);
+}
+const totalOf = b => b.units.reduce((t, u) => t + costOf(b, u), 0);
+const nextPrice = (b, n) => { const p = PRICE[n]; return p.sizes[0][1] + (p.from && copies(b, n).length + 1 >= p.from ? p.more : 0); };
+const dpUsed = b => b.dets.reduce((t, n) => t + POINTS.dets[n].dp, 0);
+
+// One Leader and one Support can join the same unit (24.22). Some characters can be either.
+const rolesOf = n => ['lead', 'sup'].filter(k => PRICE[n]?.[k]);
+const canJoin = (n, body) => rolesOf(n).filter(k => PRICE[n][k].includes(body));
+function joinsFit(names, body) {
+  const r = names.map(n => canJoin(n, body));
+  return r.length === 1 ? r[0].length > 0 : r.length === 2 && r[0].some(x => r[1].some(y => x !== y));
+}
+const joinedTo = (b, id) => b.units.filter(u => b.attach[u.id] === id);
+// Units in this army that a character could join, each with the reason when it can't.
+function joinChoices(b, u) {
+  return b.units.filter(x => x !== u && canJoin(u.n, x.n).length).map(x => {
+    const others = joinedTo(b, x.id).filter(o => o !== u);
+    return { u: x, why: joinsFit([...others.map(o => o.n), u.n], x.n) ? twoEnh([...others, u, x]) : 'already has ' + others.map(o => o.n).join(' and ') };
+  });
+}
+// An attached unit can have one enhancement between all its members (25.04).
+const twoEnh = us => us.filter(u => u.enh).length > 1 ? 'would have two enhancements' : '';
+
+// Each of these returns the reason something can't be picked, or nothing when it can.
+function detWhy(b, n) {
+  const d = POINTS.dets[n], others = b.dets.filter(x => x !== n), left = BATTLES[b.limit].dp - others.reduce((t, x) => t + POINTS.dets[x].dp, 0);
+  if (!d.for.includes(b.army)) return 'Not for ' + ARMY_TYPES[b.army].n;
+  const twin = d.tag && others.find(x => POINTS.dets[x].tag === d.tag);
+  if (twin) return `Can’t be combined with ${twin}. Both are tagged Unique: ${d.tag}`;
+  const other = DET_CHAPTER[n] && chaptersIn({ ...b, dets: others }).find(c => c !== DET_CHAPTER[n]);
+  if (other) return `For ${DET_CHAPTER[n]}. Your army already has ${other}`;
+  if (d.dp > left && !(d.dp === 3 && b.limit === 1000 && !others.length)) return `Needs ${d.dp} Detachment Point${d.dp === 1 ? '' : 's'}, you have ${Math.max(0, left)} left`;
+  return '';
+}
+function addWhy(b, n) {
+  if (!forArmy(b, n)) return 'Not for ' + ARMY_TYPES[b.army].n;
+  const other = PRICE[n].ch && chaptersIn(b).find(c => c !== PRICE[n].ch);
+  if (other) return `${PRICE[n].ch} only. Your army already has ${other}`;
+  const max = copyLimit(b, n);
+  return copies(b, n).length < max ? '' : KIND[n] === 'epic' ? 'Already in your army. There is only one' : `You have ${max}, the most allowed`;
+}
+function enhWhy(b, u, e) {
+  if (KIND[u.n] === 'epic') return 'Named characters can’t have one';
+  if (!e.up && !isHero(u.n)) return 'Characters only';
+  const others = b.units.filter(x => x !== u && x.enh), same = others.filter(x => x.enh === e.n);
+  if (same.length >= (e.up ? 3 : 1)) return e.up ? 'Already on three units' : 'Already on ' + same[0].n;
+  if (!same.length && new Set(others.map(x => x.enh)).size >= BATTLES[b.limit].enh) return `Your army has ${BATTLES[b.limit].enh}, the most allowed`;
+  const body = b.attach[u.id] || u.id, mate = b.units.find(x => x !== u && x.enh && (x.id === body || b.attach[x.id] === body));
+  return mate ? `${mate.n}, in the same unit, already has one` : '';
+}
+// Everything that stops the army being legal, as { step, id, text }. An empty list means it follows every rule Muster knows.
+function problemsIn(b) {
+  const out = [], add = (step, text, id) => out.push({ step, text, id }), size = BATTLES[b.limit], total = totalOf(b);
+  if (!b.dets.length) add(1, 'Pick at least one detachment.');
+  b.dets.forEach((n, i) => { const why = detWhy({ ...b, dets: b.dets.slice(0, i + 1), units: [] }, n); if (why) add(1, `${n}: ${why}.`); });
+  if (!b.units.length) add(2, 'Add some units.');
+  if (total > b.limit) add(2, `You are ${total - b.limit} points over the limit.`);
+  if (chaptersIn(b).length > 1) add(2, `Units and detachments from more than one Chapter: ${chaptersIn(b).join(', ')}. Keep one.`);
+  [...new Set(b.units.map(u => u.n))].forEach(n => {
+    if (!forArmy(b, n)) add(2, `${n} can’t be in a ${ARMY_TYPES[b.army].n} army.`, copies(b, n)[0].id);
+    const have = copies(b, n).length, max = copyLimit(b, n); if (have > max) add(2, `${n}: you have ${have} and the most allowed is ${max}.`, copies(b, n)[max].id);
+  });
+  const lords = b.units.filter(u => u.warlord && isHero(u.n));
+  if (b.units.length && !b.units.some(u => isHero(u.n))) add(2, 'Add a Character to be your Warlord.');
+  else if (b.units.length && lords.length !== 1) add(2, 'Pick one Character to be your Warlord.', b.units.find(u => isHero(u.n)).id);
+  b.units.forEach(u => {
+    const roles = rolesOf(u.n), body = b.units.find(x => x.id === b.attach[u.id]);
+    if (roles.length === 1 && roles[0] === 'sup' && !body) add(2, `${u.n} is a Support unit and must join another unit.`, u.id);
+    if (body && !canJoin(u.n, body.n).length) add(2, `${u.n} can’t join ${body.n}.`, u.id);
+    if (u.enh) { const e = enhOf(b, u), why = e ? enhWhy(b, u, e) : 'It isn’t in the detachments you picked'; if (why) add(2, `${u.n} can’t take ${u.enh}. ${why}.`, u.id); }
+  });
+  b.units.forEach(x => { const j = joinedTo(b, x.id); if (j.length && j.every(o => canJoin(o.n, x.n).length) && !joinsFit(j.map(o => o.n), x.n)) add(2, `${x.n} can have one Leader and one Support, not ${j.map(o => o.n).join(' and ')}.`, j[j.length - 1].id); });
+  return out;
+}
+const dispsOf = b => [...new Set(b.dets.flatMap(n => POINTS.dets[n].disp))];
+// The finished build → the same shape an imported list has, so the rest of the app needs no second version of anything.
+// built keeps the choices, so the army can be opened in the builder again.
+function armyFromBuild(b, keyFor) {
+  const units = b.units.map(u => ({ id: u.id, key: keyFor(u.n), name: u.n, pts: costOf(b, u), models: u.models, char: isHero(u.n), warlord: !!u.warlord, enh: u.enh || '', gear: [], opts: Object.entries(u.opts).filter(([, c]) => c).map(([n, c]) => ({ n, c })) }));
+  const total = totalOf(b), det = b.dets.length > 1 ? b.dets.slice(0, -1).join(', ') + ' and ' + b.dets[b.dets.length - 1] : b.dets[0] || '';
+  return { name: b.name || '', faction: ARMY_TYPES[b.army].faction, det, disp: b.disp || (dispsOf(b).length === 1 ? dispsOf(b)[0] : ''), limit: b.limit, total, units, attach: { ...b.attach }, unread: [], notes: [], built: structuredClone(b) };
+}
+// ================= BUILDER RULES END =================
+
 // ================= LIST READER START (tests/list-reader.test.mjs runs everything down to LIST READER END) =================
 // Turns a list copied as text from an army builder into plain data. It never guesses silently:
 // a line it can't place goes in unread, and a number it isn't sure of stays null so the player is asked.
@@ -472,9 +748,9 @@ const weaponName = w => plain(w.n.split(' · ')[0].replace(/\(.*\)/, ''));
 // One unit's datasheet as this list has it: only the weapons it was given, and anything without data named in extra.
 function sheetOf(u) {
   const d = u.key && UNITS[u.key], gear = u.gear || [], names = gear.map(g => plain(g.n));
-  if (!d) return { name: u.name, pts: u.pts, models: u.models, kw: u.char ? ['CHARACTER'] : [], st: null, w: [], ab: [], extra: gear.map(g => g.n), unknown: true, ok: true };
+  if (!d) return { name: u.name, pts: u.pts, models: u.models, kw: u.char ? ['CHARACTER'] : [], st: null, w: [], ab: [], extra: [...gear, ...(u.opts || [])].map(g => g.n), unknown: true, ok: true };
   const has = new Set([...d.w.map(weaponName), ...d.ab.map(a => plain(a[0]))]);
-  return { ...d, pts: u.pts ?? d.pts, models: u.models ?? d.models, w: gear.length ? d.w.filter(w => names.includes(weaponName(w))) : d.w, extra: gear.filter(g => !has.has(plain(g.n))).map(g => g.n) };
+  return { ...d, pts: u.pts ?? d.pts, models: u.models ?? d.models, w: gear.length ? d.w.filter(w => names.includes(weaponName(w))) : d.w, extra: [...gear, ...(u.opts || [])].filter(g => !has.has(plain(g.n))).map(g => g.n) };
 }
 function detInfo(raw) {
   const known = DETS.filter(d => plain(raw).includes(plain(d)));
@@ -598,7 +874,7 @@ let MINE, THEIRS = null; // both armies, worked out from SETUP by syncArmies()
 let SETUP = defaultSetup(), LOG = [], TURNS = turnsFor(SETUP), ui = { ph: 'cmd', open: null, sheet: null, pick: null, view: 'setup' };
 let db = null, uid = null, saveTimer = null;
 const state = () => LOG.reduce(reduce, init(SETUP));
-const LS = 'muster.game.v1', LS_IMPORT = 'muster.import.v1';
+const LS = 'muster.game.v1', LS_IMPORT = 'muster.import.v1', LS_BUILD = 'muster.build.v1';
 syncArmies();
 function persist() {
   const doc = { setup: SETUP, log: LOG, v: 1 };
@@ -721,7 +997,7 @@ function unitLink(g) { return `<button type="button" class="lnk" data-a="sheet" 
 const known = u => !!(u.key && UNITS[u.key]);
 const listGap = a => { const d = detInfo(a.det || ''), f = joinArmy(a).fac; return { fac: !!f, det: d }; };
 const sizeText = u => [u.models == null ? 'models?' : u.models + (u.models === 1 ? ' model' : ' models'), u.pts == null ? 'points?' : u.pts + ' pts'].join(' · ');
-function startImport(side) { const cur = SETUP[side === 'you' ? 'army' : 'opp']; ui.imp = { side, step: cur ? 'check' : 'paste', text: '', army: cur ? structuredClone(cur) : null, open: null, err: '' }; ui.view = 'import'; saveImport(); }
+function startImport(side) { const had = SETUP[side === 'you' ? 'army' : 'opp'], cur = had?.built ? null : had; ui.imp = { side, step: cur ? 'check' : 'paste', text: '', army: cur ? structuredClone(cur) : null, open: null, err: '' }; ui.view = 'import'; saveImport(); }
 // Kept while you work on it, because phones often reload the page when you switch to another app to copy the list.
 function saveImport() { try { ui.imp ? localStorage.setItem(LS_IMPORT, JSON.stringify(ui.imp)) : localStorage.removeItem(LS_IMPORT); } catch (e) {} }
 function viewImport() {
@@ -767,16 +1043,148 @@ function unitForm(u, a) {
    <div class="two"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
   </div></div>`;
 }
+// ---- Army builder. ui.bld = { b (the build), step, add, cat, only, open, info, wipe }. The rules it follows are in BUILDER RULES.
+const BSTEPS = ['Army', 'Detachments', 'Units', 'Check'];
+const CATS = [['hero', 'Characters'], ['line', 'Battleline'], ['inf', 'Other infantry'], ['veh', 'Bikes and vehicles'], ['trans', 'Transports']];
+const CAT_HINT = {
+  hero: 'Heroes who lead your units. One of them is your Warlord. Most can join a squad, as its Leader or as Support.',
+  line: 'Core troops. You can bring twice as many of each as of other units.',
+  inf: 'Specialists on foot.', veh: 'Everything on wheels, legs or wings.',
+  trans: 'They carry infantry. Each must start the game with a unit inside, or it is destroyed.'
+};
+const rulesFor = n => byName.get(plain(n)) || '';
+const catOf = n => isHero(n) ? 'hero' : KIND[n];
+const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// Kept in the browser as you go, like an import. on: the builder was on screen, so a reload comes back to it.
+const readDraft = () => { try { return JSON.parse(localStorage.getItem(LS_BUILD) || 'null'); } catch (e) { return null; } };
+function saveDraft(on = true) { try { ui.bld ? localStorage.setItem(LS_BUILD, JSON.stringify({ v: 1, b: ui.bld.b, step: ui.bld.step, on })) : localStorage.removeItem(LS_BUILD); } catch (e) {} }
+// A draft from an older points version can name something that no longer exists. Those parts are dropped, and the player is told.
+function openDraft(d) {
+  const b = Object.assign(newBuild(), d.b), lost = [];
+  b.dets = b.dets.filter(n => POINTS.dets[n] || (lost.push(n), false));
+  b.units = b.units.filter(u => PRICE[u.n] || (lost.push(u.n), false));
+  b.units.forEach(u => { const p = PRICE[u.n]; if (!p.sizes.some(s => s[0] === u.models)) { lost.push(u.n + ' at ' + many(u.models, 'model')); u.models = p.sizes[0][0]; } });
+  Object.keys(b.attach).forEach(l => { if (![l, b.attach[l]].every(id => b.units.some(u => u.id === id))) delete b.attach[l]; });
+  return { b, step: Math.min(3, d.step || 0), lost };
+}
+function startBuild() {
+  const draft = readDraft(), built = SETUP.army?.built;
+  ui.bld = draft ? openDraft(draft) : built ? openDraft({ b: structuredClone(built), step: 2 }) : { b: newBuild(), step: 0 };
+  ui.view = 'build'; saveDraft();
+}
+function pointsBar(b) {
+  const t = totalOf(b), over = t - b.limit;
+  return `<div class="pbar${over > 0 ? ' over' : ''}"><p role="status"><b>${t}</b> of ${b.limit} points · <b>${over > 0 ? over + ' over' : -over + ' left'}</b></p><div class="ptrack"><i style="width:${Math.min(100, t / b.limit * 100)}%"></i></div></div>`;
+}
+function viewBuild() {
+  const m = ui.bld, b = m.b, size = BATTLES[b.limit];
+  if (m.add) return viewPicker(m, b) + (m.info ? infoSheet(m.info) : '');
+  const probs = problemsIn(b), pick = (on, a, title, text) => `<button type="button" class="pk${on ? ' go' : ''}" aria-pressed="${on}" ${a}><b>${on ? '✓ ' : ''}${title}</b><span class="hint">${text}</span></button>`;
+  let h = '';
+  if (m.step === 0) h = `<p>Pick what you play and how big the game is. You can change both later.</p>
+   <div class="card"><h2>Army</h2>
+    ${pick(b.army === 'da', 'data-a="bArmy" data-k="da"', 'Dark Angels', 'All Space Marines units, plus the Deathwing, the Ravenwing and Dark Angels characters.')}
+    ${pick(b.army === 'sm', 'data-a="bArmy" data-k="sm"', 'Space Marines', 'All Space Marines units, plus the characters of one other Chapter, such as the Ultramarines.')}</div>
+   <div class="card"><h2>Battle size</h2><p class="hint">Agree this with your opponent. Every unit costs points, and both armies share the same limit.</p>
+    ${Object.entries(BATTLES).map(([l, s]) => pick(b.limit === +l, `data-a="bSize" data-k="${l}"`, `${s.n} · ${l} points`, l === '1000' ? 'A smaller, shorter game. Good for learning.' : 'The usual size for a full game.')).join('')}</div>
+   <div class="card"><h2>Name</h2><div class="field"><label for="b-name">List name</label><input id="b-name" type="text" maxlength="40" value="${esc(b.name)}" data-a="bName" placeholder="Optional"></div></div>
+   ${b.units.length || b.dets.length ? `<button type="button" class="big alt" data-a="bWipe">${m.wipe ? 'Tap again to clear every choice' : 'Start again'}</button>` : ''}`;
+  if (m.step === 1) {
+    const left = size.dp - dpUsed(b), disps = dispsOf(b), all = Object.keys(POINTS.dets).filter(n => POINTS.dets[n].for.includes(b.army) || b.dets.includes(n));
+    all.sort((x, y) => (DETS.includes(y) - DETS.includes(x)) || x.localeCompare(y));
+    h = `<p>A detachment is your army’s way of fighting. It gives you a special rule, Stratagems and enhancements.</p>
+     <p><b>${left < 0 ? 'A 3-point detachment on its own is allowed at this size.' : `${left} of ${size.dp} Detachment Points left.`}</b> You can take one detachment or combine smaller ones.</p>
+     <p class="hint">Muster has the rules for ${all.filter(n => DETS.includes(n)).join(' and ') || 'none of these yet'}. For the others, read the detachment’s rule in your book or the Warhammer app before you choose.</p>
+     ${disps.length > 1 ? `<div class="card"><h2>Force Disposition</h2><p class="hint">Your detachments offer more than one. Pick the one you will use.</p><div class="seg">${disps.map(x => btn(x, b.disp === x, `data-a="bDisp" data-k="${esc(x)}"`)).join('')}</div></div>` : ''}
+     ${all.map(n => { const d = POINTS.dets[n], on = b.dets.includes(n), why = on ? '' : detWhy(b, n);
+       return `<button type="button" class="pk${on ? ' go' : why ? ' no' : ''}" aria-pressed="${on}" ${why ? 'aria-disabled="true" ' : ''}data-a="bDet" data-k="${esc(n)}"><b>${on ? '✓ ' : ''}${esc(n)}</b> · ${many(d.dp, 'point')}${DETS.includes(n) ? ' <span class="badge ok">rules in Muster</span>' : ''}<span class="hint">${esc(d.disp.join(' or '))}${DET_CHAPTER[n] ? ' · ' + DET_CHAPTER[n] : ''}${d.tag ? ' · Unique: ' + esc(d.tag) : ''}</span>${n === 'Deathwatch Support' ? '<span class="hint">Allows Deathwatch units, which this builder doesn’t have yet.</span>' : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`; }).join('')}`;
+  }
+  if (m.step === 2) {
+    const row = u => { const body = b.units.find(x => x.id === b.attach[u.id]), bad = probs.filter(p => p.id === u.id), roles = rolesOf(u.n);
+      return `<button type="button" class="ur${body ? ' in' : ''}" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><span><b>${esc(u.n)}</b>${u.warlord ? ' <span class="badge ok">Warlord</span>' : ''}<span class="hint">${[many(u.models, 'model'), u.enh && esc(u.enh), body ? 'joins ' + esc(body.n) : roles.length ? 'on their own' : ''].filter(Boolean).join(' · ')}</span>${bad.map(p => `<span class="why">${esc(p.text)}</span>`).join('')}</span><span><b>${costOf(b, u)}</b> <span class="lnk">Change</span></span></button>`; };
+    const group = us => us.map(u => row(u) + joinedTo(b, u.id).map(row).join('')).join(''), free = b.units.filter(u => !b.attach[u.id]);
+    h = `${b.units.length ? '' : `<p>Start with a Character to be your Warlord and a squad for them to lead. Then add units until the points run out.</p>`}
+     <button type="button" class="big" data-a="bAdd">Add units</button>
+     ${CATS.map(([k, l]) => { const us = free.filter(u => catOf(u.n) === k); return us.length ? `<div class="card"><h2>${l}</h2>${group(us)}</div>` : ''; }).join('')}`;
+  }
+  if (m.step === 3) {
+    const lord = b.units.find(u => u.warlord), gaps = b.units.filter(u => !rulesFor(u.n)), rides = b.units.filter(u => KIND[u.n] === 'trans'), left = b.limit - totalOf(b), look = [];
+    if (dispsOf(b).length > 1 && !dispsOf(b).includes(b.disp)) look.push('Your detachments offer more than one Force Disposition. Pick one in step 2.');
+    if (left >= 50) look.push(`You have ${left} points left. That is allowed, but another unit would fit.`);
+    const loose = b.units.filter(u => PRICE[u.n].lead && !b.attach[u.id]); if (loose.length) look.push(`On their own: ${loose.map(u => u.n).join(', ')}. That is allowed, but Characters are safer inside a unit.`);
+    if (rides.length) look.push(`${rides.map(u => u.n).join(', ')}: each must start the game with a unit inside.`);
+    if (b.units.some(u => KIND[u.n] === 'epic' && !u.warlord)) look.push('Some named characters must be the Warlord if you bring them. Check their datasheets.');
+    if (b.units.some(u => u.enh)) look.push('Each enhancement says who can take it. Muster doesn’t have those limits, so check yours.');
+    if (b.dets.some(n => !DETS.includes(n))) look.push('Some detachments list units you must or can’t include. Check ' + b.dets.filter(n => !DETS.includes(n)).join(' and ') + '.');
+    if (b.units.some(u => (PRICE[u.n].opts || []).length)) look.push('Check on the datasheet how many of each paid weapon a unit can take.');
+    h = `${probs.length ? `<div class="card bad"><h2>To fix · ${probs.length}</h2>${probs.map(p => `<button type="button" class="ur" data-a="bFix" data-i="${p.step}" data-id="${p.id || ''}"><span>${esc(p.text)}</span><span class="lnk">Fix</span></button>`).join('')}</div>`
+      : `<div class="card"><h2>✓ Follows the army-building rules Muster knows</h2><p class="hint">Checked against official points and core rules, version ${POINTS.version}.</p></div>`}
+     ${look.length ? `<div class="card"><h2>Worth a look</h2><ul>${look.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+     <div class="card"><h2>${esc(b.name || ARMY_TYPES[b.army].n)}</h2>
+      ${[['Battle size', size.n], ['Detachments', b.dets.join(', ') || 'None yet'], ['Warlord', lord ? lord.n : 'None yet'], ['Units', b.units.length], ['Rules in Muster', `${b.units.length - gaps.length} of ${b.units.length} units`]].map(([k, v]) => `<div class="unitline"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
+      ${gaps.length ? `<p class="hint">Keep the datasheets for these to hand: ${esc([...new Set(gaps.map(u => u.n))].join(', '))}. In the game Muster tracks them, but can’t remind you of their rules.</p>` : ''}</div>`;
+  }
+  const next = m.step < 3 ? `<button type="button" class="big" data-a="bStep" data-i="${m.step + 1}">Next: ${BSTEPS[m.step + 1]} ›</button>` : `<button type="button" class="big" data-a="bUse"${b.units.length ? '' : ' disabled'}>${probs.length ? 'Use it anyway ›' : 'Use this army ›'}</button>`;
+  return `<div class="setup imp bld"><div class="shead"><h1>Build your army</h1><button type="button" class="more" data-a="bLeave">Save and leave</button></div>
+   <nav aria-label="Builder steps" class="bsteps">${BSTEPS.map((n, i) => `<button type="button" data-a="bStep" data-i="${i}"${i === m.step ? ' aria-current="step"' : ''}>${i + 1}. ${n}</button>`).join('')}</nav>
+   ${m.lost?.length ? `<div class="warnbox" role="alert">The official points changed since you saved this. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
+   ${h}
+   <div class="stick">${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
+  </div>${m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
+}
+function viewPicker(m, b) {
+  const list = POINTS.units.filter(p => catOf(p.n) === m.cat && forArmy(b, p.n) && (!m.only || rulesFor(p.n))), left = b.limit - totalOf(b);
+  return `<div class="setup imp bld"><h1>Add units</h1>
+   <div class="seg cats" role="group" aria-label="Kind of unit">${CATS.map(([k, l]) => btn(l, m.cat === k, `data-a="bCat" data-k="${k}"`)).join('')}</div>
+   <p class="hint">${CAT_HINT[m.cat]}</p>
+   <button type="button" class="chip${m.only ? ' on' : ''}" aria-pressed="${!!m.only}" data-a="bOnly">${m.only ? '✓ ' : ''}Only units with rules in Muster</button>
+   ${list.length ? '' : '<p>None here yet. Turn off the filter to see the rest.</p>'}
+   ${list.map(p => { const why = addWhy(b, p.n), have = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), known = rulesFor(p.n);
+     const mates = [...new Set(b.units.filter(u => canJoin(p.n, u.n).length).map(u => u.n))];
+     const joins = roles.length ? `${roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : 'Support, must join a unit'}. ${mates.length ? 'Can join your ' + mates.join(', ') + '.' : b.units.some(u => !isHero(u.n)) ? 'Nothing in your army for them to join yet.' : ''}` : '';
+     return `<div class="ar"><div><b>${esc(p.n)}</b>${have ? ` <span class="badge ok">${have} in army</span>` : ''}
+      <span class="hint">${p.sizes.map(s => s[0]).join(' or ')} model${p.sizes.length === 1 && p.sizes[0][0] === 1 ? '' : 's'}${p.ch ? ' · ' + esc(p.ch) : ''}${p.from && have + 1 < p.from ? ` · +${p.more} each from number ${p.from}` : ''}</span>
+      ${joins ? `<span class="hint">${esc(joins)}</span>` : ''}${why ? `<span class="why">${esc(why)}.</span>` : cost > left ? `<span class="why">${cost - left} points over if you add it.</span>` : ''}
+      ${known ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(p.n)}" aria-label="Datasheet, ${esc(p.n)}">Datasheet</button>` : ''}</div>
+      <button type="button" class="addb" data-a="bPick" data-k="${esc(p.n)}"${why ? ' aria-disabled="true"' : ''} aria-label="Add ${esc(p.n)}, ${cost} points"><b>${cost}</b>Add</button></div>`; }).join('')}
+   <div class="stick">${pointsBar(b)}<button type="button" class="big" data-a="bAddDone">Done · ${many(b.units.length, 'unit')}</button></div></div>`;
+}
+function infoSheet(n) {
+  return `<div class="sheet" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(n)}" data-a="noop"><div class="shead"><h2>${esc(n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>${unitBody(sheetOf({ key: rulesFor(n), name: n, gear: [] }))}</div></div>`;
+}
+// One unit in the army: its size, paid weapons, who it joins, enhancement and Warlord.
+function buildSheet(u, b) {
+  if (!u) return '';
+  const p = PRICE[u.n], nth = copies(b, u.n).indexOf(u) + 1, hero = isHero(u.n), extra = p.from && nth >= p.from ? p.more : 0, enhs = KIND[u.n] === 'epic' ? [] : enhList(b).filter(e => e.up || hero), roles = rolesOf(u.n), joins = joinChoices(b, u), more = addWhy(b, u.n);
+  const pick = (on, why, a, title, right = '') => `<button type="button" class="pk${on ? ' go' : why ? ' no' : ''}" aria-pressed="${on}" ${why && !on ? 'aria-disabled="true" ' : ''}${a}><b>${on ? '✓ ' : ''}${esc(title)}</b>${right}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
+  return `<div class="sheet imp bld" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(u.n)}" data-a="noop">
+   <div class="shead"><h2>${esc(u.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
+   <p role="status"><b>${costOf(b, u)} points</b>${extra ? ` · includes +${extra}, because it is number ${nth} of these in your army` : ''}</p>
+   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="seg">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : ''}
+   ${hero ? `<div class="cap">Warlord</div><p class="hint">Your army’s commander. If they carry the Transhuman Strategist rule, you gain an extra Command Point each battle round.</p>${pick(!!u.warlord, '', 'data-a="bLord"', u.warlord ? 'This is your Warlord' : 'Make this your Warlord')}` : ''}
+   ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
+     ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, j.u.n + (copies(b, j.u.n).length > 1 ? ' ' + (copies(b, j.u.n).indexOf(j.u) + 1) : ''), ` · ${many(j.u.models, 'model')}`)).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
+   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint"> · ${pts} points each</span></span><span class="step"><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"${c ? '' : ' disabled'}>−</button><b>${c}</b><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"${c < u.models ? '' : ' disabled'}>+</button></span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
+   ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">A one-off extra from your detachments. Read who can take it before you choose.</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, ` · ${e.pts} points<span class="hint">${esc(e.det)}${e.up ? ' · Upgrade' : ''}</span>`)).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
+   ${rulesFor(u.n) ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(u.n)}">Datasheet</button>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
+   <div class="two"><button type="button" class="big alt" data-a="bDrop">Remove</button><button type="button" class="big alt" data-a="bTwin"${more ? ' disabled' : ''}>Add another</button></div>
+   <button type="button" class="big" data-a="bClose">Done</button>
+  </div></div>`;
+}
+function buildButton() {
+  const d = readDraft(), pts = d ? totalOf(openDraft(d).b) : 0;
+  return `<button type="button" class="big" data-a="build">${d ? `Carry on building · ${pts} points` : SETUP.army?.built ? 'Change this army' : 'Build an army'}</button>`;
+}
 // Both armies on the first setup step.
 function armyCard(a, side) {
   const mine = side === 'you', open = ui.list === side, no = a.units.filter(u => !known(u)), locked = mine && LOG.length;
   return `<div class="card"><h2>${mine ? 'Your' : 'Their'} army${a.name ? ' · ' + esc(a.name) : ''}</h2>
    <p class="hint">${[a.faction, a.det.raw].filter(Boolean).map(esc).join(' · ') || 'Faction not given'}</p>
    <p>${a.units.length} units · ${a.pts} pts${no.length ? ` · <b>${no.length} without rules in Muster</b>` : ''}</p>
-   ${mine && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. Trim the list in your army builder.</div>` : ''}
+   ${mine && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. ${a.built ? 'Change the army to bring it down.' : 'Trim the list in your army builder.'}</div>` : ''}
    <button type="button" class="more" aria-expanded="${open}" data-a="showList" data-k="${side}">${open ? 'Hide the units' : 'Show the units'}</button>
    ${open ? a.units.map(u => `<div class="unitline"><span>${esc(u.label)} ${known(u) ? '' : '<span class="badge">no rules yet</span>'}</span><span class="hint">${u.pts ?? '?'}</span></div>`).join('') : ''}
-   ${locked ? '<p class="hint">Your army is fixed while a game is running.</p>' : !mine && LOG.length ? '<p class="hint">Their list is fixed while a game is running.</p>' : `<button type="button" class="big alt" data-a="import" data-k="${side}">${mine ? (SETUP.army ? 'Change or replace your list' : 'Import your own list') : 'Change or replace their list'}</button>
+   ${locked ? '<p class="hint">Your army is fixed while a game is running.</p>' : !mine && LOG.length ? '<p class="hint">Their list is fixed while a game is running.</p>' : `${mine ? buildButton() : ''}<button type="button" class="big alt" data-a="import" data-k="${side}">${mine ? (SETUP.army && !SETUP.army.built ? 'Change or replace your list' : 'Import a list instead') : 'Change or replace their list'}</button>
    ${mine && SETUP.army ? '<button type="button" class="big alt" data-a="useSample">Use the sample army instead</button>' : ''}${mine ? '' : '<button type="button" class="big alt" data-a="dropOpp">Remove their list</button>'}`}</div>`;
 }
 // Their whole list, one tap from any phase.
@@ -804,8 +1212,8 @@ function viewSetup() {
   const step = ui.step || 0, last = STEPS.length - 1;
   const resUnits = all.filter(id => SETUP.reserve[id] && !SETUP.attach[id]);
   const resPts = resUnits.reduce((t, id) => t + (ds(id).pts || 0) + Object.entries(SETUP.attach).filter(([, b]) => b === id).reduce((x, [l]) => x + (ds(l).pts || 0), 0), 0);
-  // Who a leader may join. Where either datasheet is missing, Muster can't tell, so it offers the unit and says to check.
-  const canLead = (l, b) => ds(l).unknown || ds(b).unknown || (ds(l).leads || []).includes(unitOf(b).key);
+  // Who a leader may join. The official points page says, for the units on it. Where either datasheet is missing, Muster can't tell, so it offers the unit and says to check.
+  const canLead = (l, b) => PRICE[ds(l).name] ? canJoin(ds(l).name, ds(b).name).length > 0 : ds(l).unknown || ds(b).unknown || (ds(l).leads || []).includes(unitOf(b).key);
   const strategists = MINE.fac ? chars.filter(id => ds(id).strategist).map(unitName) : [], bonus = MINE.fac && SETUP.warlord && ds(SETUP.warlord)?.strategist;
   let body = '';
   if (step === 0) body = `
@@ -818,8 +1226,8 @@ function viewSetup() {
     ${THEIRS ? armyCard(THEIRS, 'them') : ''}`;
   if (step === 1) body = `
     <div class="card"><h2>Leaders</h2><p class="hint">Which character starts attached to which unit.</p>
-    ${chars.map(id => `<div class="field"><b style="font-size:15px">${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(b => canLead(id, b) || SETUP.attach[id] === b).map(bid => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}${ds(id).unknown || ds(bid).unknown ? ' (check)' : ''}</option>`).join('')}</select></div>`).join('')}
-    ${chars.some(id => ds(id).unknown) || (chars.length && bodies.some(id => ds(id).unknown)) ? '<p class="hint gap">“Check” means Muster doesn’t have one of the datasheets, so confirm that the leader can join that unit.</p>' : ''}</div>
+    ${chars.map(id => `<div class="field"><b style="font-size:15px">${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(b => canLead(id, b) || SETUP.attach[id] === b).map(bid => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}${!PRICE[ds(id).name] && (ds(id).unknown || ds(bid).unknown) ? ' (check)' : ''}</option>`).join('')}</select></div>`).join('')}
+    ${chars.some(id => !PRICE[ds(id).name] && (ds(id).unknown || bodies.some(b => ds(b).unknown))) ? '<p class="hint gap">“Check” means Muster doesn’t have one of the datasheets, so confirm that the leader can join that unit.</p>' : ''}</div>
     <div class="card"><h2>Reserves</h2><p class="hint">Units that start off the table and arrive by Deep Strike. Leaders go with their unit.</p>
     <div class="seg" style="margin-top:8px">${dsUnits.map(id => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>
     ${maybeDs.length ? `<div class="cap">Check the datasheet first</div><p class="hint gap">Muster doesn’t know if these can Deep Strike.</p><div class="seg" style="margin-top:8px">${maybeDs.map(id => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>` : ''}
@@ -1020,7 +1428,7 @@ function sheet(s, gid) {
 const app = document.getElementById('app');
 function render() {
   const main = document.getElementById('main'), y = main ? window.scrollY : 0;
-  app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
+  app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'build' && ui.bld ? viewBuild() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
   if (main) window.scrollTo(0, y);
 }
 app.addEventListener('click', e => {
@@ -1076,8 +1484,59 @@ app.addEventListener('click', e => {
     case 'impDone': closeUnit(); break;
     case 'impUse': useArmy(ui.imp.side, ui.imp.army); endImport(); break;
     case 'newGame': LOG = []; ui.view = 'setup'; persist(); render(); break;
+    default: buildTap(a, d); // the army builder's own taps all start with b
   }
 });
+// Taps in the army builder.
+function buildTap(a, d) {
+  if (a === 'build') { startBuild(); render(); window.scrollTo(0, 0); return; }
+  const m = ui.bld; if (!m) return;
+  const b = m.b, u = b.units.find(x => x.id === m.open), wipe = m.wipe; let top = false; m.wipe = false;
+  const add = n => { const p = PRICE[n], id = 'u' + (Math.max(0, ...b.units.map(x => +x.id.slice(1))) + 1); b.units.push({ id, n, models: p.sizes[0][0], opts: {}, enh: '', warlord: isHero(n) && !b.units.some(x => x.warlord) }); return id; };
+  switch (a) {
+    case 'bArmy': b.army = d.k; break;
+    case 'bSize': b.limit = +d.k; break;
+    case 'bWipe': if (wipe) { ui.bld = { b: newBuild(), step: 0 }; top = true; } else m.wipe = true; break;
+    case 'bStep': m.step = +d.i; m.lost = null; top = true; break;
+    case 'bDet': b.dets = b.dets.includes(d.k) ? b.dets.filter(n => n !== d.k) : [...b.dets, d.k]; if (!dispsOf(b).includes(b.disp)) b.disp = ''; break;
+    case 'bDisp': b.disp = d.k; break;
+    case 'bAdd': m.add = true; m.cat = b.units.some(x => isHero(x.n)) ? m.cat || 'line' : 'hero'; top = true; break;
+    case 'bAddDone': m.add = false; top = true; break;
+    case 'bCat': m.cat = d.k; break;
+    case 'bOnly': m.only = !m.only; break;
+    case 'bPick': add(d.k); break;
+    case 'bInfo': m.info = d.k; break;
+    case 'bOpen': m.open = d.id; break;
+    case 'bClose': closeBuildSheet(); return;
+    case 'bModels': u.models = +d.k; Object.keys(u.opts).forEach(n => { u.opts[n] = Math.min(u.opts[n], u.models); }); break;
+    case 'bLord': b.units.forEach(x => { x.warlord = x === u; }); break;
+    case 'bJoin': if (d.k) b.attach[u.id] = d.k; else delete b.attach[u.id]; break;
+    case 'bOpt': u.opts[d.k] = Math.max(0, Math.min(u.models, (u.opts[d.k] || 0) + +d.d)); break;
+    case 'bEnh': u.enh = d.k; break;
+    case 'bTwin': m.open = add(u.n); break;
+    case 'bDrop': {
+      b.units = b.units.filter(x => x !== u); Object.keys(b.attach).forEach(l => { if (l === u.id || b.attach[l] === u.id) delete b.attach[l]; });
+      if (u.warlord) { const next = b.units.find(x => isHero(x.n)); if (next) next.warlord = true; }
+      m.open = null; break;
+    }
+    case 'bFix': m.step = +d.i; m.open = d.id || null; top = !d.id; break;
+    case 'bLeave': saveDraft(false); ui.bld = null; ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); return;
+    case 'bUse': { const army = armyFromBuild(b, rulesFor); ui.bld = null; saveDraft(); useArmy('you', army); ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); return; }
+  }
+  saveDraft(); redrawBuild(d, top || a === 'bInfo' || a === 'bOpen' || a === 'bTwin' || a === 'bFix');
+  if (top) window.scrollTo(0, 0);
+}
+// Redraw in the same place, with the keyboard still on the button that was tapped. A sheet that just opened gets the focus instead.
+function redrawBuild(d, fresh) {
+  const y = window.scrollY, sy = document.querySelector('.sheet>div')?.scrollTop || 0; render(); window.scrollTo(0, y);
+  const s = document.querySelector('.sheet>div'); if (s && !fresh) s.scrollTop = sy;
+  const same = !fresh && [...(s || app).querySelectorAll('[data-a]')].find(e => ['a', 'k', 'i', 'd', 'id'].every(k => e.dataset[k] === d[k]) && !e.disabled);
+  (same || s?.querySelector('.ib'))?.focus({ preventScroll: true });
+}
+function closeBuildSheet() {
+  const m = ui.bld, info = m.info, id = m.open; if (info) m.info = null; else m.open = null;
+  redrawBuild(info ? { a: 'bInfo', k: info } : { a: 'bOpen', id }, false);
+}
 // Redraw without losing the place in an open sheet, or the button that was tapped.
 function keepSheet() { const y = document.querySelector('.sheet>div')?.scrollTop, d = { ...document.activeElement?.dataset }; render(); const s = document.querySelector('.sheet>div'); if (s) s.scrollTop = y || 0; if (d.a) [...document.querySelectorAll('.sheet [data-a]')].find(e => e.dataset.a === d.a && e.dataset.id === d.id && e.dataset.v === d.v)?.focus({ preventScroll: true }); }
 const openUnit = () => ui.imp.army.units.find(u => u.id === ui.imp.open);
@@ -1087,6 +1546,8 @@ function endImport() { ui.imp = null; saveImport(); ui.view = 'setup'; ui.step =
 function useArmy(side, a) {
   if (side === 'them') SETUP.opp = a;
   else {
+    // An army made in the builder isn't lost when another one takes its place. It goes back to being a draft.
+    if (SETUP.army?.built && !a?.built && !readDraft()) { try { localStorage.setItem(LS_BUILD, JSON.stringify({ v: 1, b: SETUP.army.built, step: 2, on: false })); } catch (e) {} }
     const base = defaultSetup(); SETUP.army = a;
     const ids = a && new Set(a.units.map(u => u.id));
     if (!a) Object.assign(SETUP, { warlord: base.warlord, attach: base.attach, reserve: base.reserve, homers: base.homers });
@@ -1095,11 +1556,12 @@ function useArmy(side, a) {
   syncArmies(); persist();
 }
 function closeSheet() { const id = ui.pick; ui.sheet = ui.pick = null; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); }
-window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.sheet || ui.pick) closeSheet(); });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info) closeBuildSheet(); else if (ui.sheet || ui.pick) closeSheet(); });
 app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
-  if (d.a === 'attach') { const v = el.value; Object.keys(SETUP.attach).forEach(l => { if (l !== d.id && SETUP.attach[l] === v && v) SETUP.attach[l] = ''; }); SETUP.attach[d.id] = v; persist(); render(); }
+  if (d.a === 'attach') { const v = el.value; Object.keys(SETUP.attach).forEach(l => { if (l !== d.id && SETUP.attach[l] === v && v && !joinsFit([ds(l).name, ds(d.id).name], ds(v).name)) SETUP.attach[l] = ''; }); SETUP.attach[d.id] = v; persist(); render(); }
+  if (d.a === 'bName' && ui.bld) { ui.bld.b.name = tidy(el.value, 40); saveDraft(); }
   if (d.a === 'setNum') { SETUP[d.k] = Math.max(0, +el.value || 0); persist(); }
   if (d.a === 'setText') { SETUP[d.k] = el.value.slice(0, 40); persist(); }
 });
@@ -1126,7 +1588,8 @@ window.addEventListener('scroll', () => {
 // ================= BOOT =================
 function boot(data) {
   try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); }
-    const draft = JSON.parse(localStorage.getItem(LS_IMPORT) || 'null'); if (draft && ['you', 'them'].includes(draft.side)) { ui.imp = draft; ui.view = 'import'; } } catch (e) {}
+    const draft = JSON.parse(localStorage.getItem(LS_IMPORT) || 'null'); if (draft && ['you', 'them'].includes(draft.side)) { ui.imp = draft; ui.view = 'import'; }
+    else if (!LOG.length) { const d = readDraft(); if (d?.on && d.b) { ui.bld = openDraft(d); ui.view = 'build'; } } } catch (e) {}
   render();
   (async () => {
     try {
