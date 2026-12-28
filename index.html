@@ -86,6 +86,18 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .kw b{color:var(--you)}
 .badge{font-size:12px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:1px 6px}
 .setup{padding:16px 14px 60px}
+.hint.gap{font-size:16px;margin-top:8px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shead h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+.stick{position:sticky;bottom:0;padding:0 0 12px;background:var(--bg)}
+.two{display:flex;gap:8px}.two .big{flex:1}
+.imp .hint{font-size:16px}.imp ul{margin:8px 0;padding-left:20px;overflow-wrap:anywhere}
+.imp textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font:16px/1.4 ui-monospace,Menlo,monospace;color:inherit}
+.imp label .hint{display:block;font-weight:400}
+.imp .field input[type],.imp .field select{flex:0 1 62%;width:62%;height:44px;border:1px solid var(--ink);border-radius:8px;padding:0 10px;background:var(--bg)}
+.imp .field label{font-weight:700}.imp .seg button{min-height:44px;min-width:64px;font-size:16px}
+.ur{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px dashed var(--line);background:none;text-align:left;overflow-wrap:anywhere}
+.ur .hint{display:block}.ur>span:last-child{flex:none}
 .setup h1{font-size:30px;margin:6px 0 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
 .card h2{margin:0 0 6px;font-size:18px}
@@ -170,7 +182,7 @@ const UNITS = {
     st: ['6″', '5', '3+', '4+', '3', '6+', '1'],
     w: [W('Heavy bolt pistol', '18″', '1', '3+', '5', '-1', '1', ['Close-Quarters']), W('Master-crafted power sword', 'Melee', '4', '3+', '5', '-2', '2')],
     ab: [['Bladeguard', 'Once per turn in the Fight phase, when it fights or is targeted, pick one: +1 to hit in melee, or −1 to hit for attacks against it.', 'fight']] },
-  knights: { name: 'Deathwing Knights', pts: 255, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true,
+  knights: { name: 'Deathwing Knights', pts: 255, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true, homer: true,
     st: ['5″', '6', '2+', '4+', '4', '6+', '1'],
     w: [W('Great weapon of the Unforgiven (Knight Master)', 'Melee', '5', '2+', '6', '-2', '2', ['Devastating Wounds', 'Sustained Hits 1']), W('Mace of absolution', 'Melee', '4', '2+', '6', '-2', '2', ['Anti-Monster 4+', 'Anti-Vehicle 4+'])],
     ab: [['Inner Circle', 'Attacks against this unit get −1 Damage.', 'defence'], ['Teleport Homer', 'Once per battle: Rapid Ingress costs 1 CP less to arrive near the homer.', 'any'], ['Watcher in the Dark', 'Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
@@ -195,67 +207,72 @@ const UNITS = {
     w: [W('Heavy bolt pistol', '18″', '1', '3+', '5', '-1', '1', ['Close-Quarters']), W('Master-crafted power weapon', 'Melee', '3', '3+', '5', '-2', '2'), W('Relic blade (Sergeant)', 'Melee', '3', '3+', '6', '-2', '2', ['Cleave 1', 'Lethal Hits (not against Monsters or Vehicles)'])],
     ab: [['Vanguard Assault', 'If it charged this turn, its melee attacks get +1 Attack.', 'fight']] }
 };
-// Robin's list (DA Veterans, exported). id → datasheet
-const ARMY = [
-  ['azrael', 'azrael'], ['belial', 'belial'], ['capTA', 'captainTA'], ['chap', 'chaplain'], ['chapJP', 'chaplainJP'],
-  ['int', 'intercessors'], ['bg1', 'bladeguard'], ['bg2', 'bladeguard'], ['kn1', 'knights'], ['kn2', 'knights'], ['dwt', 'dwterm'],
-  ['hb', 'hellblasters'], ['icc1', 'companions'], ['icc2', 'companions'], ['red', 'redemptor'], ['van', 'vanguard']
-];
-const LBL = { bg1: 'Bladeguard A', bg2: 'Bladeguard B', kn1: 'Knights A', kn2: 'Knights B', icc1: 'Companions A', icc2: 'Companions B' };
-const unitName = id => LBL[id] || UNITS[ARMY.find(a => a[0] === id)[1]].name;
-const ds = id => UNITS[ARMY.find(a => a[0] === id)[1]];
+// The sample army: Robin's own list. id is what a saved game refers to, so never change one. key → UNITS. label tells twins apart.
+const SAMPLE_ARMY = { name: 'DA Veterans', faction: 'Space Marines · Dark Angels', det: 'Inner Circle Task Force and Wrath of the Rock', limit: 2000, attach: {},
+  units: [['azrael', 'azrael'], ['belial', 'belial'], ['capTA', 'captainTA'], ['chap', 'chaplain'], ['chapJP', 'chaplainJP'],
+    ['int', 'intercessors'], ['bg1', 'bladeguard', 'Bladeguard A'], ['bg2', 'bladeguard', 'Bladeguard B'], ['kn1', 'knights', 'Knights A'], ['kn2', 'knights', 'Knights B'], ['dwt', 'dwterm'],
+    ['hb', 'hellblasters'], ['icc1', 'companions', 'Companions A'], ['icc2', 'companions', 'Companions B'], ['red', 'redemptor'], ['van', 'vanguard']
+  ].map(([id, key, label]) => ({ id, key, label: label || UNITS[key].name, name: UNITS[key].name, pts: UNITS[key].pts, models: UNITS[key].models, gear: [] })) };
+// What Muster has rules for beyond single units. A list whose faction or detachment isn't here still works, with a reminder to check the book.
+// Unverified: that every Space Marines chapter uses the same army rule as the Dark Angels.
+const FACTIONS = [{ id: 'sm', n: 'Space Marines', match: ['space marines', 'adeptus astartes', 'dark angels'] }];
+const DETS = ['Inner Circle Task Force', 'Wrath of the Rock'];
+const DISPOSITIONS = ['Take and Hold', 'Disruption', 'Purge the Foe', 'Priority Assets', 'Reconnaissance'];
 
 // Rules: when = [[phase, turn]]; turn: own | opp | any (relative to the rule's owner). k = kind.
+// Who has the rule: fac = faction, det = detachment, unit = any of these datasheets on the table, wab = a weapon with this ability.
+// c = an extra condition checked for your own army only, because the app doesn't track that much about the opponent's.
+// t = the summary to show when it is the opponent's rule, where "you" would mean the wrong player.
 // strat: cp; target(ctx) returns true when someone can use it.
 const RULES = [
-  { id: 'doctrines', o: 'you', k: 'Army rule', n: 'Combat Doctrines', s: 'Pick Tactical, Assault or Devastator. Each once per battle; one active per unit.', when: [['cmd', 'own']] },
-  { id: 'vowed', o: 'you', k: 'Inner Circle TF', n: 'Vowed Target', s: 'Pick one objective. Deathwing Infantry get +1 to wound against enemies in range of it.', when: [['cmd', 'own'], ['shoot', 'own'], ['fight', 'any']] },
-  { id: 'dutiful', o: 'you', k: 'Wrath of the Rock', n: 'Dutiful Tenacity', s: 'Attacks on your Infantry with Strength above its Toughness get −1 to wound.', when: [['shoot', 'opp'], ['fight', 'any']] },
-  { id: 'strategist', o: 'you', k: 'Army rule', n: 'Transhuman Strategist', s: 'At the start of every battle round, you gain 1 CP while your Warlord has this ability.', when: [['cmd', 'own']], c: c => c.strategist() },
-  { id: 'azMove', o: 'you', k: 'Azrael', n: 'Masterful Tactician', s: 'A friendly unit within 9″ gets a doctrine of your choice until your next Command phase.', when: [['move', 'own']], c: c => c.alive('azrael') },
-  { id: 'azSus', o: 'you', k: 'Azrael', n: 'Supreme Grand Master', s: 'His unit’s attacks gain Sustained Hits 1.', when: [['shoot', 'own'], ['fight', 'any']], c: c => c.alive('azrael') },
-  { id: 'belial', o: 'you', k: 'Belial', n: 'Grand Master of the Deathwing', s: '+1 to wound against Characters.', when: [['shoot', 'own'], ['fight', 'any']], c: c => c.alive('belial') },
-  { id: 'strikes', o: 'you', k: 'Belial', n: 'Strikes of Retribution', s: 'If he dies before his unit fights, on a 2+ he stays to fight.', when: [['fight', 'any']], c: c => c.alive('belial') },
-  { id: 'inner', o: 'you', k: 'Deathwing Knights', n: 'Inner Circle', s: 'Attacks against the Knights get −1 Damage.', when: [['shoot', 'opp'], ['fight', 'any']], c: c => c.alive('kn1') || c.alive('kn2') },
-  { id: 'dwIgnore', o: 'you', k: 'Deathwing Terminators', n: 'Deathwing', s: 'Their attacks ignore hit and BS/WS modifiers, including cover.', when: [['shoot', 'own'], ['fight', 'any']], c: c => c.groups.some(g => g.id === 'dwt' && !g.reserve) },
-  { id: 'braziers', o: 'you', k: 'Companions', n: 'Braziers of Judgement', s: 'Stealth; enemy melee attacks against them get −1 to hit.', when: [['shoot', 'opp'], ['fight', 'any']], c: c => c.alive('icc1') || c.alive('icc2') },
-  { id: 'enmity', o: 'you', k: 'Companions', n: 'Enmity for the Unworthy', s: '+1 to hit against Characters.', when: [['fight', 'any']], c: c => c.alive('icc1') || c.alive('icc2') },
-  { id: 'watcher', o: 'you', k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle per unit, after a mortal wound: Feel No Pain 4+ against mortal wounds.', when: [['shoot', 'opp'], ['fight', 'any']] },
-  { id: 'heavy', o: 'you', k: 'Weapon ability', n: 'Heavy is on', s: '+1 to hit for units that stayed still (moved 3″ or less).', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
-  { id: 'hazard', o: 'you', k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hb') },
-  { id: 'acumen', o: 'you', k: 'Captain in Terminator Armour', n: 'Strategic Acumen', s: 'Pick a doctrine for his unit until your next Command phase.', when: [['cmd', 'own']], c: c => c.onTable('capTA') },
-  { id: 'valour', o: 'you', k: 'Captain in Terminator Armour', n: 'Unstoppable Valour', s: 'His unit can re-roll charge rolls.', when: [['charge', 'own']], c: c => c.onTable('capTA') },
-  { id: 'spiritual', o: 'you', k: 'Chaplain', n: 'Spiritual Leader', s: 'Once per battle round, at the start of a phase: a friendly unit within 6″ stops being Battle-shocked.', when: [['move', 'own']], c: c => c.onTable('chap') && c.anyShocked() },
-  { id: 'litany', o: 'you', k: 'Both Chaplains', n: 'Litany of Hate', s: 'Melee attacks from a Chaplain’s unit get +1 to wound if it charged this turn (Lance).', when: [['charge', 'own'], ['fight', 'own']], c: c => c.onTable('chap') || c.onTable('chapJP') },
-  { id: 'exhort', o: 'you', k: 'Chaplain with Jump Pack', n: 'Exhortation of Rage', s: 'His unit is at or below half-strength: its melee attacks can re-roll wound rolls.', when: [['fight', 'any']], c: c => c.halfWith('chapJP') },
-  { id: 'discipline', o: 'you', k: 'Intercessors', n: 'Bolter Discipline', s: '+1 to hit if the Intercessors, or their target, are in range of an objective.', when: [['shoot', 'own']], c: c => c.onTable('int') },
-  { id: 'bladeguard', o: 'you', k: 'Bladeguard Veterans', n: 'Bladeguard', s: 'Once per turn, when they fight or are targeted, pick one: +1 to hit in melee, or −1 to hit against them.', when: [['fight', 'any']], c: c => c.onTable('bg1') || c.onTable('bg2') },
-  { id: 'dutyEternal', o: 'you', k: 'Redemptor Dreadnought', n: 'Duty Eternal', s: 'Attacks with Strength above its Toughness (10) get −1 to wound it.', when: [['shoot', 'opp'], ['fight', 'any']], c: c => c.onTable('red') },
-  { id: 'vanAssault', o: 'you', k: 'Vanguard Veterans', n: 'Vanguard Assault', s: 'They charged, so their melee attacks get +1 Attack this turn.', when: [['fight', 'own']], c: c => !!c.A['ch:van'] },
+  { id: 'doctrines', o: 'you', fac: 'sm', k: 'Army rule', n: 'Combat Doctrines', s: 'Pick Tactical, Assault or Devastator. Each once per battle; one active per unit.', when: [['cmd', 'own']] },
+  { id: 'vowed', o: 'you', det: 'Inner Circle Task Force', k: 'Inner Circle TF', n: 'Vowed Target', s: 'Pick one objective. Deathwing Infantry get +1 to wound against enemies in range of it.', t: 'They pick one objective. Their Deathwing Infantry get +1 to wound against enemies in range of it.', when: [['cmd', 'own'], ['shoot', 'own'], ['fight', 'any']] },
+  { id: 'dutiful', o: 'you', det: 'Wrath of the Rock', k: 'Wrath of the Rock', n: 'Dutiful Tenacity', s: 'Attacks on your Infantry with Strength above its Toughness get −1 to wound.', t: 'Your attacks on their Infantry with Strength above its Toughness get −1 to wound.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'strategist', o: 'you', fac: 'sm', k: 'Army rule', n: 'Transhuman Strategist', s: 'At the start of every battle round, you gain 1 CP while your Warlord has this ability.', t: 'At the start of every battle round, they gain 1 CP while their Warlord has this ability.', when: [['cmd', 'own']], c: c => c.strategist() },
+  { id: 'azMove', o: 'you', unit: ['azrael'], k: 'Azrael', n: 'Masterful Tactician', s: 'A friendly unit within 9″ gets a doctrine of your choice until your next Command phase.', t: 'A unit of theirs within 9″ gets a doctrine of their choice until their next Command phase.', when: [['move', 'own']] },
+  { id: 'azSus', o: 'you', unit: ['azrael'], k: 'Azrael', n: 'Supreme Grand Master', s: 'His unit’s attacks gain Sustained Hits 1.', when: [['shoot', 'own'], ['fight', 'any']] },
+  { id: 'belial', o: 'you', unit: ['belial'], k: 'Belial', n: 'Grand Master of the Deathwing', s: '+1 to wound against Characters.', when: [['shoot', 'own'], ['fight', 'any']] },
+  { id: 'strikes', o: 'you', unit: ['belial'], k: 'Belial', n: 'Strikes of Retribution', s: 'If he dies before his unit fights, on a 2+ he stays to fight.', when: [['fight', 'any']] },
+  { id: 'inner', o: 'you', unit: ['knights'], k: 'Deathwing Knights', n: 'Inner Circle', s: 'Attacks against the Knights get −1 Damage.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'dwIgnore', o: 'you', unit: ['dwterm'], k: 'Deathwing Terminators', n: 'Deathwing', s: 'Their attacks ignore hit and BS/WS modifiers, including cover.', when: [['shoot', 'own'], ['fight', 'any']] },
+  { id: 'braziers', o: 'you', unit: ['companions'], k: 'Companions', n: 'Braziers of Judgement', s: 'Stealth; enemy melee attacks against them get −1 to hit.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'enmity', o: 'you', unit: ['companions'], k: 'Companions', n: 'Enmity for the Unworthy', s: '+1 to hit against Characters.', when: [['fight', 'any']] },
+  { id: 'watcher', o: 'you', unit: ['azrael', 'knights', 'dwterm'], k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle per unit, after a mortal wound: Feel No Pain 4+ against mortal wounds.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'heavy', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy is on', tn: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
+  { id: 'hazard', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hellblasters') },
+  { id: 'acumen', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Strategic Acumen', s: 'Pick a doctrine for his unit until your next Command phase.', t: 'They pick a doctrine for his unit until their next Command phase.', when: [['cmd', 'own']] },
+  { id: 'valour', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Unstoppable Valour', s: 'His unit can re-roll charge rolls.', when: [['charge', 'own']] },
+  { id: 'spiritual', o: 'you', unit: ['chaplain'], k: 'Chaplain', n: 'Spiritual Leader', s: 'Once per battle round, at the start of a phase: a friendly unit within 6″ stops being Battle-shocked.', t: 'Once per battle round, at the start of a phase: a unit of theirs within 6″ stops being Battle-shocked.', when: [['move', 'own']], c: c => c.anyShocked() },
+  { id: 'litany', o: 'you', unit: ['chaplain', 'chaplainJP'], k: 'Chaplains', n: 'Litany of Hate', s: 'Melee attacks from a Chaplain’s unit get +1 to wound if it charged this turn (Lance).', when: [['charge', 'own'], ['fight', 'own']] },
+  { id: 'exhort', o: 'you', unit: ['chaplainJP'], k: 'Chaplain with Jump Pack', n: 'Exhortation of Rage', s: 'His unit is at or below half-strength: its melee attacks can re-roll wound rolls.', t: 'While his unit is at or below half-strength, its melee attacks can re-roll wound rolls.', when: [['fight', 'any']], c: c => c.halfWith('chaplainJP') },
+  { id: 'discipline', o: 'you', unit: ['intercessors'], k: 'Intercessors', n: 'Bolter Discipline', s: '+1 to hit if the Intercessors, or their target, are in range of an objective.', when: [['shoot', 'own']] },
+  { id: 'bladeguard', o: 'you', unit: ['bladeguard'], k: 'Bladeguard Veterans', n: 'Bladeguard', s: 'Once per turn, when they fight or are targeted, pick one: +1 to hit in melee, or −1 to hit against them.', when: [['fight', 'any']] },
+  { id: 'dutyEternal', o: 'you', unit: ['redemptor'], k: 'Redemptor Dreadnought', n: 'Duty Eternal', s: 'Attacks with Strength above its Toughness (10) get −1 to wound it.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'vanAssault', o: 'you', unit: ['vanguard'], k: 'Vanguard Veterans', n: 'Vanguard Assault', s: 'They charged, so their melee attacks get +1 Attack this turn.', t: 'If they charged this turn, their melee attacks get +1 Attack.', when: [['fight', 'own']], c: c => c.charged('vanguard') },
   { id: 'bshock', o: 'core', k: 'Core', n: 'Battle-shock', s: 'Units at or below half-strength, or already Battle-shocked, test: 2D6 vs Leadership. Fail: no OC, no Stratagems and no actions until they pass a later test.', when: [['cmd', 'any']] },
   { id: 'cover', o: 'core', k: 'Core', n: 'Cover', s: 'Shooting a unit in cover: the attacker gets −1 to hit.', when: [['shoot', 'any']] },
   { id: 'engage', o: 'core', k: 'Core', n: 'Engagement Range', s: 'Within 2″ horizontally and 5″ vertically.', when: [['charge', 'any'], ['fight', 'any']] },
   { id: 'dsRule', o: 'core', k: 'Core', n: 'Deep Strike', s: 'Arrive from Reserves more than 8″ from every enemy model.', when: [['move', 'any']], c: c => c.anyReserve() },
-  { id: 'homerRule', o: 'you', k: 'Deathwing Knights', n: 'Teleport Homer', s: 'Rapid Ingress costs 1 CP less for the Knights if they set up within 3″ of their token (and more than 8″ from enemies). Removed once used, or when an enemy ends a move within 1″.', when: [['move', 'opp'], ['charge', 'opp'], ['fight', 'any']], c: c => c.homers().length > 0 },
+  { id: 'homerRule', o: 'you', unit: ['knights'], off: true, k: 'Deathwing Knights', n: 'Teleport Homer', s: 'Rapid Ingress costs 1 CP less for the Knights if they set up within 3″ of their token (and more than 8″ from enemies). Removed once used, or when an enemy ends a move within 1″.', t: 'If they placed a token: Rapid Ingress costs them 1 CP less for the Knights when they set up within 3″ of it. End a move within 1″ of the token to remove it.', when: [['move', 'opp'], ['charge', 'opp'], ['fight', 'any']], c: c => c.homers().length > 0 },
   { id: 'ff', o: 'core', k: 'Core', n: 'Fights First', s: 'Units that charged this turn fight first.', when: [['fight', 'any']] }
 ];
 // Stratagems. side: who can use it. when: [phase, whose turn relative to side]
 const STRATS = [
-  { id: 'lionsWill', side: 'you', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
-  { id: 'tacMastery', side: 'you', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', cp: 1, when: [['cmd', 'own']] },
+  { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
+  { id: 'tacMastery', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', t: 'A Deathwing or Ravenwing unit gets a doctrine of their choice until their next Command phase.', cp: 1, when: [['cmd', 'own']] },
   { id: 'bravery', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
-  { id: 'teleport', side: 'you', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
-  { id: 'relics', side: 'you', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
-  { id: 'wrathLion', side: 'you', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
-  { id: 'justice', side: 'you', src: 'Wrath of the Rock', n: 'Inescapable Justice', cp: 1, s: 'A unit selected to fight gets Precision on its melee attacks.', when: [['fight', 'any']] },
-  { id: 'duty', side: 'you', src: 'Inner Circle TF', n: 'Duty Unto Death', cp: 1, s: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with an enemy in range of your vowed objective.', when: [['fight', 'any']] },
-  { id: 'sacrifice', side: 'you', src: 'Wrath of the Rock', n: 'In Sacrifice, Victory', cp: 1, s: 'A Deathwing unit destroyed on an objective: that objective stays secured for you.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
+  { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
+  { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
+  { id: 'justice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Inescapable Justice', cp: 1, s: 'A unit selected to fight gets Precision on its melee attacks.', when: [['fight', 'any']] },
+  { id: 'duty', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Duty Unto Death', cp: 1, s: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with an enemy in range of your vowed objective.', t: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with one of your units in range of their vowed objective.', when: [['fight', 'any']] },
+  { id: 'sacrifice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'In Sacrifice, Victory', cp: 1, s: 'A Deathwing unit destroyed on an objective: that objective stays secured for you.', t: 'A Deathwing unit destroyed on an objective: that objective stays secured for them.', when: [['shoot', 'opp'], ['fight', 'any']] },
   // The ten core Stratagems (Insane Bravery is above). from: first battle round it can be used. alt: same Stratagem, other mode.
   { id: 'explosives', side: 'any', src: 'Core', uses: 18, n: 'Explosives', cp: 1, s: 'An unengaged unit with Explosives that didn’t Advance picks a visible, unengaged enemy within 8″: roll six D6, each 4+ is a mortal wound.', when: [['shoot', 'own']], c: c => c.anyExplosives() },
-  { id: 'crushing', side: 'any', src: 'Core', uses: 2, more: true, n: 'Crushing Impact', cp: 1, s: 'After a Monster or Vehicle charges: roll a D6 per point of its Toughness. Each 5+ is a mortal wound on the enemy, each 1 is one on you (max 6 each).', when: [['charge', 'own']], c: c => !!c.A['ch:red'] },
+  { id: 'crushing', side: 'any', src: 'Core', uses: 2, more: true, n: 'Crushing Impact', cp: 1, s: 'After a Monster or Vehicle charges: roll a D6 per point of its Toughness. Each 5+ is a mortal wound on the enemy, each 1 is one on you (max 6 each).', when: [['charge', 'own']], c: c => c.chargedWith('VEHICLE', 'MONSTER') },
   { id: 'overwatch', side: 'any', src: 'Core', uses: 27, n: 'Fire Overwatch', cp: 1, stop: true, s: 'End of the Movement phase: an unengaged unit shoots one visible enemy within 24″, hitting only on 6s with no re-rolls.', when: [['move', 'opp']] },
   { id: 'ingress', side: 'any', src: 'Core', uses: 26, n: 'Rapid Ingress', cp: 1, from: 2, stop: true, s: 'End of the Movement phase: bring in a unit from Reserves. Not in round 1.', when: [['move', 'opp']], c: c => c.anyReserve() },
-  { id: 'smoke', side: 'them', src: 'Core', uses: 0, more: true, n: 'Smokescreen', cp: 1, s: 'Start of the Shooting phase: a unit with Smoke, and units it hides, get cover (−1 to hit) this phase.', when: [['shoot', 'opp']] },
+  { id: 'smoke', side: 'any', src: 'Core', uses: 0, more: true, n: 'Smokescreen', cp: 1, s: 'Start of the Shooting phase: a unit with Smoke, and units it hides, get cover (−1 to hit) this phase.', when: [['shoot', 'opp']], c: c => c.anyWith('SMOKE') },
   { id: 'heroic', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention', cp: 1, alt: 'heroicFray', s: 'Leap to Defend, end of the Charge phase: an unengaged unit within 12″ charges, but only at enemies that charged. Vehicles must be Walkers or Characters.', when: [['charge', 'opp']] },
   { id: 'heroicFray', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention · Into the Fray', cp: 2, alt: 'heroic', s: 'As above, but charge any enemy within 6″. A charge roll above 6 counts as 6.', when: [['charge', 'opp']] },
   { id: 'epic', side: 'any', src: 'Core', uses: 5, more: true, n: 'Epic Challenge', cp: 1, s: 'When a Character’s unit is picked to fight: one Character’s melee weapons get Precision this phase.', when: [['fight', 'any']], c: c => c.anyCharacter() },
@@ -267,6 +284,7 @@ const STRATS = [
 // Detachment Stratagems have no count of their own. As a group they were used more than all core ones, so they stay on top.
 // more: true = rare enough to sit behind the More button.
 const byUse = (a, b) => (b.uses ?? Infinity) === (a.uses ?? Infinity) ? 0 : (b.uses ?? Infinity) - (a.uses ?? Infinity);
+// Detachment Stratagems are side: 'you' because the summaries were written for the sample army. They show for whoever has the detachment (det).
 const stratKey = (x, ph) => x.when.length > 1 ? x.id + ':' + ph : x.id;
 const DOCTRINES = [['tactical', 'Tactical', 'Units that Fell Back can still shoot and charge.'], ['assault', 'Assault', 'Units that Advanced can still charge.'], ['devastator', 'Devastator', 'Ranged weapons gain Assault.']];
 // Secondary missions (2026-27 deck). at: end of whose turn it scores (own | opp | any). v / fv: tactical / fixed VP choices.
@@ -296,6 +314,200 @@ const FIXABLE = SECS.filter(x => x.fv).map(x => x.id);
 const SEC_ROUND = 15, SEC_GAME = 45, FIXED_CARD = 20;
 const PH = [['cmd', 'Command'], ['move', 'Move'], ['shoot', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight'], ['end', 'End']];
 
+// ================= LIST READER START (tests/list-reader.test.mjs runs everything down to LIST READER END) =================
+// Turns a list copied as text from an army builder into plain data. It never guesses silently:
+// a line it can't place goes in unread, and a number it isn't sure of stays null so the player is asked.
+const READ_MAX = 60000, UNITS_MAX = 100;
+// The same name can arrive with curly quotes, accents or different capitals. This makes them equal.
+const plain = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’‘`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const tidy = (v, max = 80) => String(v).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const num = v => { const n = parseInt(String(v).replace(/[^\d]/g, ''), 10); return Number.isFinite(n) ? Math.min(n, 99999) : null; };
+// "Name (150 points)", "2x Name (150 pts): gear, gear" and "Name [150 pts]: gear"
+const POINTS_LINE = /^(.+?)\s*[([]\s*(\d[\d,. ]*?)\s*(?:pts?|points?)\b[^)\]]*[)\]]\s*(?::\s*(.*)|\s.*)?$/i;
+const HEADINGS = ['epic hero', 'epic heroes', 'character', 'characters', 'battleline', 'dedicated transport', 'dedicated transports', 'other datasheets', 'allied units', 'allies', 'attached units', 'infantry', 'mounted', 'beast', 'beasts', 'swarm', 'vehicle', 'vehicles', 'monster', 'monsters', 'fortification', 'fortifications', 'configuration'];
+const SIZES = /^(combat patrol|incursion|strike force|onslaught)\b/i;
+
+function readList(text, dispositions = []) {
+  const src = String(text).slice(0, READ_MAX).replace(/\r\n?/g, '\n').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/\t/g, '    ');
+  const lines = src.split('\n').map(raw => {
+    const s = raw.slice(0, 400).trimEnd(), m = s.match(/^( *)([•◦▪‣·*-])\s+(\S.*)$/);
+    return m ? { bullet: true, text: m[3], col: s.length - m[3].length } : { bullet: false, text: s.trim(), col: s.length - s.trimStart().length };
+  }).filter(l => l.text);
+  const out = { name: '', faction: '', det: '', disp: '', total: null, limit: null, units: [], unread: [], notes: [] };
+  if (String(text).length > READ_MAX) out.unread.push('Everything after the first ' + READ_MAX + ' characters');
+  const plainHead = []; let unit = null, section = '', group = null, errors = false, warlordName = '', detLine = false;
+  const isDisp = v => dispositions.some(d => plain(d) === plain(v));
+  const heading = v => { const h = v.replace(/^#+\s*/, '').replace(/\s*[([][^)\]]*[)\]]\s*$/, '').replace(/:$/, '').trim(); return HEADINGS.includes(plain(h)) || (h.length > 3 && /^[A-Z][A-Z0-9 &/'’-]+$/.test(h)) || /^##/.test(v) ? h : ''; };
+  const addUnit = (name, pts, models) => {
+    if (out.units.length >= UNITS_MAX) { out.unread.push(tidy(name)); unit = null; return; }
+    unit = { name: tidy(name), pts, models, char: /^(epic hero|character)/.test(plain(section)), warlord: false, enh: '', group, role: '', gear: [], items: [] };
+    out.units.push(unit);
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i], next = lines[i + 1]; let v = l.text, m;
+    if (/^(exported|created|generated|built) (with|by|using|in)\b/i.test(v) || /^\++$/.test(v)) continue;
+    // ---- summary block some builders put on top: "+ DETACHMENT: …"
+    if (/^[+&]/.test(v) && !unit) {
+      if ((m = v.match(/^\+\s*([A-Z ]+?)\s*:\s*(.+)$/i))) {
+        const k = plain(m[1]);
+        if (k === 'faction keyword') out.faction = tidy(m[2].split(' - ').join(' · '));
+        else if (k === 'detachment' || k === 'detachments') out.det = tidy(m[2].replace(/\s*\(.*\)\s*$/, ''), 160);
+        else if (k === 'total army points') out.total = num(m[2]);
+        else if (k === 'points limit') out.limit = num(m[2]);
+        else if (k === 'list name') out.name = tidy(m[2]);
+        else if (k === 'warlord') warlordName = plain(m[2].replace(/^\w+\d+:\s*/, ''));
+      }
+      continue;
+    }
+    if (l.bullet || (unit && /^\d+\s*x\s/i.test(v) && !POINTS_LINE.test(v))) {
+      if (errors) out.notes.push(tidy(v, 200));
+      else if (unit) unit.items.push(l);
+      else out.unread.push(tidy(v));
+      continue;
+    }
+    if (/^(errors?|warnings?):?$/i.test(v)) { errors = true; continue; }
+    errors = false;
+    if ((m = v.match(/^#\s*\+\+.*\[\s*([\d,]+)\s*pts?/i))) { out.total = num(m[1]); continue; }
+    if (/^attached unit \d+$/i.test(v)) { group = plain(v); unit = null; continue; }
+    const h = heading(v);
+    if (h && !(next && next.bullet && !/^#/.test(v) && !HEADINGS.includes(plain(h)))) { section = h; group = null; unit = null; continue; }
+    // ---- "Detachment: X" style settings
+    if ((m = v.match(/^(detachments?|battle size|force disposition|faction|army faction|list name)\s*:\s*(.+)$/i)) && !unit) {
+      const k = plain(m[1]);
+      if (k.startsWith('detachment')) out.det = tidy(m[2].replace(/\s*\([^)]*\)\s*$/, ''), 160);
+      else if (k === 'battle size') out.limit = num((m[2].match(/\d[\d,]*/) || [''])[0]);
+      else if (k === 'force disposition') out.disp = tidy(m[2]);
+      else if (k === 'list name') out.name = tidy(m[2]);
+      else out.faction = tidy(m[2]);
+      continue;
+    }
+    if (unit && (m = v.match(/^enhancements?\s*:\s*(.+)$/i))) { unit.enh = tidy(m[1].replace(/\s*\(\+[^)]*\)\s*$/, '')); continue; }
+    if (unit && (m = v.match(/^(\d+)\s+with\s+(.+)$/i))) { inline(unit, m[2], +m[1]); continue; }
+    // ---- top of the list, before any unit
+    if (!out.units.length && !section) {
+      if ((m = v.match(/^(.+?)\s*\(\s*\d+\s*detachment points?\s*\)$/i))) { out.det = tidy(m[1], 160); detLine = true; continue; }
+      if (SIZES.test(v) && (m = v.match(POINTS_LINE))) { out.limit = num(m[2]); continue; }
+      if (SIZES.test(v)) continue;
+      if (isDisp(v)) { out.disp = tidy(v); continue; }
+      m = v.match(POINTS_LINE);
+      if (m && i === 0 && !(next && next.bullet)) {
+        out.total = num(m[2]); const parts = m[1].replace(/\s+-\s*$/, '').split(' - ').map(x => tidy(x, 160));
+        if (/\[/.test(v) && parts.length > 2) { out.name = parts.pop(); out.faction = parts.join(' · '); } // New Recruit: army - faction - name
+        else if (parts.length > 2) { out.det = parts.pop(); out.faction = parts.pop(); out.name = parts.join(' - '); } // ListForge: name - faction - detachment
+        else out.name = parts.join(' - ');
+        continue;
+      }
+      if (!m && !(next && next.bullet)) { plainHead.push({ v: tidy(v, 160), late: out.limit != null }); continue; }
+    }
+    // ---- a unit
+    if ((m = v.match(POINTS_LINE)) && !/\(\s*\+/.test(v)) {
+      const n = m[1].match(/^(?:(char|batt|inf|other|allied|ded)\w*\s*:\s*)?(?:(\d+)\s*x\s+)?(.+)$/i);
+      addUnit(n[3], num(m[2]), n[2] ? +n[2] : null);
+      if (unit && /^char/i.test(n[1] || '')) unit.char = true;
+      if (unit && m[3]) inline(unit, m[3], 1);
+      continue;
+    }
+    if (next && next.bullet) { addUnit(v, null, null); continue; } // a name without points
+    out.unread.push(tidy(v)); 
+  }
+  // Plain lines on top are faction names, except that older exports put the detachment there without a label.
+  if (plainHead.length) {
+    if (!out.det && !detLine) { const late = plainHead.findIndex(x => x.late); if (late >= 0) out.det = plainHead.splice(late, 1)[0].v; else if (plainHead.length > 1) out.det = plainHead.pop().v; }
+    if (!out.name && out.total == null && plainHead.length > 2) out.name = plainHead.shift().v;
+    if (!out.faction) out.faction = plainHead.map(x => x.v).join(' · ');
+    else out.unread.push(...plainHead.map(x => x.v));
+  }
+  // Some chat apps strip the spaces at the start of each line, which are what separate models from their weapons.
+  const flat = !out.units.some(u => u.items.some(x => x.col !== u.items[0].col && x.bullet && u.items[0].bullet)) && !lines.some(l => l.bullet && l.col > 3);
+  const newStyle = out.units.some(u => u.items.some(x => !x.bullet));
+  out.units.forEach(u => {
+    readItems(u, flat, newStyle); delete u.items;
+    if (warlordName && !out.units.some(x => x.warlord) && plain(u.name) === warlordName) u.warlord = true;
+  });
+  return out;
+}
+// "Bolt pistol, 2x Storm bolter, Warlord, Some Enhancement [15 pts]"
+function inline(u, text, times) {
+  let depth = 0, cur = ''; const parts = [];
+  for (const ch of text) { if ('(['.includes(ch)) depth++; if (')]'.includes(ch)) depth--; if (ch === ',' && depth < 1) { parts.push(cur); cur = ''; } else cur += ch; }
+  parts.concat(cur).map(x => x.trim()).filter(Boolean).forEach(x => note(u, x) || addGear(u, x, times));
+}
+function addGear(u, text, times = 1) {
+  const m = text.match(/^(\d+)\s*x\s+(.+)$/i), n = tidy(m ? m[2] : text), c = m ? +m[1] : times, had = u.gear.find(g => plain(g.n) === plain(n));
+  if (!plain(n)) return; if (had) had.c += c; else if (u.gear.length < 60) u.gear.push({ n, c });
+}
+// Lines about the unit instead of its weapons. Returns true when the line was one of these.
+function note(u, v) {
+  let m;
+  if (/^warlord$/i.test(v)) return u.warlord = true;
+  if ((m = v.match(/^attached as\s*:\s*(\w+)(.*)$/i))) { u.role = plain(m[1]); if (/character/i.test(m[2])) u.char = true; return true; }
+  if ((m = v.match(/^(?:e|enh|enhancements?)\s*:\s*(.+)$/i)) || (m = v.match(/^([^:]+?)\s*[([]\s*\+?\s*\d+\s*(?:pts?|points?)\s*[)\]]$/i))) { u.enh = tidy(m[1].replace(/\s*\(\+.*$/, '')); return true; }
+  if (/^\D.* character$/i.test(v)) return u.char = true;
+  return false;
+}
+function readItems(u, flat, newStyle) {
+  // "Some Detachment Character, Warlord" packs two notes in one line.
+  const isNote = v => /^\D/.test(v) && v.includes(', ') && /(^|, )(warlord|[^,]+ character)(,|$)/i.test(v) ? v.split(', ').filter(x => !note(u, x)).forEach(x => addGear(u, x)) || true : note(u, v);
+  const it = u.items.filter(x => !isNote(x.text)), counted = it.filter(x => x.bullet);
+  let models = 0, unsure = false, factor = 1; const group = new Set();
+  if (!flat) it.forEach((x, i) => { if (x.bullet && it[i + 1] && it[i + 1].col > x.col) group.add(x); });
+  // With the spaces gone, the newest export still alternates: models, their weapons, models, their weapons.
+  else if (newStyle && counted.length % 2 === 0) counted.forEach((x, i) => { if (i % 2 === 0) group.add(x); });
+  else if (counted.length > 1 && !it.some(x => /^\d+\s*x\s[^:]+:\s/i.test(x.text))) unsure = true;
+  // Under a unit that already gave its size, counted bullets that add up to that size are the models again, not weapons.
+  const again = u.models > 1 && u.gear.length && counted.reduce((t, x) => t + (parseInt(x.text, 10) || 0), 0) === u.models;
+  it.forEach(x => {
+    if (again && x.bullet) return;
+    const m = x.text.match(/^(?:(\d+)\s*x\s+)?(.+?)(?:\s*\[[^\]]*\])?(?:\s*:\s*(.*))?$/i), n = m[1] ? +m[1] : 1;
+    if (group.has(x) || (x.bullet && m[3] != null)) { models += n; if (m[3]) inline(u, m[3], n); }
+    else addGear(u, x.text);
+  });
+  if (u.models == null) u.models = models || (unsure || (flat && !u.char && !it.length) ? null : u.char || it.length ? 1 : null);
+}
+// ================= LIST READER END =================
+
+// ================= ARMIES: a list (sample or imported) joined with the rule data =================
+const byName = new Map(Object.entries(UNITS).map(([key, d]) => [plain(d.name), key]));
+const weaponName = w => plain(w.n.split(' · ')[0].replace(/\(.*\)/, ''));
+// One unit's datasheet as this list has it: only the weapons it was given, and anything without data named in extra.
+function sheetOf(u) {
+  const d = u.key && UNITS[u.key], gear = u.gear || [], names = gear.map(g => plain(g.n));
+  if (!d) return { name: u.name, pts: u.pts, models: u.models, kw: u.char ? ['CHARACTER'] : [], st: null, w: [], ab: [], extra: gear.map(g => g.n), unknown: true, ok: true };
+  const has = new Set([...d.w.map(weaponName), ...d.ab.map(a => plain(a[0]))]);
+  return { ...d, pts: u.pts ?? d.pts, models: u.models ?? d.models, w: gear.length ? d.w.filter(w => names.includes(weaponName(w))) : d.w, extra: gear.filter(g => !has.has(plain(g.n))).map(g => g.n) };
+}
+function detInfo(raw) {
+  const known = DETS.filter(d => plain(raw).includes(plain(d)));
+  let rest = ' ' + raw + ' '; known.forEach(d => { rest = rest.replace(new RegExp(d.split(' ').join('\\s+'), 'i'), ' '); });
+  rest = rest.replace(/^[\s,&+·]*(and\s)?[\s,&+·]*/i, '').replace(/[\s,&+·]*(\sand)?[\s,&+·]*$/i, '').trim();
+  return { raw, known, rest, all: known.length > 0 && !plain(rest) };
+}
+function joinArmy(a) {
+  const units = a.units.map(u => ({ ...u, label: u.label || u.name })), twins = {};
+  units.forEach(u => (twins[u.label] ||= []).push(u));
+  Object.values(twins).filter(x => x.length > 1).forEach(x => x.forEach((u, i) => { u.label += ' ' + (i < 26 ? String.fromCharCode(65 + i) : i + 1); }));
+  // Whole names only: "Chaos Space Marines" is not "Space Marines".
+  const names = String(a.faction).split(/[·,/-]/).map(plain), f = FACTIONS.find(f => f.match.some(m => names.includes(m)));
+  return { ...a, units, fac: f ? f.id : '', det: detInfo(a.det || ''), sheet: Object.fromEntries(units.map(u => [u.id, sheetOf(u)])), pts: units.reduce((t, u) => t + (u.pts || 0), 0) };
+}
+function syncArmies() { MINE = joinArmy(SETUP.army || SAMPLE_ARMY); THEIRS = SETUP.opp ? joinArmy(SETUP.opp) : null; }
+const unitOf = id => MINE.units.find(u => u.id === id);
+const unitName = id => unitOf(id)?.label || '';
+const ds = id => MINE.sheet[id];
+const isChar = id => ds(id).kw.includes('CHARACTER');
+const homerUnits = () => MINE.units.filter(u => ds(u.id).homer).map(u => u.id);
+// Does this side have a rule? The fields are explained above RULES.
+const iHave = (r, c) => (!r.fac || MINE.fac === r.fac) && (!r.det || MINE.det.known.includes(r.det)) && (!r.unit || r.unit.some(k => r.off ? MINE.units.some(u => u.key === k && c.alive(u.id)) : c.has(k)));
+const theyHave = (r, c) => !!THEIRS && (!r.fac || THEIRS.fac === r.fac) && (!r.det || THEIRS.det.known.includes(r.det))
+  && (!r.unit || THEIRS.units.some(u => r.unit.includes(u.key) && !c.oppDead[u.id])) && (!r.wab || THEIRS.units.some(u => !c.oppDead[u.id] && THEIRS.sheet[u.id].w.some(w => w.ab.includes(r.wab))));
+// The reader's result → an army the app can save. Ids are handed out here and stay with the unit.
+function armyFrom(read) {
+  const units = read.units.map((u, i) => ({ id: 'u' + (i + 1), key: byName.get(plain(u.name)) || '', name: u.name, pts: u.pts, models: u.models, char: u.char, warlord: u.warlord, enh: u.enh, gear: u.gear }));
+  const attach = {};
+  read.units.forEach((u, i) => { if (!u.group || u.role === 'bodyguard' || !u.role) return; const b = read.units.findIndex(x => x.group === u.group && x.role === 'bodyguard'); if (b >= 0) attach[units[i].id] = units[b].id; });
+  return { name: read.name, faction: read.faction, det: read.det, disp: read.disp, limit: read.limit, total: read.total, units, attach, unread: read.unread, notes: read.notes };
+}
+
 // ================= SETUP DEFAULTS =================
 const defaultSetup = () => ({
   opponent: 'Opponent', youFirst: true, startCp: 0, primaryPer: 5, primaryCap: 15, primaryFrom: 2,
@@ -303,14 +515,15 @@ const defaultSetup = () => ({
   attach: { azrael: 'icc1', belial: 'kn1', capTA: 'kn2', chap: 'icc2', chapJP: 'van' },
   reserve: { dwt: true },
   homers: { kn1: true, kn2: true },
-  secMode: 'tactical', fixed: ['assassin', 'bring']
+  secMode: 'tactical', fixed: ['assassin', 'bring'],
+  army: null, opp: null // an imported list for each side. No army of your own means the sample army.
 });
 
 // ================= ENGINE: state = reduce(log) =================
 function turnsFor(setup) { const t = []; for (let r = 1; r <= 5; r++) { const order = setup.youFirst ? ['you', 'them'] : ['them', 'you']; order.forEach(s => t.push([r, s])); } return t; }
 function init(setup) {
-  const units = {}; ARMY.forEach(([id]) => units[id] = { hp: 'ok', reserve: !!setup.reserve[id], homer: (setup.homers || {})[id] ? 'placed' : null });
-  return { started: false, idx: 0, cp: { you: +setup.startCp, them: +setup.startCp }, visited: {}, units, turns: {}, banked: {}, startedAt: 0, cards: [], swapped: false };
+  const units = {}; MINE.units.forEach(({ id }) => units[id] = { hp: 'ok', reserve: !!setup.reserve[id], homer: ds(id).homer && (setup.homers || {})[id] ? 'placed' : null });
+  return { started: false, idx: 0, cp: { you: +setup.startCp, them: +setup.startCp }, visited: {}, units, turns: {}, banked: {}, startedAt: 0, cards: [], swapped: false, opp: {} };
 }
 // ---- Secondaries. A card in s.cards is { id, from, out }: turn index drawn, turn index discarded.
 const keyAt = i => TURNS[i][0] + '-' + TURNS[i][1];
@@ -343,7 +556,9 @@ function gainCp(s) {
   s.cp.you++; s.cp.them++;
   const [, side] = TURNS[s.idx];
   const [round] = TURNS[s.idx], wl = SETUP.warlord;
-  if (s.idx % 2 === 0 && wl && s.units[wl] && ds(wl).strategist && s.units[wl].hp !== 'dead') { s.cp.you++; (s.turns[round + '-' + side] ||= { a: {}, strat: {}, taps: 0 }).a.tsCp = true; }
+  const theirs = s.idx % 2 === 0 && THEIRS && THEIRS.fac && THEIRS.units.find(u => u.warlord);
+  if (theirs && THEIRS.sheet[theirs.id].strategist && !s.opp[theirs.id]) { s.cp.them++; (s.turns[round + '-' + side] ||= { a: {}, strat: {}, taps: 0 }).a.tsCpThem = true; }
+  if (s.idx % 2 === 0 && MINE.fac && wl && s.units[wl] && ds(wl).strategist && s.units[wl].hp !== 'dead') { s.cp.you++; (s.turns[round + '-' + side] ||= { a: {}, strat: {}, taps: 0 }).a.tsCp = true; }
 }
 function reduce(s, a) {
   s = structuredClone(s);
@@ -371,6 +586,7 @@ function reduce(s, a) {
     case 'unit': Object.assign(s.units[a.id], a.patch); T().taps++; break;
     case 'cp': s.cp[a.side] = Math.max(0, s.cp[a.side] + a.d); T().taps++; break;
     case 'strat': { const t = T(), used = !!t.strat[a.id]; if (used) { delete t.strat[a.id]; s.cp[a.side] += a.cp; } else if (s.cp[a.side] >= a.cp) { t.strat[a.id] = a.side; s.cp[a.side] -= a.cp; } t.taps++; break; }
+    case 'opp': if (s.opp[a.id]) delete s.opp[a.id]; else s.opp[a.id] = 'dead'; T().taps++; break;
     case 'bank': s.banked[key()] = { p: a.p, s: a.s }; break;
     case 'arrive': s.units[a.id].reserve = false; { const t = T(); t.a['arr:' + a.id] = true; t.taps++; } break;
   }
@@ -378,10 +594,12 @@ function reduce(s, a) {
 }
 
 // ================= STORE =================
+let MINE, THEIRS = null; // both armies, worked out from SETUP by syncArmies()
 let SETUP = defaultSetup(), LOG = [], TURNS = turnsFor(SETUP), ui = { ph: 'cmd', open: null, sheet: null, pick: null, view: 'setup' };
 let db = null, uid = null, saveTimer = null;
 const state = () => LOG.reduce(reduce, init(SETUP));
-const LS = 'muster.game.v1';
+const LS = 'muster.game.v1', LS_IMPORT = 'muster.import.v1';
+syncArmies();
 function persist() {
   const doc = { setup: SETUP, log: LOG, v: 1 };
   try { localStorage.setItem(LS, JSON.stringify(doc)); } catch (e) {}
@@ -389,7 +607,7 @@ function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (db && uid) db.doc('data/users/' + uid + '/games/current').set(doc).catch(() => {}); }, 600);
 }
-function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
+function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; syncArmies(); TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
 function act(a) { a.at = Date.now(); LOG.push(a); persist(); render(); }
 
 // ================= CONTEXT for rule conditions =================
@@ -399,32 +617,39 @@ function ctx(s) {
   const doc = A.doc;
   const mv = g => (g.reserve ? 'res' : A['mv:' + g.id] || 'move');
   const c = {
-    round, side, key: k, t, A, groups, doc, mv,
+    round, side, key: k, t, A, groups, doc, mv, oppDead: s.opp,
     alive: id => s.units[id] && s.units[id].hp !== 'dead',
     onTable: id => c.alive(id) && groups.some(g => !g.reserve && g.members.includes(id)),
     strategist: () => !!SETUP.warlord && ds(SETUP.warlord).strategist && c.alive(SETUP.warlord),
+    has: key => MINE.units.some(u => u.key === key && c.onTable(u.id)),
+    charged: key => groups.some(g => A['ch:' + g.id] && g.members.some(m => unitOf(m).key === key)),
+    // A unit with no data might have the keyword, so it counts as a yes and the player decides.
+    anyWith: (...kw) => groups.some(g => !g.reserve && g.members.some(m => ds(m).unknown || kw.some(k => ds(m).kw.includes(k)))),
+    chargedWith: (...kw) => groups.some(g => A['ch:' + g.id] && g.members.some(m => ds(m).unknown || kw.some(k => ds(m).kw.includes(k)))),
     anyShocked: () => groups.some(g => A['bs:' + g.id] === 'fail' && s.units[g.id].hp === 'half'),
-    halfWith: id => c.onTable(id) && groups.some(g => g.members.includes(id) && s.units[g.id].hp === 'half'),
+    halfWith: key => groups.some(g => !g.reserve && g.members.some(m => unitOf(m).key === key) && s.units[g.id].hp === 'half'),
     anyCharacter: () => groups.some(g => !g.reserve && g.members.some(m => ds(m).kw.includes('CHARACTER'))),
-    anyExplosives: () => groups.some(g => g.members.some(m => ds(m).kw.includes('EXPLOSIVES')) && (['move', 'still'].includes(mv(g)) || (mv(g) === 'fb' && doc === 'tactical'))),
+    anyExplosives: () => groups.some(g => g.members.some(m => ds(m).unknown || ds(m).kw.includes('EXPLOSIVES')) && (['move', 'still'].includes(mv(g)) || (mv(g) === 'fb' && doc === 'tactical'))),
     usedBefore: id => Object.entries(s.turns).some(([tk, x]) => tk !== k && x.strat[id] === 'you'),
     anyReserve: () => groups.some(g => g.reserve),
-    homers: () => ['kn1', 'kn2'].filter(id => s.units[id] && s.units[id].homer === 'placed' && s.units[id].hp !== 'dead'),
+    homers: () => homerUnits().filter(id => s.units[id].homer === 'placed' && s.units[id].hp !== 'dead'),
     anyHalf: () => groups.some(g => s.units[g.id].hp === 'half'),
     anyHeavyStill: () => groups.some(g => mv(g) === 'still' && g.ws.some(w => w.ab.includes('Heavy'))),
-    shot: id => { const g = groups.find(x => x.id === id); return g && shootState(c, g) === 'shot'; }
+    shot: key => groups.some(g => g.members.some(m => unitOf(m).key === key) && shootState(c, g) === 'shot')
   };
   return c;
 }
 function groupsOf(s) {
   const led = {}; Object.entries(SETUP.attach).forEach(([l, b]) => { if (b) (led[b] ||= []).push(l); });
   const leaders = new Set(Object.keys(SETUP.attach).filter(l => SETUP.attach[l]));
-  return ARMY.filter(([id]) => !leaders.has(id)).map(([id]) => {
+  return MINE.units.filter(({ id }) => !leaders.has(id)).map(({ id }) => {
     const members = [id].concat(led[id] || []);
     const ws = members.flatMap(m => ds(m).w);
     const name = [unitName(id)].concat((led[id] || []).map(unitName)).join(' + ');
     const reserve = s.units[id].reserve;
-    return { id, members, ws, name, reserve, dead: s.units[id].hp === 'dead' };
+    // guess: some of its weapons have no data. sure: Muster knows every rule that could let it break the normal limits.
+    const guess = members.some(m => ds(m).unknown || ds(m).extra.length), sure = MINE.fac && MINE.det.all && !members.some(m => ds(m).unknown);
+    return { id, members, ws, name, short: unitName(id), guess, sure, reserve, dead: s.units[id].hp === 'dead' };
   }).filter(g => !g.dead);
 }
 function shootState(c, g) {
@@ -433,7 +658,7 @@ function shootState(c, g) {
   if (m === 'res') return 'none';
   if (m === 'fb' && c.doc !== 'tactical') return 'none';
   if (m === 'adv' && c.doc !== 'devastator' && !g.ws.some(w => w.ab.includes('Assault'))) return 'none';
-  return g.ws.some(w => w.r !== 'Melee') ? 'shot' : 'none';
+  return g.guess || g.ws.some(w => w.r !== 'Melee') ? 'shot' : 'none';
 }
 const relevant = (when, owner, side) => when.some(([p, w]) => p === ui.ph_cur && (w === 'any' || (w === 'own') === (owner === side)));
 
@@ -444,7 +669,9 @@ const ans = (k, v) => `data-a="ans" data-k="${esc(k)}" data-v='${esc(JSON.string
 
 function rulesStrip(c, ph) {
   ui.ph_cur = ph;
-  const list = RULES.filter(r => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (r.o === c.side))) && (!r.c || r.c(c)));
+  const now = (r, o) => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (o === c.side)));
+  const list = RULES.filter(r => now(r, r.o) && (r.o === 'core' || iHave(r, c)) && (!r.c || r.c(c)))
+    .concat(RULES.filter(r => r.o === 'you' && now(r, 'them') && theyHave(r, c)).map(r => ({ ...r, id: 'opp.' + r.id, o: 'them', n: r.tn || r.n, s: r.t || r.s })));
   list.sort((a, b) => ({ them: 0, you: 1, core: 2 }[a.o] - { them: 0, you: 1, core: 2 }[b.o]));
   const who = { you: 'YOU', them: 'THEM', core: 'CORE' };
   let h = '<div class="rules">' + list.map(r => { const key = ph + ':' + r.id, open = ui.open === key; return `<button type="button" class="rc ${r.o}${open ? ' open' : ''}" aria-expanded="${open}" data-a="open" data-k="${key}"><i>${who[r.o]}</i>${esc(r.n)}</button>`; }).join('') + '</div>';
@@ -455,8 +682,8 @@ function rulesStrip(c, ph) {
 function stratBtns(c, s, ph) {
   const t = c.t;
   const ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
-  const mine = STRATS.filter(x => !(x.stop && c.side === 'them') && (x.side === 'you' || x.side === 'any') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'you'))) && (!x.c || x.c(c)) && ok(x, 'you'));
-  const theirs = STRATS.filter(x => (x.side === 'any' || x.side === 'them') && x.id !== 'reroll' && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))));
+  const mine = STRATS.filter(x => !(x.stop && c.side === 'them') && (!x.det || iHave(x, c)) && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'you'))) && (!x.c || x.c(c)) && ok(x, 'you'));
+  const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && x.id !== 'reroll' && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))));
   // Common ones first; rare ones wait behind More unless they have already been used this phase.
   const listed = (list, side, draw) => {
     const rare = x => x.more && t.strat[stratKey(x, ph)] !== side, k = [c.key, ph, side].join(':'), open = ui.more === k;
@@ -464,22 +691,23 @@ function stratBtns(c, s, ph) {
     return sorted.filter(x => !rare(x)).map(draw).join('') + (hidden.length ? `<button type="button" class="more" aria-expanded="${open}" data-a="more" data-k="${k}">${open ? 'Fewer' : `More · ${hidden.length} rarely used`}</button>` + (open ? hidden.map(draw).join('') : '') : '');
   };
   let h = '';
-  if (mine.length) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return `<button type="button" class="st${used ? ' used' : ''}" data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.s)}</span></span><span>${used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`}</span></button>`; });
-  if (theirs.length) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const used = t.strat[stratKey(x, ph)] === 'them'; return `<button type="button" class="st them" data-a="strat" data-id="${stratKey(x, ph)}" data-side="them" data-cp="${x.cp}"><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.s)}</span></span><span>${used ? 'They used it ✓' : 'Mark used · ' + x.cp + ' CP'}</span></button>`; });
+  const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
+  if (mine.length || gap(MINE)) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return `<button type="button" class="st${used ? ' used' : ''}" data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.s)}</span></span><span>${used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`}</span></button>`; }) + gap(MINE, 'your');
+  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them'; return `<button type="button" class="st them" data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.t || x.s)}</span></span><span>${used ? 'They used it ✓' : 'Mark used · ' + x.cp + ' CP'}</span></button>`; }) + gap(THEIRS, 'their');
   return h;
 }
 // The stop at the end of the opponent's Movement phase. Every Stratagem marked stop: true is always listed here,
 // so an option that can't be used shows its reason instead of silently going missing.
 const homersIn = (s, c) => c.homers().filter(id => s.units[id].reserve);
 function stopWhyNot(x, s, c) {
-  if (x.id === 'ingress' && ['kn1', 'kn2'].some(id => c.A['homerIn:' + id])) return 'Used this phase, at the Teleport Homer';
+  if (x.id === 'ingress' && homerUnits().some(id => c.A['homerIn:' + id])) return 'Used this phase, at the Teleport Homer';
   if (c.round < (x.from || 1)) return 'From round ' + x.from;
   if (x.c && !x.c(c)) return 'Nothing in Reserves';
   return s.cp.you < x.cp ? `Need ${x.cp} CP` : '';
 }
 function stopSection(s, c) {
   const line = (x, used, why, attrs, cost) => `<button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b> <span class="hint" style="display:block">${esc(x.s)}</span></span><span style="white-space:normal;max-width:36%;text-align:right">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>`;
-  const ingressUsed = c.t.strat.ingress === 'you' || ['kn1', 'kn2'].some(id => c.A['homerIn:' + id]);
+  const ingressUsed = c.t.strat.ingress === 'you' || homerUnits().some(id => c.A['homerIn:' + id]);
   return `<section class="sec stop" id="p-stop" data-ph="stop"><h2>Stop · before they shoot</h2>
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
    ${STRATS.filter(x => x.stop).map(x => { const used = c.t.strat[x.id] === 'you'; return line(x, used, used ? '' : stopWhyNot(x, s, c), `data-a="strat" data-id="${x.id}" data-side="you" data-cp="${x.cp}"`, x.cp); }).join('')}
@@ -489,29 +717,112 @@ function stopSection(s, c) {
 function unitLink(g) { return `<button type="button" class="lnk" data-a="sheet" data-id="${g.id}">${esc(g.name)}</button>`; }
 
 // ================= VIEWS =================
-const STEPS = ['Army', 'Battle formations', 'Mission', 'First turn', 'Pre-battle rules'];
+// ---- Import: paste a list, check what was read, use it. ui.imp = { side, step, text, army, open, err }
+const known = u => !!(u.key && UNITS[u.key]);
+const listGap = a => { const d = detInfo(a.det || ''), f = joinArmy(a).fac; return { fac: !!f, det: d }; };
+const sizeText = u => [u.models == null ? 'models?' : u.models + (u.models === 1 ? ' model' : ' models'), u.pts == null ? 'points?' : u.pts + ' pts'].join(' · ');
+function startImport(side) { const cur = SETUP[side === 'you' ? 'army' : 'opp']; ui.imp = { side, step: cur ? 'check' : 'paste', text: '', army: cur ? structuredClone(cur) : null, open: null, err: '' }; ui.view = 'import'; saveImport(); }
+// Kept while you work on it, because phones often reload the page when you switch to another app to copy the list.
+function saveImport() { try { ui.imp ? localStorage.setItem(LS_IMPORT, JSON.stringify(ui.imp)) : localStorage.removeItem(LS_IMPORT); } catch (e) {} }
+function viewImport() {
+  const m = ui.imp, mine = m.side === 'you', their = mine ? 'your' : 'their';
+  if (m.step === 'paste') return `<div class="setup imp"><h1>Paste ${their} list</h1>
+   <p>In the army builder, open the list and export or share it <b>as text</b>. Copy all of it and paste it here.</p>
+   <label for="paste"><b>${mine ? 'Your' : 'Their'} list</b></label>
+   <textarea id="paste" data-a="impText" rows="12" maxlength="${READ_MAX}" spellcheck="false" autocapitalize="off" autocomplete="off"${m.err ? ' aria-describedby="perr" aria-invalid="true"' : ''}>${esc(m.text)}</textarea>
+   ${m.err ? `<p class="warnbox" id="perr" role="alert">${esc(m.err)}</p>` : ''}
+   <p class="hint">Made for the Warhammer 40,000 app’s text. New Recruit and ListForge text should work too. The list stays on this device${db ? ' and in your Claude account' : ''}.</p>
+   <div class="two"><button type="button" class="big alt" data-a="impCancel">‹ Back</button><button type="button" class="big" data-a="impRead">Read the list ›</button></div></div>`;
+  const a = m.army, gap = listGap(a), sum = a.units.reduce((t, u) => t + (u.pts || 0), 0), no = a.units.filter(u => !known(u)), yes = a.units.filter(known), blank = a.units.filter(u => u.pts == null || u.models == null).length;
+  const row = u => `<button type="button" class="ur" data-a="impUnit" data-id="${u.id}" aria-haspopup="dialog"><span><b>${esc(u.name || 'Unnamed unit')}</b><span class="hint">${esc(sizeText(u))}${u.warlord ? ' · Warlord' : ''}${u.enh ? ' · ' + esc(u.enh) : ''}${a.attach[u.id] ? ' · with ' + esc(a.units.find(x => x.id === a.attach[u.id])?.name || '') : ''}</span></span><span class="lnk">Change</span></button>`;
+  const field = (k, l, v) => `<div class="field"><label for="imp-${k}">${l}</label><input id="imp-${k}" type="text" maxlength="160" value="${esc(v)}" data-a="impField" data-k="${k}"></div>`;
+  return `<div class="setup imp"><h1>Check ${their} list</h1>
+   <p><b>${a.units.length} unit${a.units.length === 1 ? '' : 's'}, ${sum} points.</b> ${a.total == null ? 'The list gave no total to compare with.' : a.total === sum ? 'That matches the total on the list.' : ''}</p>
+   ${a.total != null && a.total !== sum ? `<div class="warnbox">The list says ${a.total} points, but these units add up to ${sum}. Look for a missing unit or a wrong number.</div>` : ''}
+   ${blank ? `<div class="warnbox">${blank} unit${blank === 1 ? ' has' : 's have'} a number missing, shown with a question mark.</div>` : ''}
+   ${a.unread.length ? `<div class="card"><h2>Lines that couldn’t be read</h2><p class="hint">If one of these is a unit, add it below.</p><ul>${a.unread.slice(0, 20).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${a.unread.length > 20 ? `<p class="hint">And ${a.unread.length - 20} more.</p>` : ''}</div>` : ''}
+   ${no.length ? `<div class="card"><h2>No rules in Muster yet · ${no.length}</h2><p class="hint">${mine ? 'You can still play them. Keep their datasheets to hand.' : 'They stay on the list, marked. Ask to see their datasheets.'} If a name is only spelled differently, tap it and pick the match.</p>${no.map(row).join('')}</div>` : ''}
+   ${yes.length ? `<div class="card"><h2>Rules ready · ${yes.length}</h2>${yes.map(row).join('')}</div>` : ''}
+   <button type="button" class="big alt" data-a="impAdd">Add a unit</button>
+   <div class="card"><h2>Army</h2>${field('name', 'List name', a.name)}${field('faction', 'Faction', a.faction)}${field('det', 'Detachment', a.det)}
+   <p class="hint">${gap.fac && gap.det.all ? 'Muster has the rules for this faction and detachment.' : 'Muster has no rules for ' + [gap.fac ? '' : a.faction ? esc(a.faction) : 'this faction', gap.det.all ? '' : gap.det.rest ? esc(gap.det.rest) : 'this detachment'].filter(Boolean).join(' or ') + ' yet. During the game it reminds you to check ' + (mine ? 'your own' : 'theirs') + '.'}</p></div>
+   ${a.notes.length ? `<div class="card"><h2>Warnings from the army builder</h2><ul>${a.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+   <button type="button" class="big alt" data-a="impCancel">Leave without saving</button>
+   <div class="two stick"><button type="button" class="big alt" data-a="impBack">‹ Paste again</button><button type="button" class="big" data-a="impUse"${a.units.length ? '' : ' disabled'}>Use this list ›</button></div>
+  </div>${m.open ? unitForm(a.units.find(u => u.id === m.open), a) : ''}`;
+}
+function unitForm(u, a) {
+  if (!u) return '';
+  const s = known(u) ? sheetOf(u) : null, n = (k, l) => `<div class="field"><label for="u-${k}">${l}</label><input id="u-${k}" type="number" inputmode="numeric" min="0" max="9999" value="${u[k] ?? ''}" data-a="impNum" data-k="${k}"></div>`;
+  return `<div class="sheet imp" data-a="impDone"><div role="dialog" aria-modal="true" aria-label="Change ${esc(u.name || 'unit')}" data-a="noop">
+   <div class="shead"><h2>${esc(u.name || 'New unit')}</h2><button type="button" class="ib" aria-label="Close" data-a="impDone">✕</button></div>
+   <div class="field"><label for="u-name">Name</label><input id="u-name" type="text" maxlength="80" value="${esc(u.name)}" data-a="impName"></div>
+   <div class="field"><label for="u-key">Rules</label><select id="u-key" data-a="impKey"><option value="">None in Muster yet</option>${Object.entries(UNITS).map(([k, d]) => `<option value="${k}"${u.key === k ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+   ${n('models', 'Models')}${n('pts', 'Points')}
+   ${s ? '' : `<div class="field"><b>Is it a Character?</b><div class="seg">${btn('Yes', u.char, 'data-a="impChar" data-v="1"')}${btn('No', !u.char, 'data-a="impChar" data-v=""')}</div></div>`}
+   ${u.char || (s && s.kw.includes('CHARACTER')) ? `<div class="field"><b>Is it the Warlord?</b><div class="seg">${btn('Yes', u.warlord, 'data-a="impWl" data-v="1"')}${btn('No', !u.warlord, 'data-a="impWl" data-v=""')}</div></div>` : ''}
+   <label for="u-gear"><b>Weapons and wargear</b><span class="hint">One per line, such as 5x Bolt Rifle</span></label>
+   <textarea id="u-gear" rows="5" data-a="impGear" spellcheck="false">${esc(u.gear.map(g => g.c + 'x ' + g.n).join('\n'))}</textarea>
+   ${s && s.extra.length ? `<p class="hint">No details in Muster for: ${esc(s.extra.join(', '))}.</p>` : ''}
+   <div class="two"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
+  </div></div>`;
+}
+// Both armies on the first setup step.
+function armyCard(a, side) {
+  const mine = side === 'you', open = ui.list === side, no = a.units.filter(u => !known(u)), locked = mine && LOG.length;
+  return `<div class="card"><h2>${mine ? 'Your' : 'Their'} army${a.name ? ' · ' + esc(a.name) : ''}</h2>
+   <p class="hint">${[a.faction, a.det.raw].filter(Boolean).map(esc).join(' · ') || 'Faction not given'}</p>
+   <p>${a.units.length} units · ${a.pts} pts${no.length ? ` · <b>${no.length} without rules in Muster</b>` : ''}</p>
+   ${mine && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. Trim the list in your army builder.</div>` : ''}
+   <button type="button" class="more" aria-expanded="${open}" data-a="showList" data-k="${side}">${open ? 'Hide the units' : 'Show the units'}</button>
+   ${open ? a.units.map(u => `<div class="unitline"><span>${esc(u.label)} ${known(u) ? '' : '<span class="badge">no rules yet</span>'}</span><span class="hint">${u.pts ?? '?'}</span></div>`).join('') : ''}
+   ${locked ? '<p class="hint">Your army is fixed while a game is running.</p>' : !mine && LOG.length ? '<p class="hint">Their list is fixed while a game is running.</p>' : `<button type="button" class="big alt" data-a="import" data-k="${side}">${mine ? (SETUP.army ? 'Change or replace your list' : 'Import your own list') : 'Change or replace their list'}</button>
+   ${mine && SETUP.army ? '<button type="button" class="big alt" data-a="useSample">Use the sample army instead</button>' : ''}${mine ? '' : '<button type="button" class="big alt" data-a="dropOpp">Remove their list</button>'}`}</div>`;
+}
+// Their whole list, one tap from any phase.
+function theirSheet(s) {
+  const lead = Object.entries(THEIRS.attach || {});
+  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(SETUP.opponent)}’s army" data-a="noop">
+   <div class="shead"><h2>${esc(SETUP.opponent)}’s army</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
+   <p class="hint gap">${[THEIRS.faction, THEIRS.det.raw].filter(Boolean).map(esc).join(' · ')} · ${THEIRS.pts} pts</p>${THEIRS.units.some(known) ? '<p class="hint gap">On these datasheets, “your” means the player who owns the unit.</p>' : ''}
+   ${THEIRS.units.map(u => { const d = THEIRS.sheet[u.id], open = ui.oppOpen === u.id, led = lead.filter(([, b]) => b === u.id).map(([l]) => THEIRS.units.find(x => x.id === l)?.label).filter(Boolean);
+     return `<button type="button" class="ur" aria-expanded="${open}" data-a="oppUnit" data-id="${u.id}"><span><b>${esc(u.label)}${s.opp[u.id] ? ' · destroyed' : ''}</b><span class="hint">${esc(sizeText(d))}${u.warlord ? ' · Warlord' : ''}${led.length ? ' · led by ' + esc(led.join(', ')) : ''}</span></span><span>${d.unknown ? '<span class="badge">no rules yet</span>' : open ? 'Hide' : 'Show'}</span></button>${open ? unitBody(d) + (u.enh ? `<p><b>Enhancement:</b> ${esc(u.enh)}</p>` : '') : ''}`; }).join('')}
+  </div></div>`;
+}
+// A datasheet: numbers, weapons and abilities, or a plain statement that Muster doesn't have them.
+function unitBody(d, on = () => false) {
+  return `${d.st ? `<div class="stats">${['M', 'T', 'Sv', 'Inv', 'W', 'Ld', 'OC'].map((k, i) => `<div><small>${k}</small><b>${esc(d.st[i])}</b></div>`).join('')}</div>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
+     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><br><code>${esc(w.r)} · A${esc(w.a)} · ${w.r === 'Melee' ? 'WS' : 'BS'} ${esc(w.sk)} · S${esc(w.s)} · AP${esc(w.ap)} · D${esc(w.d)}</code>${w.ab.map(a => `<span class="kw"><b>${esc(kwCore(a))}${on(a) ? ' ✓' : ''}</b> — ${esc(kwMeaning(a))}</span>`).join('')}</div>`).join('')}
+     ${d.extra.length ? `<p class="hint gap">${d.unknown ? 'On the list' : 'Also on the list, no details in Muster'}: ${esc(d.extra.join(', '))}.</p>` : ''}
+     ${d.ab.map(([n, t]) => `<p style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
+}
+const STEPS = ['Armies', 'Battle formations', 'Mission', 'First turn', 'Pre-battle rules'];
 function viewSetup() {
-  const pts = ARMY.reduce((t, [, d]) => t + UNITS[d].pts, 0);
-  const chars = ARMY.filter(([, d]) => UNITS[d].kw.includes('CHARACTER'));
-  const bodies = ARMY.filter(([, d]) => !UNITS[d].kw.includes('CHARACTER'));
-  const dsUnits = ARMY.filter(([id, d]) => UNITS[d].ds && !SETUP.attach[id]);
+  const all = MINE.units.map(u => u.id), pts = MINE.pts, limit = MINE.limit || 2000;
+  const chars = all.filter(isChar), bodies = all.filter(id => !isChar(id));
+  const dsUnits = all.filter(id => ds(id).ds && !SETUP.attach[id]), maybeDs = all.filter(id => ds(id).unknown && !SETUP.attach[id]);
   const step = ui.step || 0, last = STEPS.length - 1;
-  const resUnits = ARMY.filter(([id]) => SETUP.reserve[id] && !SETUP.attach[id]);
-  const resPts = resUnits.reduce((t, [id, d]) => t + UNITS[d].pts + Object.entries(SETUP.attach).filter(([, b]) => b === id).reduce((x, [l]) => x + ds(l).pts, 0), 0);
-  const unitCount = ARMY.filter(([id]) => !SETUP.attach[id] || !SETUP.attach[id].length).length;
+  const resUnits = all.filter(id => SETUP.reserve[id] && !SETUP.attach[id]);
+  const resPts = resUnits.reduce((t, id) => t + (ds(id).pts || 0) + Object.entries(SETUP.attach).filter(([, b]) => b === id).reduce((x, [l]) => x + (ds(l).pts || 0), 0), 0);
+  // Who a leader may join. Where either datasheet is missing, Muster can't tell, so it offers the unit and says to check.
+  const canLead = (l, b) => ds(l).unknown || ds(b).unknown || (ds(l).leads || []).includes(unitOf(b).key);
+  const strategists = MINE.fac ? chars.filter(id => ds(id).strategist).map(unitName) : [], bonus = MINE.fac && SETUP.warlord && ds(SETUP.warlord)?.strategist;
   let body = '';
   if (step === 0) body = `
-    <div class="card"><h2>Your army · DA Veterans</h2><p class="hint">Inner Circle Task Force + Wrath of the Rock · ${pts} pts</p>
-    ${pts > 2000 ? `<div class="warnbox">${pts} points: ${pts - 2000} over a 2000-point Strike Force. Trim the list in your army builder.</div>` : ''}
-    ${ARMY.map(([id, d]) => `<div class="unitline"><span>${esc(unitName(id))} ${UNITS[d].ok ? '' : '<span class="badge">check stats</span>'}</span><span class="hint">${UNITS[d].pts}</span></div>`).join('')}</div>
-    <div class="card"><h2>Warlord</h2><p class="hint">Your list has none yet. Pick one.</p>
-    <div class="seg" style="margin-top:8px">${chars.map(([id]) => btn(unitName(id), SETUP.warlord === id, `data-a="set" data-k="warlord" data-v="${id}"`)).join('')}</div>
-    <p class="hint" style="margin-top:8px">${SETUP.warlord && ds(SETUP.warlord).strategist ? '<b>+1 CP each battle round:</b> ' + esc(unitName(SETUP.warlord)) + ' has Transhuman Strategist, so it is added for you.' : '<b>No bonus CP:</b> ' + (SETUP.warlord ? esc(unitName(SETUP.warlord)) + ' doesn’t have Transhuman Strategist.' : 'pick a Warlord first.') + ' ' + esc(chars.filter(([id]) => ds(id).strategist).map(([id]) => unitName(id)).join(', ')) + ' do.'}</p></div>`;
+    ${armyCard(MINE, 'you')}
+    <div class="card"><h2>Warlord</h2><p class="hint">${chars.length ? (MINE.units.some(u => u.warlord) ? 'Taken from your list. Tap to change it.' : 'Your list has none yet. Pick one.') : 'No Characters on this list. If that’s wrong, change the unit in your list and mark it as a Character.'}</p>
+    <div class="seg" style="margin-top:8px">${chars.map(id => btn(unitName(id), SETUP.warlord === id, `data-a="set" data-k="warlord" data-v="${id}"`)).join('')}</div>
+    ${MINE.fac ? `<p class="hint" style="margin-top:8px">${bonus ? '<b>+1 CP each battle round:</b> ' + esc(unitName(SETUP.warlord)) + ' has Transhuman Strategist, so it is added for you.' : '<b>No bonus CP:</b> ' + (SETUP.warlord ? esc(unitName(SETUP.warlord)) + (ds(SETUP.warlord).unknown ? ' has no rules in Muster, so check for Transhuman Strategist.' : ' doesn’t have Transhuman Strategist.') : 'pick a Warlord first.') + (strategists.length ? ' On your list, these have it: ' + esc(strategists.join(', ')) + '.' : '')}</p>` : ''}</div>
+    <div class="card"><h2>Opponent</h2><div class="field"><label for="opp">Name</label><input id="opp" type="text" value="${esc(SETUP.opponent)}" data-a="setText" data-k="opponent"></div>
+    ${THEIRS ? '' : `<p class="hint">With their list, the rules Muster knows show in orange when they matter. Without it, you see the core Stratagems they can use.</p><button type="button" class="big alt" data-a="import" data-k="them">Import their list</button>`}</div>
+    ${THEIRS ? armyCard(THEIRS, 'them') : ''}`;
   if (step === 1) body = `
     <div class="card"><h2>Leaders</h2><p class="hint">Which character starts attached to which unit.</p>
-    ${chars.map(([id, d]) => `<div class="field"><b style="font-size:15px">${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(([, bd]) => (UNITS[d].leads || []).includes(bd)).map(([bid]) => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}</option>`).join('')}</select></div>`).join('')}</div>
+    ${chars.map(id => `<div class="field"><b style="font-size:15px">${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(b => canLead(id, b) || SETUP.attach[id] === b).map(bid => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}${ds(id).unknown || ds(bid).unknown ? ' (check)' : ''}</option>`).join('')}</select></div>`).join('')}
+    ${chars.some(id => ds(id).unknown) || (chars.length && bodies.some(id => ds(id).unknown)) ? '<p class="hint gap">“Check” means Muster doesn’t have one of the datasheets, so confirm that the leader can join that unit.</p>' : ''}</div>
     <div class="card"><h2>Reserves</h2><p class="hint">Units that start off the table and arrive by Deep Strike. Leaders go with their unit.</p>
-    <div class="seg" style="margin-top:8px">${dsUnits.map(([id]) => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>
+    <div class="seg" style="margin-top:8px">${dsUnits.map(id => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>
+    ${maybeDs.length ? `<div class="cap">Check the datasheet first</div><p class="hint gap">Muster doesn’t know if these can Deep Strike.</p><div class="seg" style="margin-top:8px">${maybeDs.map(id => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>` : ''}
     <p class="hint" style="margin-top:8px">${resUnits.length} unit${resUnits.length === 1 ? '' : 's'} · ${resPts} pts in Reserves. They can’t arrive in round 1, and any still off the table at the end of round 3 are destroyed.</p>
     ${resPts > pts / 2 ? '<div class="warnbox">More than half your points are in Reserves. Mission rules usually cap this at half: check yours.</div>' : ''}</div>`;
   if (step === 2) body = `
@@ -524,17 +835,16 @@ function viewSetup() {
     <div class="seg" style="margin-top:8px">${btn('Tactical · 2 random each turn', !isFixed(), 'data-a="set" data-k="secMode" data-v="tactical"')}${btn('Fixed · same 2 all game', isFixed(), 'data-a="set" data-k="secMode" data-v="fixed"')}</div>
     ${isFixed() ? `<div class="cap">Pick two · ${SETUP.fixed.length} of 2</div>${FIXABLE.map(id => `<button type="button" class="pk${SETUP.fixed.includes(id) ? ' go' : ''}" aria-pressed="${SETUP.fixed.includes(id)}" data-a="fix" data-id="${id}"><b>${SETUP.fixed.includes(id) ? '✓ ' : ''}${esc(SEC[id].n)}</b><br><span class="hint">${esc(SEC[id].fs)}</span></button>`).join('')}` : '<p class="hint" style="margin-top:8px">Muster shuffles the 18 cards and draws two at the start of each of your Command phases. Drawing from a real deck? Tap ▾ beside a card to pick the one you drew.</p>'}</div>`;
   if (step === 3) body = `
-    <div class="card"><h2>Opponent</h2><div class="field"><label for="opp">Name</label><input id="opp" type="text" value="${esc(SETUP.opponent)}" data-a="setText" data-k="opponent"></div>
-    <p class="hint">Importing their list, so their rules show in orange, comes next. For now you see the core Stratagems they can react with.</p></div>
     <div class="card"><h2>Deploy, then roll off</h2><p class="hint">Deploy your armies, alternating units. Then roll off: the winner takes the first turn.</p>
     <div class="seg" style="margin-top:8px">${btn('I go first', SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="true"')}${btn(esc(SETUP.opponent) + ' goes first', !SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="false"')}</div></div>`;
   if (step === 4) body = `
     <div class="card"><h2>Pre-battle rules</h2><p class="hint">Resolve these now, alternating, starting with whoever goes first.</p>
-    <div class="cap">Teleport Homer tokens · place one per Knights unit anywhere on the battlefield</div>
-    <div class="seg">${['kn1', 'kn2'].map(id => btn(unitName(id) + ' token placed', !!(SETUP.homers || {})[id], `data-a="homerSet" data-id="${id}"`)).join('')}</div>
-    <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p></div>
+    ${homerUnits().length ? `<div class="cap">Teleport Homer tokens · place one per Knights unit anywhere on the battlefield</div>
+    <div class="seg">${homerUnits().map(id => btn(unitName(id) + ' token placed', !!(SETUP.homers || {})[id], `data-a="homerSet" data-id="${id}"`)).join('')}</div>
+    <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p>` : '<p class="hint gap">Muster has nothing to set for your units.</p>'}
+    ${all.some(id => ds(id).unknown) ? `<p class="hint gap">Check these datasheets for anything done before the battle: ${esc(all.filter(id => ds(id).unknown).map(unitName).join(', '))}.</p>` : ''}</div>
     <div class="card"><h2>Ready check</h2>
-    ${[[!!SETUP.warlord, 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, Object.values(SETUP.attach).filter(Boolean).length + ' leaders attached'], [true, resUnits.length + ' units in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= 2000, pts + ' / 2000 pts'], [true, (SETUP.youFirst ? 'You' : esc(SETUP.opponent)) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
+    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, Object.values(SETUP.attach).filter(Boolean).length + ' leaders attached'], [true, resUnits.length + ' units in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + THEIRS.units.length + ' units' : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : esc(SETUP.opponent)) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--ink)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--ink)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
@@ -561,20 +871,20 @@ function viewGame() {
      <div><h1>Round ${c.round} · ${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</h1><small>${c.t.taps || 0} taps this turn · ${elapsed} min played${banked ? ' · banked' : ''}</small></div>
      <button type="button" class="ib" aria-label="Next turn" data-a="go" data-d="1"${s.idx === TURNS.length - 1 ? ' disabled' : ''}>›</button></div>
    <div class="rail" role="navigation" aria-label="Phases">${(you ? PH : PH.flatMap(p => p[0] === 'move' ? [p, ['stop', 'Stop']] : [p])).map(([id, l]) => `<button type="button" data-a="jump" data-k="${id}" class="${ui.ph === id ? 'on' : ''}">${l}</button>`).join('')}</div>
-   <div class="legend"><span><i style="background:var(--you)"></i>YOU</span><span><i style="background:var(--them)"></i>THEM</span><span><i style="background:var(--core)"></i>CORE</span><button type="button" class="lnk" style="font-size:12px" data-a="undo">Undo</button><button type="button" class="lnk" style="font-size:12px" data-a="toSetup">Setup</button></div>
+   <div class="legend"><span><i style="background:var(--you)"></i>YOU</span><span><i style="background:var(--them)"></i>THEM</span><span><i style="background:var(--core)"></i>CORE</span><button type="button" class="lnk" style="font-size:12px" data-a="undo">Undo</button><button type="button" class="lnk" style="font-size:12px" data-a="toSetup">Setup</button>${THEIRS ? `<button type="button" class="lnk" style="font-size:12px" data-a="sheet" data-id="@opp">Their army</button>` : ''}</div>
   </div><main id="main">`;
 
   // ---- COMMAND
   h += `<section class="sec" id="p-cmd" data-ph="cmd"><h2>1 · Command</h2>${rulesStrip(c, 'cmd')}
-   <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>`;
+   <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>`;
   if (you) {
     h += secDraw(s, c, cards);
     const used = doctrineUses(s, c.key);
-    h += `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
+    h += `${MINE.fac === 'sm' ? `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
      ${A.doc ? `<p class="note">${esc(DOCTRINES.find(d => d[0] === A.doc)[2])}</p>` : ''}
-     <div class="cap">Vowed objective</div><div class="seg">${btn('None', !A.vow, ans('vow', null))}${[1, 2, 3, 4, 5].map(n => btn('O' + n, A.vow === n, ans('vow', n))).join('')}</div>
-     <div class="cap">At or below half-strength? (carries over)</div><div class="seg">${G.map(g => { const hp = s.units[g.id].hp; return btn(g.name.split(' + ')[0] + (hp === 'half' ? ' · ½' : ''), hp === 'half', `data-a="hp" data-id="${g.id}"`); }).join('')}</div>
-     ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.name.split(' + ')[0])} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}`;
+` : ''}${MINE.det.known.includes('Inner Circle Task Force') ? `<div class="cap">Vowed objective</div><div class="seg">${btn('None', !A.vow, ans('vow', null))}${[1, 2, 3, 4, 5].map(n => btn('O' + n, A.vow === n, ans('vow', n))).join('')}</div>` : ''}
+     <div class="cap">At or below half-strength? (carries over)</div><div class="seg">${G.map(g => { const hp = s.units[g.id].hp; return btn(g.short + (hp === 'half' ? ' · ½' : ''), hp === 'half', `data-a="hp" data-id="${g.id}"`); }).join('')}</div>
+     ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}`;
   }
   h += `<label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
    <div style="display:flex;align-items:center;gap:12px"><input id="held" type="range" min="0" max="5" value="${held}" data-a="held"><span style="white-space:nowrap;flex:none"><b style="font-size:22px">${held}</b> → <b>+${primary} VP</b></span></div>
@@ -590,7 +900,7 @@ function viewGame() {
       return `<div class="row">${unitLink(g)}<div class="seg">${[['move', 'Moved'], ['still', 'Still'], ['adv', 'Advanced'], ['fb', 'Fell back']].map(([v, l]) => btn(l, m === v, ans('mv:' + g.id, v))).join('')}</div></div>`;
     }).join('');
   } else h += '<p class="hint" style="margin-top:8px">Nothing to enter. Use a reaction only if you need one.</p>';
-  const hm = ['kn1', 'kn2'].filter(id => s.units[id].homer && s.units[id].hp !== 'dead');
+  const hm = homerUnits().filter(id => s.units[id].homer && s.units[id].hp !== 'dead');
   if (hm.length) {
     h += `<div class="cap">Teleport Homer tokens</div>` + hm.map(id => { const u = s.units[id], st = u.homer;
       const label = st === 'placed' ? 'On the table' : st === 'used' ? 'Used' : 'Removed';
@@ -608,14 +918,15 @@ function viewGame() {
   // ---- SHOOTING
   h += `<section class="sec" id="p-shoot" data-ph="shoot"><h2>3 · Shooting</h2>${rulesStrip(c, 'shoot')}`;
   if (you) {
-    h += `<p class="hint" style="margin-top:8px">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && g.ws.some(w => w.r !== 'Melee')).map(g => {
+    h += `<p class="hint" style="margin-top:8px">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && (g.guess || g.ws.some(w => w.r !== 'Melee'))).map(g => {
       const m = c.mv(g), st = shootState(c, g), notes = [];
-      if (m === 'fb' && c.doc !== 'tactical') notes.push(['Fell back: can’t shoot', 1]);
+      if (m === 'fb' && c.doc !== 'tactical') notes.push([g.sure ? 'Fell back: can’t shoot' : 'Fell back: can’t shoot, unless one of your rules allows it', 1]);
       if (m === 'fb' && c.doc === 'tactical') notes.push(['Tactical Doctrine: can shoot after Falling Back', 0]);
       if (m === 'adv') notes.push([c.doc === 'devastator' ? 'Devastator Doctrine: all ranged weapons count as Assault' : 'Advanced: Assault weapons only', 0]);
       if (m === 'still' && g.ws.some(w => w.ab.includes('Heavy'))) notes.push(['Heavy: +1 to hit', 0]);
       if (st === 'shot' && g.ws.some(w => w.ab.includes('Hazardous'))) notes.push(['Supercharge? Roll Hazardous after (only a 1 hurts)', 0]);
-      const blocked = m === 'fb' && c.doc !== 'tactical';
+      if (g.guess) notes.push(['Not all of its weapons are in Muster. Check the datasheet.', 0]);
+      const blocked = m === 'fb' && c.doc !== 'tactical' && g.sure;
       return `<div class="row">${unitLink(g)}<div class="seg">${blocked ? '' : btn('Shot', st === 'shot', ans('sh:' + g.id, 'shot')) + btn('Didn’t', st === 'none', ans('sh:' + g.id, 'none'))}</div>${notes.map(([n, w]) => `<span class="note${w ? ' w' : ''}">${esc(n)}</span>`).join('')}</div>`;
     }).join('');
   } else h += '<p class="hint" style="margin-top:8px">Your units being shot: check the defensive rules above.</p>';
@@ -625,21 +936,22 @@ function viewGame() {
   // ---- CHARGE
   h += `<section class="sec" id="p-charge" data-ph="charge"><h2>4 · Charge</h2>${rulesStrip(c, 'charge')}`;
   if (you) {
-    const can = [], cant = [];
+    const can = [], cant = [], normally = []; // normally: can't by the core rules, but this army has rules Muster doesn't know
     G.forEach(g => { const m = c.mv(g), arrived = g.reserve && A['arr:' + g.id];
       if (m === 'res') return;
-      if (m === 'adv' && c.doc !== 'assault') cant.push(g.name.split(' + ')[0] + ' (advanced)');
-      else if (m === 'fb' && c.doc !== 'tactical') cant.push(g.name.split(' + ')[0] + ' (fell back)');
-      else if (arrived && c.t.strat.teleport) cant.push(g.name.split(' + ')[0] + ' (Relic Teleportarium)');
+      if (m === 'adv' && c.doc !== 'assault') g.sure ? cant.push(g.short + ' (advanced)') : (normally.push(g.short + ' (advanced)'), can.push(g));
+      else if (m === 'fb' && c.doc !== 'tactical') g.sure ? cant.push(g.short + ' (fell back)') : (normally.push(g.short + ' (fell back)'), can.push(g));
+      else if (arrived && c.t.strat.teleport) cant.push(g.short + ' (Relic Teleportarium)');
       else can.push(g); });
-    h += `<p class="hint" style="margin-top:8px">Tap who charged. Units that can’t are left out.</p><div class="seg" style="margin-top:6px">${can.map(g => btn(g.name.split(' + ')[0], !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
+    h += `<p class="hint" style="margin-top:8px">Tap who charged. Units that can’t are left out.</p><div class="seg" style="margin-top:6px">${can.map(g => btn(g.short, !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
+     ${normally.length ? `<p class="note">Normally can’t charge: ${esc(normally.join(', '))}. Tap one only if a rule of yours allows it.</p>` : ''}
      ${cant.length ? `<p class="note">Can’t charge: ${esc(cant.join(', '))}</p>` : ''}
-     ${can.filter(g => A['ch:' + g.id] && (g.members.includes('chap') || g.members.includes('chapJP'))).map(g => `<p class="note">${esc(g.name.split(' + ')[0])}: +1 to wound in melee this turn (Chaplain).</p>`).join('')}`;
+     ${can.filter(g => A['ch:' + g.id] && g.members.some(m => ['chaplain', 'chaplainJP'].includes(unitOf(m).key))).map(g => `<p class="note">${esc(g.short)}: +1 to wound in melee this turn (Chaplain).</p>`).join('')}`;
   } else h += '<p class="hint" style="margin-top:8px">They declare charges. Reactions below.</p>';
   h += stratBtns(c, s, 'charge') + '</section>';
 
   // ---- FIGHT
-  const ff = G.filter(g => A['ch:' + g.id]).map(g => g.name.split(' + ')[0]);
+  const ff = G.filter(g => A['ch:' + g.id]).map(g => g.short);
   h += `<section class="sec" id="p-fight" data-ph="fight"><h2>5 · Fight</h2>${rulesStrip(c, 'fight')}
     <p style="margin:10px 0 0"><span class="auto">auto</span>Fights first: ${you ? (ff.length ? esc(ff.join(', ')) : 'nobody charged') : 'their chargers'}</p>${stratBtns(c, s, 'fight')}</section>`;
 
@@ -647,12 +959,13 @@ function viewGame() {
   h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0"><h2>6 · End of turn</h2>`;
   h += secScore(s, c, cards);
   if (!you) h += `<div class="row" style="display:block"><b>${esc(SETUP.opponent)}’s secondaries this turn</b><div class="seg" style="margin-top:6px">${[0, 2, 3, 4, 5, 6, 8, 10].map(v => btn(v ? '+' + v : '0', (A.their || 0) === v, ans('their', v || null))).join('')}</div></div>`;
-  h += `<div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${ARMY.filter(([id]) => !SETUP.attach[id]).map(([id]) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
+  h += `<div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
+   ${THEIRS ? `<div class="cap">Their units · tap when destroyed</div><div class="seg">${THEIRS.units.map(u => btn(u.label + (s.opp[u.id] ? ' · ✕' : ''), !!s.opp[u.id], `data-a="opp" data-id="${u.id}"`)).join('')}</div>` : ''}
    <div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
    ${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
    <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn ›' : you ? `Bank +${primary + secondary} VP · next turn ›` : 'Bank scores · next turn ›'}</button></section>`;
   h += '</main>';
-  if (ui.sheet) h += sheet(s, ui.sheet);
+  if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : sheet(s, ui.sheet);
   if (ui.pick && !isFixed() && cards.some(x => x.id === ui.pick)) h += pickSheet(s, ui.pick);
   return h;
 }
@@ -698,10 +1011,8 @@ function sheet(s, gid) {
   const ch = !!c.A['ch:' + gid], still = c.A['mv:' + gid] === 'still';
   return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-label="${esc(g.name)}" data-a="noop">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">${esc(g.name)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   ${g.members.map(m => { const d = ds(m); return `<div style="margin-top:14px"><div class="cap" style="margin:0">${esc(unitName(m))} · ${d.models} model${d.models > 1 ? 's' : ''} ${d.ok ? '' : '<span class="badge">check stats</span>'}</div>
-     <div class="stats">${['M', 'T', 'Sv', 'Inv', 'W', 'Ld', 'OC'].map((k, i) => `<div><small>${k}</small><b>${esc(d.st[i])}</b></div>`).join('')}</div>
-     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><br><code>${esc(w.r)} · A${esc(w.a)} · ${w.r === 'Melee' ? 'WS' : 'BS'} ${esc(w.sk)} · S${esc(w.s)} · AP${esc(w.ap)} · D${esc(w.d)}</code>${w.ab.map(a => { const on = (a === 'Heavy' && still) || (a === 'Lance' && ch); return `<span class="kw"><b>${esc(kwCore(a))}${on ? ' ✓' : ''}</b> — ${esc(kwMeaning(a))}</span>`; }).join('')}</div>`).join('')}
-     ${d.ab.map(([n, t]) => `<p style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}</div>`; }).join('')}
+   ${g.members.map(m => { const d = ds(m); return `<div style="margin-top:14px"><div class="cap" style="margin:0">${esc(unitName(m))} · ${d.models ?? '?'} model${d.models === 1 ? '' : 's'} ${d.ok ? '' : '<span class="badge">check stats</span>'}</div>
+     ${unitBody(d, a => (a === 'Heavy' && still) || (a === 'Lance' && ch))}</div>`; }).join('')}
   </div></div>`;
 }
 
@@ -709,7 +1020,7 @@ function sheet(s, gid) {
 const app = document.getElementById('app');
 function render() {
   const main = document.getElementById('main'), y = main ? window.scrollY : 0;
-  app.innerHTML = ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
+  app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
   if (main) window.scrollTo(0, y);
 }
 app.addEventListener('click', e => {
@@ -743,17 +1054,66 @@ app.addEventListener('click', e => {
     case 'homer': act({ t: 'homer', id: d.id, v: d.v === 'null' ? null : d.v }); break;
     case 'homerIngress': act({ t: 'homerIngress', id: d.id }); break;
     case 'startGame': if (!LOG.length) { TURNS = turnsFor(SETUP); act({ t: 'start', ...drawFor(state(), 0) }); } ui.view = 'game'; ui.ph = 'cmd'; render(); window.scrollTo(0, 0); break;
+    case 'opp': act({ t: 'opp', id: d.id }); break;
+    case 'oppUnit': ui.oppOpen = ui.oppOpen === d.id ? null : d.id; keepSheet(); break;
+    case 'showList': ui.list = ui.list === d.k ? null : d.k; render(); break;
+    case 'import': startImport(d.k); render(); window.scrollTo(0, 0); break;
+    case 'useSample': useArmy('you', null); render(); break;
+    case 'dropOpp': useArmy('them', null); render(); break;
+    case 'impCancel': endImport(); break;
+    case 'impBack': ui.imp.step = 'paste'; saveImport(); render(); window.scrollTo(0, 0); break;
+    case 'impRead': {
+      const read = readList(ui.imp.text, DISPOSITIONS);
+      ui.imp.err = read.units.length ? '' : ui.imp.text.trim() ? 'No units found. Each unit needs its name and points on one line, such as “Azrael (150 points)”. Copy the list again as text, not as a link or picture.' : 'Nothing is pasted yet. Paste the list in the box above.';
+      if (!ui.imp.err) { ui.imp.army = armyFrom(read); ui.imp.step = 'check'; }
+      saveImport(); render(); if (ui.imp.err) document.getElementById('paste').focus(); else window.scrollTo(0, 0); break;
+    }
+    case 'impUnit': ui.imp.open = d.id; render(); document.querySelector('.sheet .ib')?.focus(); break;
+    case 'impAdd': { const us = ui.imp.army.units, id = 'u' + (Math.max(0, ...us.map(u => +u.id.slice(1))) + 1); us.push({ id, key: '', name: '', pts: null, models: null, char: false, warlord: false, enh: '', gear: [] }); ui.imp.open = id; saveImport(); render(); document.getElementById('u-name').focus(); break; }
+    case 'impChar': openUnit().char = !!d.v; saveImport(); keepSheet(); break;
+    case 'impWl': { const u = openUnit(); ui.imp.army.units.forEach(x => { x.warlord = x === u && !!d.v; }); saveImport(); keepSheet(); break; }
+    case 'impDrop': { const a = ui.imp.army, id = ui.imp.open; a.units = a.units.filter(u => u.id !== id); Object.keys(a.attach).forEach(l => { if (l === id || a.attach[l] === id) delete a.attach[l]; }); ui.imp.open = null; saveImport(); render(); break; }
+    case 'impDone': closeUnit(); break;
+    case 'impUse': useArmy(ui.imp.side, ui.imp.army); endImport(); break;
     case 'newGame': LOG = []; ui.view = 'setup'; persist(); render(); break;
   }
 });
+// Redraw without losing the place in an open sheet, or the button that was tapped.
+function keepSheet() { const y = document.querySelector('.sheet>div')?.scrollTop, d = { ...document.activeElement?.dataset }; render(); const s = document.querySelector('.sheet>div'); if (s) s.scrollTop = y || 0; if (d.a) [...document.querySelectorAll('.sheet [data-a]')].find(e => e.dataset.a === d.a && e.dataset.id === d.id && e.dataset.v === d.v)?.focus({ preventScroll: true }); }
+const openUnit = () => ui.imp.army.units.find(u => u.id === ui.imp.open);
+function closeUnit() { const id = ui.imp.open, u = openUnit(); if (u && !u.name.trim() && u.pts == null && !u.gear.length) ui.imp.army.units = ui.imp.army.units.filter(x => x !== u); ui.imp.open = null; saveImport(); render(); document.querySelector(`[data-a=impUnit][data-id="${id}"]`)?.focus(); }
+function endImport() { ui.imp = null; saveImport(); ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); }
+// Put a list in place. A new army of your own resets the choices that belonged to the old one.
+function useArmy(side, a) {
+  if (side === 'them') SETUP.opp = a;
+  else {
+    const base = defaultSetup(); SETUP.army = a;
+    const ids = a && new Set(a.units.map(u => u.id));
+    if (!a) Object.assign(SETUP, { warlord: base.warlord, attach: base.attach, reserve: base.reserve, homers: base.homers });
+    else SETUP = Object.assign(SETUP, { warlord: (a.units.find(u => u.warlord) || {}).id || '', attach: { ...a.attach }, reserve: {}, homers: Object.fromEntries([...ids].map(id => [id, true])) });
+  }
+  syncArmies(); persist();
+}
 function closeSheet() { const id = ui.pick; ui.sheet = ui.pick = null; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); }
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && (ui.sheet || ui.pick)) closeSheet(); });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.sheet || ui.pick) closeSheet(); });
 app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
   if (d.a === 'attach') { const v = el.value; Object.keys(SETUP.attach).forEach(l => { if (l !== d.id && SETUP.attach[l] === v && v) SETUP.attach[l] = ''; }); SETUP.attach[d.id] = v; persist(); render(); }
   if (d.a === 'setNum') { SETUP[d.k] = Math.max(0, +el.value || 0); persist(); }
   if (d.a === 'setText') { SETUP[d.k] = el.value.slice(0, 40); persist(); }
+});
+// Typing in the import screens is saved as you go. Nothing redraws until a tap, so the keyboard and cursor stay put.
+app.addEventListener('input', e => {
+  const el = e.target, a = el.dataset.a; if (!ui.imp || !a?.startsWith('imp')) return;
+  if (a === 'impText') { ui.imp.text = el.value; ui.imp.err = ''; }
+  if (a === 'impField') ui.imp.army[el.dataset.k] = tidy(el.value, 160);
+  if (a === 'impName') { const u = openUnit(); u.name = tidy(el.value); }
+  if (a === 'impNum') openUnit()[el.dataset.k] = el.value === '' ? null : num(el.value);
+  if (a === 'impKey') openUnit().key = UNITS[el.value] ? el.value : '';
+  if (a === 'impGear') { const u = openUnit(); u.gear = []; el.value.split('\n').forEach(l => l.trim() && addGear(u, l.trim())); }
+  saveImport();
+  if (a === 'impKey') { keepSheet(); document.getElementById('u-key')?.focus(); }
 });
 app.addEventListener('input', e => { const el = e.target; if (el.dataset.a === 'held') { const span = el.nextElementSibling; if (span) span.firstElementChild.textContent = el.value; } });
 window.addEventListener('scroll', () => {
@@ -765,7 +1125,8 @@ window.addEventListener('scroll', () => {
 
 // ================= BOOT =================
 function boot(data) {
-  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); } } catch (e) {}
+  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); }
+    const draft = JSON.parse(localStorage.getItem(LS_IMPORT) || 'null'); if (draft && ['you', 'them'].includes(draft.side)) { ui.imp = draft; ui.view = 'import'; } } catch (e) {}
   render();
   (async () => {
     try {
