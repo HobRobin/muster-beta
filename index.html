@@ -62,7 +62,7 @@ main{flex:1;padding-bottom:40vh}
 .rd.you{border-color:var(--you)}.rd.them{border-color:var(--them)}.rd.core{border-color:var(--core)}
 .rd small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:8px 12px;border:1px dashed var(--ink);border-radius:8px;background:var(--card);text-align:left}
-.more{min-height:44px;margin-top:8px;padding:0 4px;border:0;background:none;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
 .intro{margin-top:8px;padding:10px 12px 0;border-radius:10px;background:var(--corebg)}.intro p{margin:0}
 .ex{margin:6px 0 0}
@@ -100,7 +100,7 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .shead h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .stick{position:sticky;bottom:0;padding:0 0 12px;background:var(--bg)}
-.two{display:flex;gap:8px}.two .big{flex:1}
+.two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .imp .hint{font-size:16px}.imp ul{margin:8px 0;padding-left:20px;overflow-wrap:anywhere}
 .imp textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font:16px/1.4 ui-monospace,Menlo,monospace;color:inherit}
 .imp label .hint{display:block;font-weight:400}
@@ -109,8 +109,15 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .ur{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px dashed var(--line);background:none;text-align:left;overflow-wrap:anywhere}
 .ur .hint{display:block}.ur>span:last-child{flex:none}
 /* Army builder */
-.bld .pk,.bld p{font-size:16px}.bld .pk b{font-size:18px}.bld .pk .hint{display:block}.bld .pk.no{opacity:1;border-style:dashed;color:var(--mute);cursor:not-allowed}
-.bld .cap{font-size:14px}.bld .seg{margin-top:8px}.bld .chip{min-height:44px;font-size:16px;margin-top:8px}
+.bld p{font-size:16px}.bld .cap{font-size:14px}
+.bld .hint{font-size:16px;margin:0}
+/* A choice: the mark, the words and the price each keep their own column, so rows line up whatever is picked. */
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%;min-height:48px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.opt b{font-size:18px;line-height:1.25}.opt .hint{display:block;margin-top:2px}.opt .cost{font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--mute);border-radius:50%;font:800 14px/1 system-ui}.opt.multi i{border-radius:5px}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.opt.on i{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.opt.no{border-style:dashed;color:var(--mute);cursor:not-allowed}
+.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--ink);color:var(--bg)}
 .why{display:block;margin-top:2px;font-size:16px;font-weight:600;color:var(--warn)}
 .no .why{color:inherit;font-weight:400}.setup.bld h1{font-size:24px}
 .badge.ok{color:var(--ok);border-color:var(--ok);white-space:nowrap}
@@ -119,17 +126,25 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .bsteps button[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
 .pbar{padding:8px 0 0;border-top:1px solid var(--line)}.pbar p{margin:0 0 6px;font-size:18px}.pbar.over p{color:var(--warn)}
 .ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ptrack i{display:block;height:100%;background:var(--ink)}.over .ptrack i{background:var(--warn)}
-.bld .stick .big{margin-top:10px}.bld .ur b{font-size:16px}
-.fill{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding-top:8px;padding-bottom:0}.fill .bsteps{margin:0 0 8px}.fill .stick{position:static}
-.pickrow{display:flex;gap:8px}.pickrow select{flex:1;min-width:0;height:44px;padding:0 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.bld .pickrow .chip{margin:0}
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.cols section{display:flex;flex-direction:column;min-height:0}.cols h2{margin:0 0 4px;font-size:16px}.cols h3{margin:8px 0 4px;font-size:14px;color:var(--mute)}
-.col{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
-.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:10px;border-left:4px solid var(--mute)}.tile.new{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.tile.no{border-style:dashed;color:var(--mute)}
-.tile .name{display:block;width:100%;min-height:44px;padding:8px 8px 2px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.tile .name .badge{display:table;margin-top:4px}.tile .hint{display:block;margin:0}
-.foot2{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 6px 8px;font-size:16px}.foot2 .ib{flex:none;border-color:var(--ink);font-size:24px;line-height:1}.foot2 .ib[aria-disabled]{border-style:dashed;border-color:var(--mute);color:var(--mute);cursor:not-allowed}
+.bld .stick .big{margin-top:10px}.bld .ur{gap:12px}.bld .ur b{font-size:16px}
+.bld .shead h1{margin:0}.bld .shead .more{margin:0;flex:none}
+.fill{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding-bottom:0}.fill .stick{position:static}
+.only{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.only input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cols section{display:flex;flex-direction:column;min-width:0;min-height:0}.cols h2{display:flex;justify-content:space-between;margin:0 0 6px;font-size:16px}
+.col{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:8px}.col::-webkit-scrollbar{display:none}
+/* A group's heading stays at the top of its column while you scroll through it, so it can be closed from anywhere. */
+.grp{margin-bottom:6px}.grp h3{position:sticky;top:0;z-index:1;margin:0;padding-bottom:6px;background:var(--bg)}
+.grp h3 button{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:var(--corebg);font-size:16px;font-weight:700;line-height:1.2;text-align:left}
+.grp h3 span{font-weight:400;font-variant-numeric:tabular-nums}.grp h3 i{width:9px;height:9px;margin:0 auto;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg)}.grp h3 [aria-expanded=true] i{transform:rotate(45deg)}
+.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:12px}.tile.new{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.tile.no{border-style:dashed;color:var(--mute)}
+.tile .name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 10px 4px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.tile .why{margin:0}
+.foot2{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 6px 10px;font-size:16px;font-variant-numeric:tabular-nums}
+.pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--card)}
+.pm::before,.pm.plus::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}.pm.plus::after{width:2px;height:16px}
+.pm:disabled,.pm[aria-disabled]{border-color:var(--mute);border-style:dashed;color:var(--mute);cursor:not-allowed}
 .gone{display:flex;align-items:center;justify-content:space-between;margin:0}.gone .more{margin:0}
-.bld .step{flex:none;display:flex;align-items:center;gap:12px;font-size:18px}.bld .step .ib:disabled{opacity:.45}
+.bld .step{flex:none;display:grid;grid-template-columns:44px 36px 44px;align-items:center;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.bld .field .hint{display:block}
 .card.bad{border-color:var(--warn)}
 .setup h1{font-size:30px;margin:6px 0 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
@@ -1152,13 +1167,15 @@ function unitForm(u, a) {
    <div class="two"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
   </div></div>`;
 }
-// ---- Army builder. ui.bld = { b (the build), step, cat, only, open, info, wipe, last, gone }. The rules it follows are in BUILDER RULES.
+// One choice in the builder. multi: more than one can be on. why: the reason it can't be picked. attrs, right and text are HTML.
+const choice = ({ on, why, attrs, title, right = '', text = '', multi }) => `<button type="button" class="opt${multi ? ' multi' : ''}${on ? ' on' : why ? ' no' : ''}" aria-pressed="${!!on}" ${why && !on ? 'aria-disabled="true" ' : ''}${attrs}><i aria-hidden="true">${on ? '✓' : ''}</i><span><b>${esc(title)}</b>${text ? `<span class="hint">${text}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</span><span class="cost">${right}</span></button>`;
+// ---- Army builder. ui.bld = { b (the build), step, shut (groups opened or closed by hand), only, open, info, wipe, last, gone }. The rules it follows are in BUILDER RULES.
 const BSTEPS = ['Army', 'Detachments', 'Units', 'Check'];
-const CATS = [['hero', 'Characters'], ['line', 'Battleline'], ['inf', 'Other infantry'], ['veh', 'Bikes and vehicles'], ['trans', 'Transports']];
+const CATS = [['hero', 'Characters'], ['line', 'Battleline'], ['inf', 'Infantry'], ['veh', 'Bikes and vehicles'], ['trans', 'Transports']];
 const CAT_HINT = {
   hero: 'Heroes who lead your units. One of them is your Warlord. Most can join a squad, as its Leader or as Support.',
   line: 'Core troops. You can bring twice as many of each as of other units.',
-  inf: 'Specialists on foot.', veh: 'Everything on wheels, legs or wings.',
+  inf: 'Specialist squads on foot.', veh: 'Everything on wheels, legs or wings.',
   trans: 'They carry infantry. Each must start the game with a unit inside, or it is destroyed.'
 };
 const rulesFor = n => byName.get(plain(n)) || '';
@@ -1187,7 +1204,7 @@ function pointsBar(b) {
 }
 function viewBuild() {
   const m = ui.bld, b = m.b, size = BATTLES[b.limit];
-  const probs = problemsIn(b), pick = (on, a, title, text) => `<button type="button" class="pk${on ? ' go' : ''}" aria-pressed="${on}" ${a}><b>${on ? '✓ ' : ''}${title}</b><span class="hint">${text}</span></button>`;
+  const probs = problemsIn(b), pick = (on, attrs, title, text) => choice({ on, attrs, title, text });
   let h = '';
   if (m.step === 0) h = `<p>Pick what you play and how big the game is. You can change both later.</p>
    <div class="card"><h2>Army</h2>
@@ -1203,9 +1220,10 @@ function viewBuild() {
     h = `<p>A detachment is your army’s way of fighting. It gives you a special rule, Stratagems and enhancements.</p>
      <p><b>${left < 0 ? 'A 3-point detachment on its own is allowed at this size.' : `${left} of ${size.dp} Detachment Points left.`}</b> You can take one detachment or combine smaller ones.</p>
      <p class="hint">Muster has the rules for ${all.filter(n => DETS.includes(n)).join(' and ') || 'none of these yet'}. For the others, read the detachment’s rule in your book or the Warhammer app before you choose.</p>
-     ${disps.length > 1 ? `<div class="card"><h2>Force Disposition</h2><p class="hint">Your detachments offer more than one. Pick the one you will use.</p><div class="seg">${disps.map(x => btn(x, b.disp === x, `data-a="bDisp" data-k="${esc(x)}"`)).join('')}</div></div>` : ''}
+     ${disps.length > 1 ? `<div class="card"><h2>Force Disposition</h2><p class="hint">Your detachments offer more than one. Pick the one you will use.</p><div class="even">${disps.map(x => btn(x, b.disp === x, `data-a="bDisp" data-k="${esc(x)}"`)).join('')}</div></div>` : ''}
      ${all.map(n => { const d = POINTS.dets[n], on = b.dets.includes(n), why = on ? '' : detWhy(b, n);
-       return `<button type="button" class="pk${on ? ' go' : why ? ' no' : ''}" aria-pressed="${on}" ${why ? 'aria-disabled="true" ' : ''}data-a="bDet" data-k="${esc(n)}"><b>${on ? '✓ ' : ''}${esc(n)}</b> · ${many(d.dp, 'point')}${DETS.includes(n) ? ' <span class="badge ok">rules in Muster</span>' : ''}<span class="hint">${esc(d.disp.join(' or '))}${DET_CHAPTER[n] ? ' · ' + DET_CHAPTER[n] : ''}${d.tag ? ' · Unique: ' + esc(d.tag) : ''}</span>${n === 'Deathwatch Support' ? '<span class="hint">Allows Deathwatch units, which this builder doesn’t have yet.</span>' : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`; }).join('')}`;
+       return choice({ on, why, multi: true, attrs: `data-a="bDet" data-k="${esc(n)}"`, title: n, right: many(d.dp, 'point'),
+         text: `${esc(d.disp.join(' or '))}${DET_CHAPTER[n] ? ' · ' + DET_CHAPTER[n] : ''}${d.tag ? '<br>Unique: ' + esc(d.tag) : ''}${DETS.includes(n) ? '<br>Rules in Muster' : ''}${n === 'Deathwatch Support' ? '<br>Allows Deathwatch units, which this builder doesn’t have yet.' : ''}` }); }).join('')}`;
   }
   if (m.step === 2) h = unitColumns(m, b, probs);
   if (m.step === 3) {
@@ -1235,20 +1253,23 @@ function viewBuild() {
 }
 // The Units step: what you can take on the left, what you have on the right. + adds, − removes, and tapping a name opens the details.
 const numbered = (b, u) => u.n + (copies(b, u.n).length > 1 ? ' ' + (copies(b, u.n).indexOf(u) + 1) : '');
+const pm = (plus, attrs, off) => `<button type="button" class="pm${plus ? ' plus' : ''}" ${attrs}${off ? ` ${off}` : ''}></button>`;
+// The unit types are groups you open and close. Yours start open. On the left only Characters do, to keep the list short.
+const groupOpen = (m, key) => m.shut?.[key] ?? (key.startsWith('army:') || key === 'have:hero');
 function unitColumns(m, b, probs) {
-  const cat = m.cat || 'hero', left = b.limit - totalOf(b), list = POINTS.units.filter(p => catOf(p.n) === cat && forArmy(b, p.n) && (!m.only || rulesFor(p.n)));
-  const have = u => `<div class="tile${b.attach[u.id] ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${u.enh ? `<span class="hint">${esc(u.enh)}</span>` : ''}${probs.some(p => p.id === u.id) ? '<span class="why">! Tap to fix</span>' : ''}</button>
-     <div class="foot2"><span>${costOf(b, u)} pts${PRICE[u.n].sizes.length > 1 ? `<span class="hint">${many(u.models, 'model')}</span>` : ''}</span><button type="button" class="ib" data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}">−</button></div></div>`;
-  const free = b.units.filter(u => !b.attach[u.id]);
-  return `<div class="pickrow"><select data-a="bCat" aria-label="Kind of unit">${CATS.map(([k, l]) => `<option value="${k}"${k === cat ? ' selected' : ''}>${l}</option>`).join('')}</select>
-    <button type="button" class="chip${m.only ? ' on' : ''}" aria-pressed="${!!m.only}" data-a="bOnly">${m.only ? '✓ ' : ''}Rules in Muster</button></div>
+  const left = b.limit - totalOf(b), free = b.units.filter(u => !b.attach[u.id]);
+  const group = (key, label, n, body) => { const open = groupOpen(m, key); return `<div class="grp"><h3><button type="button" aria-expanded="${open}" data-a="bGroup" data-k="${key}">${label}<span>${n}</span><i aria-hidden="true"></i></button></h3>${open ? body() : ''}</div>`; };
+  const mine = u => { const p = PRICE[u.n], body = b.units.find(x => x.id === b.attach[u.id]), info = [p.sizes.length > 1 ? many(u.models, 'model') : '', body ? 'Joined' : '', u.enh].filter(Boolean).join(' · ');
+    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
+     <div class="foot2"><span>${costOf(b, u)} pts</span>${pm(false, `data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}"`)}</div></div>`; };
+  const have = p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), info = [roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : roles[0] ? 'Support' : '', n && !why ? n + ' in army' : ''].filter(Boolean).join(' · ');
+    return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${info ? `<span class="hint">${info}</span>` : ''}${why ? `<span>${esc(why)}</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
+     <div class="foot2"><span>${cost} pts</span>${pm(true, `data-a="bPick" data-k="${esc(p.n)}" aria-label="Add ${esc(p.n)}, ${cost} points"`, why ? 'aria-disabled="true"' : '')}</div></div>`; };
+  return `<label class="only"><input type="checkbox" data-a="bOnly"${m.only ? ' checked' : ''}>Only units with rules in Muster</label>
    <div class="cols"><section aria-label="Available units"><h2>Available</h2><div class="col" data-keep="have">
-     ${list.length ? '' : '<p>None with rules in Muster yet. Tap “Rules in Muster” to see the rest.</p>'}
-     ${list.map(p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n);
-       return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${roles.length ? `<span class="hint">${roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : 'Support'}</span>` : ''}${why ? `<span class="why">${esc(why)}.</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
-       <div class="foot2"><span>${cost} pts${n ? `<span class="hint">${n} in army</span>` : ''}</span><button type="button" class="ib" data-a="bPick" data-k="${esc(p.n)}"${why ? ' aria-disabled="true"' : ''} aria-label="Add ${esc(p.n)}, ${cost} points">+</button></div></div>`; }).join('')}</div></section>
-    <section aria-label="Your army"><h2>Your army · ${b.units.length}</h2><div class="col" data-keep="army">
-     ${b.units.length ? CATS.map(([k, l]) => { const us = free.filter(u => catOf(u.n) === k); return us.length ? `<h3>${l}</h3>` + us.map(u => have(u) + joinedTo(b, u.id).map(have).join('')).join('') : ''; }).join('')
+     ${CATS.map(([k, l]) => { const list = POINTS.units.filter(p => catOf(p.n) === k && forArmy(b, p.n) && (!m.only || rulesFor(p.n))); return list.length ? group('have:' + k, l, list.length, () => list.map(have).join('')) : ''; }).join('')}</div></section>
+    <section aria-label="Your army"><h2>Your army<span>${many(b.units.length, 'unit')}</span></h2><div class="col" data-keep="army">
+     ${b.units.length ? CATS.map(([k, l]) => { const us = free.filter(u => catOf(u.n) === k), all = us.flatMap(u => [u, ...joinedTo(b, u.id)]); return us.length ? group('army:' + k, l, all.length, () => all.map(mine).join('')) : ''; }).join('')
        : '<p>Tap + to add a unit.</p><p>Start with a Character to be your Warlord, then a squad for them to lead.</p>'}</div></section></div>`;
 }
 // Details of a unit you haven't added yet.
@@ -1265,17 +1286,17 @@ function infoSheet(n) {
 function buildSheet(u, b) {
   if (!u) return '';
   const p = PRICE[u.n], nth = copies(b, u.n).indexOf(u) + 1, hero = isHero(u.n), extra = p.from && nth >= p.from ? p.more : 0, enhs = KIND[u.n] === 'epic' ? [] : enhList(b).filter(e => e.up || hero), roles = rolesOf(u.n), joins = joinChoices(b, u), more = addWhy(b, u.n);
-  const pick = (on, why, a, title, right = '') => `<button type="button" class="pk${on ? ' go' : why ? ' no' : ''}" aria-pressed="${on}" ${why && !on ? 'aria-disabled="true" ' : ''}${a}><b>${on ? '✓ ' : ''}${esc(title)}</b>${right}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
+  const pick = (on, why, attrs, title, right, text) => choice({ on, why, attrs, title, right, text });
   return `<div class="sheet imp bld" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(u.n)}" data-a="noop">
    <div class="shead"><h2>${esc(u.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
    <p role="status"><b>${costOf(b, u)} points</b>${extra ? ` · includes +${extra}, because it is number ${nth} of these in your army` : ''}</p>
    ${problemsIn(b).filter(x => x.id === u.id).map(x => `<p class="why">${esc(x.text)}</p>`).join('')}
-   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="seg">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : ''}
+   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="even">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : ''}
    ${hero ? `<div class="cap">Warlord</div><p class="hint">Your army’s commander. If they carry the Transhuman Strategist rule, you gain an extra Command Point each battle round.</p>${pick(!!u.warlord, '', 'data-a="bLord"', u.warlord ? 'This is your Warlord' : 'Make this your Warlord')}` : ''}
    ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
-     ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, numbered(b, j.u), ` · ${many(j.u.models, 'model')}`)).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
-   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint"> · ${pts} points each</span></span><span class="step"><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"${c ? '' : ' disabled'}>−</button><b>${c}</b><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"${c < u.models ? '' : ' disabled'}>+</button></span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
-   ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">A one-off extra from your detachments. Read who can take it before you choose.</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, ` · ${e.pts} points<span class="hint">${esc(e.det)}${e.up ? ' · Upgrade' : ''}</span>`)).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
+     ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, numbered(b, j.u), many(j.u.models, 'model'))).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
+   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint">${pts} points each</span></span><span class="step">${pm(false, `data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"`, c ? '' : 'disabled')}<b>${c}</b>${pm(true, `data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"`, c < u.models ? '' : 'disabled')}</span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
+   ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">A one-off extra from your detachments. Read who can take it before you choose.</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, e.pts + ' pts', esc(e.det) + (e.up ? ' · Upgrade' : ''))).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
    ${rulesFor(u.n) ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(u.n)}">Datasheet</button>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
    <div class="two"><button type="button" class="big alt" data-a="bDrop">Remove</button><button type="button" class="big alt" data-a="bTwin"${more ? ' disabled' : ''}>Add another</button></div>
    <button type="button" class="big" data-a="bClose">Done</button>
@@ -1623,7 +1644,7 @@ function buildTap(a, d) {
   if (a === 'build') { startBuild(); render(); window.scrollTo(0, 0); return; }
   const m = ui.bld; if (!m) return;
   const b = m.b, u = b.units.find(x => x.id === (a === 'bDrop' && d.id || m.open)), wipe = m.wipe, gone = m.gone; let top = false; m.wipe = false; m.last = null;
-  if (a !== 'bOpen' && a !== 'bInfo') m.gone = null; // the Undo after a removal lasts until the next change
+  if (!['bOpen', 'bInfo', 'bGroup', 'bOnly'].includes(a)) m.gone = null; // the Undo after a removal lasts until the next change
   const add = n => { const p = PRICE[n], id = 'u' + (Math.max(0, ...b.units.map(x => +x.id.slice(1))) + 1); b.units.push({ id, n, models: p.sizes[0][0], opts: {}, enh: '', warlord: isHero(n) && !b.units.some(x => x.warlord) }); return id; };
   switch (a) {
     case 'bArmy': b.army = d.k; break;
@@ -1633,7 +1654,8 @@ function buildTap(a, d) {
     case 'bDet': b.dets = b.dets.includes(d.k) ? b.dets.filter(n => n !== d.k) : [...b.dets, d.k]; if (!dispsOf(b).includes(b.disp)) b.disp = ''; break;
     case 'bDisp': b.disp = d.k; break;
     case 'bOnly': m.only = !m.only; break;
-    case 'bPick': m.last = add(d.k); m.info = null; break;
+    case 'bGroup': m.shut = { ...m.shut, [d.k]: !groupOpen(m, d.k) }; break;
+    case 'bPick': m.last = add(d.k); m.info = null; m.shut = { ...m.shut, ['army:' + catOf(d.k)]: true }; break;
     case 'bInfo': m.info = d.k; break;
     case 'bOpen': m.open = d.id; break;
     case 'bClose': closeBuildSheet(); return;
@@ -1662,8 +1684,9 @@ function redrawBuild(d, fresh) {
   const cols = Object.fromEntries([...document.querySelectorAll('[data-keep]')].map(e => [e.dataset.keep, e.scrollTop])), y = window.scrollY, sy = document.querySelector('.sheet>div')?.scrollTop || 0; render(); window.scrollTo(0, y);
   document.querySelectorAll('[data-keep]').forEach(e => { e.scrollTop = cols[e.dataset.keep] || 0; });
   // Bring a unit that was just added into view in its own column.
-  const el = document.querySelector('.tile.new'), col = el?.closest('.col');
-  if (el) { const t = el.getBoundingClientRect(), c = col.getBoundingClientRect(); if (t.top < c.top || t.bottom > c.bottom) col.scrollTop += t.top - c.top - 40; }
+  // Closing a group from halfway down leaves its heading at the top, not somewhere above.
+  const el = document.querySelector('.tile.new') || (d.a === 'bGroup' ? document.querySelector(`[data-a=bGroup][data-k="${d.k}"]`)?.closest('.grp') : null), col = el?.closest('.col');
+  if (el) { const t = el.getBoundingClientRect(), c = col.getBoundingClientRect(); if (t.top < c.top || (t.bottom > c.bottom && d.a !== 'bGroup')) col.scrollTop += t.top - c.top - (d.a === 'bGroup' ? 0 : 56); }
   const s = document.querySelector('.sheet>div'); if (s && !fresh) s.scrollTop = sy;
   const same = !fresh && [...(s || app).querySelectorAll('[data-a]')].find(e => ['a', 'k', 'i', 'd', 'id'].every(k => e.dataset[k] === d[k]) && !e.disabled);
   (same || s?.querySelector('.ib'))?.focus({ preventScroll: true });
@@ -1696,7 +1719,6 @@ app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
   if (d.a === 'attach') { const v = el.value; Object.keys(SETUP.attach).forEach(l => { if (l !== d.id && SETUP.attach[l] === v && v && !joinsFit([ds(l).name, ds(d.id).name], ds(v).name)) SETUP.attach[l] = ''; }); SETUP.attach[d.id] = v; persist(); render(); }
-  if (d.a === 'bCat' && ui.bld) { ui.bld.cat = el.value; render(); document.querySelector('[data-a=bCat]').focus(); }
   if (d.a === 'bName' && ui.bld) { ui.bld.b.name = tidy(el.value, 40); saveDraft(); }
   if (d.a === 'setNum') { SETUP[d.k] = Math.max(0, +el.value || 0); persist(); }
   if (d.a === 'setText') { SETUP[d.k] = el.value.trim().slice(0, 40) || defaultSetup()[d.k]; el.value = SETUP[d.k]; persist(); }
