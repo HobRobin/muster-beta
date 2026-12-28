@@ -1379,6 +1379,12 @@ function viewSetup() {
   <p class="foot">Rule summaries are short, in my own words, from the 11th edition faction pack and datasheets as of December 2026, checked against community rules references. If your own datasheet or app says something different, trust that.</p>
   </div>`;
 }
+// CP corrected by hand, for when the count on the table and in the app differ.
+function cpFix(s) {
+  const open = ui.more === 'cpfix', b = (side, who, d) => `<button type="button" class="ib" aria-label="${d < 0 ? 'Remove 1 CP from' : 'Give 1 CP to'} ${esc(who)}" data-a="cp" data-side="${side}" data-d="${d}"${d < 0 && !s.cp[side] ? ' disabled' : ''}>${d < 0 ? '−' : '+'}</button>`;
+  return `<button type="button" class="more" aria-expanded="${open}" data-a="more" data-k="cpfix">Correct CP</button>` + (!open ? '' : [['you', 'You'], ['them', SETUP.opponent]].map(([side, who]) =>
+    `<div class="row"><b>${esc(who)}</b><div class="seg" style="align-items:center">${b(side, who, -1)}<b style="min-width:44px;text-align:center">${s.cp[side]} CP</b>${b(side, who, 1)}</div></div>`).join(''));
+}
 function viewGame() {
   const s = state(), c = ctx(s), you = c.side === 'you', A = c.A;
   const tot = k => TURNS.reduce((t, [r, sd], i) => { const b = s.banked[r + '-' + sd]; return !b ? t : t + (sd === k ? b.p : 0) + (k === 'you' ? secVP(s, i) : sd === k ? b.s : 0); }, 0);
@@ -1401,7 +1407,7 @@ function viewGame() {
 
   // ---- COMMAND
   h += `<section class="sec" id="p-cmd" data-ph="cmd">${phaseHead('1 · Command', 'cmd', c)}${rulesStrip(c, 'cmd')}
-   <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>`;
+   <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>${cpFix(s)}`;
   if (you) {
     h += secDraw(s, c, cards);
     const used = doctrineUses(s, c.key);
@@ -1559,6 +1565,7 @@ app.addEventListener('click', e => {
     case 'arrive': act({ t: 'arrive', id: d.id }); break;
     case 'go': { const s = state(); const to = s.idx + +d.d; ui.ph = 'cmd'; act({ t: 'go', idx: to, ...drawFor(s, to) }); window.scrollTo(0, 0); break; }
     case 'strat': act({ t: 'strat', id: d.id, side: d.side, cp: +d.cp }); break;
+    case 'cp': act({ t: 'cp', side: d.side, d: +d.d }); break;
     case 'hp': { const s = state(), cur = s.units[d.id].hp, nx = { ok: 'half', half: 'dead', dead: 'ok' }[cur]; act({ t: 'unit', id: d.id, patch: { hp: nx } }); break; }
     case 'bank': { const s = state(); act({ t: 'bank', p: +d.p, s: +d.s }); if (s.idx < TURNS.length - 1) { ui.ph = 'cmd'; act({ t: 'go', idx: s.idx + 1, ...drawFor(s, s.idx + 1) }); window.scrollTo(0, 0); } break; }
     case 'open': ui.open = ui.open === d.k ? null : d.k; render(); break;
