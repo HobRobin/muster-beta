@@ -63,6 +63,16 @@ main{flex:1;padding-bottom:40vh}
 .rd small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:8px 12px;border:1px dashed var(--ink);border-radius:8px;background:var(--card);text-align:left}
 .more{min-height:44px;margin-top:8px;padding:0 4px;border:0;background:none;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
+.intro{margin-top:8px;padding:10px 12px 0;border-radius:10px;background:var(--corebg)}.intro p{margin:0}
+.ex{margin:6px 0 0}
+.refs{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;min-height:44px;font-size:14px;color:var(--mute)}
+.refs a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}
+.rt{white-space:nowrap;font-size:13px;color:var(--mute)}
+.nums summary{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nums dl{margin:0}.nums dl div{display:flex;gap:10px;padding:4px 0}.nums dt{flex:0 0 64px;font-weight:700}.nums dd{margin:0}
+.seg.lv button{min-height:44px;font-size:16px}
+.full .rd,.full .kw{font-size:16px}
 .st.used{opacity:.6}
 .st.them{border-color:var(--them);color:var(--them);cursor:default}
 .st>span:last-child{flex:none;font-weight:700;white-space:nowrap}
@@ -109,12 +119,16 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .bsteps button[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
 .pbar{padding:8px 0 0;border-top:1px solid var(--line)}.pbar p{margin:0 0 6px;font-size:18px}.pbar.over p{color:var(--warn)}
 .ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ptrack i{display:block;height:100%;background:var(--ink)}.over .ptrack i{background:var(--warn)}
-.bld .stick .big{margin-top:10px}.bld .ur.in{padding-left:16px;border-left:4px solid var(--line)}.bld .ur b{font-size:16px}
-.ar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
-.ar>div{flex:1;min-width:0;overflow-wrap:anywhere}.ar>div>b{font-size:18px}.ar .hint{display:block}
-.ar .more{display:block;margin:0;padding:0}
-.addb{flex:none;width:76px;min-height:56px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:14px}.addb b{display:block;font-size:18px}
-.addb[aria-disabled]{border-style:dashed;color:var(--mute);cursor:not-allowed}
+.bld .stick .big{margin-top:10px}.bld .ur b{font-size:16px}
+.fill{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding-top:8px;padding-bottom:0}.fill .bsteps{margin:0 0 8px}.fill .stick{position:static}
+.pickrow{display:flex;gap:8px}.pickrow select{flex:1;min-width:0;height:44px;padding:0 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.bld .pickrow .chip{margin:0}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.cols section{display:flex;flex-direction:column;min-height:0}.cols h2{margin:0 0 4px;font-size:16px}.cols h3{margin:8px 0 4px;font-size:14px;color:var(--mute)}
+.col{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:10px;border-left:4px solid var(--mute)}.tile.new{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.tile.no{border-style:dashed;color:var(--mute)}
+.tile .name{display:block;width:100%;min-height:44px;padding:8px 8px 2px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.tile .name .badge{display:table;margin-top:4px}.tile .hint{display:block;margin:0}
+.foot2{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 6px 8px;font-size:16px}.foot2 .ib{flex:none;border-color:var(--ink);font-size:24px;line-height:1}.foot2 .ib[aria-disabled]{border-style:dashed;border-color:var(--mute);color:var(--mute);cursor:not-allowed}
+.gone{display:flex;align-items:center;justify-content:space-between;margin:0}.gone .more{margin:0}
 .bld .step{flex:none;display:flex;align-items:center;gap:12px;font-size:18px}.bld .step .ib:disabled{opacity:.45}
 .card.bad{border-color:var(--warn)}
 .setup h1{font-size:30px;margin:6px 0 2px}
@@ -142,31 +156,69 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 {
 // ================= RULE DATA (own-words summaries; check against your books) =================
 // docs/RULES.md says which official rules version this was checked against, and what is still unverified.
+// Every core rule, core Stratagem and weapon ability has up to three parts:
+//   s   = the quick line, a reminder for someone who knows the rule
+//   b   = the beginner line, what it means and why it matters, without assuming any other rule
+//   ref = the section of the official core rules that has the exact wording. Leave it out unless you have read that section.
+// bt is the beginner line when it is the opponent's rule, where "you" would mean the wrong player.
 const KW = {
-  'Assault': 'Can shoot after Advancing.',
-  'Heavy': '+1 to hit if no model moved over 3″, unit not engaged and not set up this turn.',
-  'Rapid Fire': '+X attacks against targets within half range.',
-  'Blast': '+X attacks for every 5 models in the target.',
-  'Cleave': '+X melee attacks per 5 models in the target (all attacks into one unit).',
-  'Close-Quarters': 'Can shoot while engaged, only at units it is engaged with.',
-  'Devastating Wounds': 'Critical wounds deal mortal wounds equal to Damage.',
-  'Hazardous': 'After attacking, roll a D6 per weapon: a 1–2 is a mortal wound.',
-  'Lance': '+1 to wound if this unit made a charge move this turn.',
-  'Lethal Hits': 'Critical hits wound automatically.',
-  'Sustained Hits': 'Each critical hit scores X extra hits.',
-  'Melta': '+X Damage against targets within half range.',
-  'Precision': 'Can pick off a visible Character inside a unit.',
-  'Torrent': 'Hits automatically, no hit roll.',
-  'Twin-linked': 'Re-roll the wound roll.',
-  'Anti': 'Unmodified wound rolls of the given number count as critical against that keyword.',
-  'Ignores Cover': 'Target gets no benefit of cover, unless it has Stealth.',
-  'Indirect Fire': 'Can shoot unseen targets, hitting only on 6s (4+ if you stayed still and a friend sees them).',
-  'Psychic': 'Ignores modifiers to hit rolls and BS/WS.',
-  'Hunter': 'Can only target the unit types named on the datasheet.'
+  'Assault': { ref: '24.04', s: 'Can shoot after Advancing.',
+    b: 'The unit can Advance, which adds a D6 to its move, and still fire this weapon. Weapons without Assault can’t be fired after an Advance.' },
+  'Heavy': { ref: '24.16', s: '+1 to hit if no model moved over 3″, unit not engaged and not set up this turn.',
+    b: 'Rewards staying put: add 1 to its hit rolls in your Shooting phase. No model in the unit may have moved more than 3″ this turn. The unit also can’t be engaged (within 2″ of an enemy) or have arrived this turn.' },
+  'Rapid Fire': { ref: '24.30', s: '+X attacks against targets within half range.',
+    b: 'Fires more at close range: add X to its attacks when the target is within half the weapon’s range. For a 24″ weapon, that means 12″.' },
+  'Blast': { ref: '24.05', s: '+X attacks for every 5 models in the target.',
+    b: 'Good against big units: add X to its attacks for every full 5 models in the target. A unit of 10 adds it twice, and a unit of 4 adds nothing.' },
+  'Cleave': { ref: '24.06', s: '+X melee attacks per 5 models in the target (all attacks into one unit).',
+    b: 'Good against big units in melee: add X to its attacks for every full 5 models in the target. All of this weapon’s attacks must go into that one unit.' },
+  'Close-Quarters': { ref: '24.07, 10.06', s: 'Can shoot while engaged, only at units it is engaged with.',
+    b: 'A unit within 2″ of an enemy is engaged and usually can’t shoot. With this weapon it can, but only at a unit it is engaged with. Otherwise each model fires either these or its other guns, not both. Monsters and Vehicles have looser limits.' },
+  'Devastating Wounds': { ref: '24.10', s: 'Critical wounds deal mortal wounds equal to Damage.',
+    b: 'A critical wound (normally a 6 to wound) skips the save. The target takes mortal wounds equal to this weapon’s Damage, and armour can’t stop those. Each critical wound can hurt only one model.' },
+  'Hazardous': { ref: '24.15, 06.03', s: 'After attacking, roll a D6 per weapon: a 1–2 is a mortal wound.',
+    b: 'Powerful, but it can hurt the unit using it. After the unit attacks, roll a D6 for each Hazardous weapon it used. Each 1 or 2 costs it 1 mortal wound, which skips the save. If the unit is all Monsters or Vehicles, it costs 3.' },
+  'Lance': { ref: '24.21', s: '+1 to wound if this unit made a charge move this turn.',
+    b: 'Rewards charging: on a turn when the unit charged into melee, add 1 to this weapon’s wound rolls.' },
+  'Lethal Hits': { ref: '24.23', s: 'Critical hits wound automatically.',
+    b: 'A critical hit (normally a 6 to hit) can wound without a wound roll. The target still gets its save. Rolling is optional: do it if you want a chance at a critical wound, for example with Devastating Wounds.' },
+  'Sustained Hits': { ref: '24.36', s: 'Each critical hit scores X extra hits.',
+    b: 'A critical hit (normally a 6 to hit) counts as more than one: add X to the hits it scores. Then roll to wound for each of those hits.' },
+  'Melta': { ref: '24.25', s: '+X Damage against targets within half range.',
+    b: 'Hits harder up close: add X to its Damage when the target is within half the weapon’s range. Useful against models with many wounds.' },
+  'Precision': { ref: '24.28', s: 'Can pick off a visible Character inside a unit.',
+    b: 'Characters are normally protected by the unit they lead, because the other models take the damage first. This weapon can send its damage to a Character instead, if an attacking model can see them.' },
+  'Torrent': { ref: '24.37, 01.05.01', s: 'Hits automatically, no hit roll.',
+    b: 'Every attack hits, so skip the hit roll and go straight to wounding. Those hits are never critical hits, so abilities that need one do nothing here.' },
+  'Twin-linked': { ref: '24.38, 01.05.02', s: 'Re-roll the wound roll.',
+    b: 'You can roll a failed wound roll again. The second result stands, because no die can be re-rolled twice.' },
+  'Anti': { ref: '24.03', s: 'Unmodified wound rolls of the given number count as critical against that keyword.',
+    b: 'Made for one kind of target. Against ANTI, a wound roll of ROLL is a critical wound, not only a 6. A critical wound always wounds, however tough the target. Check the die before adding modifiers.' },
+  'Ignores Cover': { ref: '24.18', s: 'Target gets no benefit of cover, unless it has Stealth.',
+    b: 'Cover normally makes a target harder to hit. This weapon ignores it, so its hit rolls don’t get worse. The exception is a unit with Stealth, which keeps its cover.' },
+  'Indirect Fire': { ref: '24.19, 10.07', s: 'Can shoot unseen targets, hitting only on 6s (4+ at best if you stayed still and a friend sees them).',
+    b: 'Can fire over walls at a unit nobody in yours can see. Only a 6 hits. If your unit stayed still and a friendly unit can see the target, 4s and 5s can hit too. The target always has cover, and you can’t re-roll hits.' },
+  'Psychic': { ref: '24.29', s: 'Ignores modifiers to hit rolls and BS/WS.',
+    b: 'Attacks with this weapon can ignore anything that would make them less accurate, such as cover. Some rules treat psychic attacks differently, so check for that on the target’s datasheet.' },
+  'Hunter': { ref: '04.01.03', s: 'Can only target the unit types named on the datasheet.',
+    b: 'This version of the weapon can only be aimed at the kinds of unit named on its datasheet. Choose one of its other profiles for any other target.' },
+  'Extra Attacks': { ref: '24.11', s: 'Attacks in addition to the model’s other melee weapon.',
+    b: 'A model normally fights with one melee weapon. It uses this one as well as that choice, so roll its attacks on top.' },
+  'One Shot': { ref: '24.26', s: 'Once per battle.',
+    b: 'Each of these weapons can attack once in the whole battle. Save it for a target that matters.' },
+  'Pistol': { ref: '24.27', s: 'Same as Close-Quarters.',
+    b: 'An older name for Close-Quarters. The unit can shoot while engaged (within 2″ of an enemy), but only at a unit it is engaged with.' }
 };
 const kwCore = a => a.replace(/ \(.+\)$/, '');
 const kwBase = a => kwCore(a).replace(/^Anti-.*/, 'Anti').replace(/ [\dD+]+$/, '').replace(/ [\dD]\+?\d*$/, '');
-const kwMeaning = a => { const b = kwBase(a); const m = kwCore(a).match(/ (D?\d+\+?\d*)$/), lim = a.match(/ \((.+)\)$/); let t = KW[b] || 'Check your datasheet.'; if (m) t = t.replace(/\bX\b/g, m[1]); if (b === 'Anti') { const mm = a.match(/Anti-(.+) (\d\+)/); if (mm) t = `Wound rolls of ${mm[2]} are critical against ${mm[1]}.`; } if (lim) t += ` (${lim[1][0].toUpperCase() + lim[1].slice(1)}.)`; return t; };
+// The meaning of one weapon ability as written on a datasheet, such as "Rapid Fire 2". full = the beginner line.
+function kwMeaning(a, full) {
+  const k = KW[kwBase(a)], m = kwCore(a).match(/ (D?\d+\+?\d*)$/), anti = a.match(/Anti-(.+) (\d\+)/), lim = a.match(/ \((.+)\)$/);
+  let t = k ? (full ? k.b : k.s) : 'Check your datasheet.';
+  if (m || k === KW.Blast) t = t.replace(/\bX\b/g, m ? m[1] : '1');
+  if (anti) t = full ? t.replace('ANTI', anti[1]).replace('ROLL', anti[2]) : `Wound rolls of ${anti[2]} are critical against ${anti[1]}.`;
+  return lim ? t + ` (${lim[1][0].toUpperCase() + lim[1].slice(1)}.)` : t;
+}
 
 // Weapon: [name, range, A, skill, S, AP, D, [abilities]]
 const W = (n, r, a, sk, s, ap, d, ab) => ({ n, r, a, sk, s, ap, d, ab: ab || [] });
@@ -242,7 +294,6 @@ const DISPOSITIONS = ['Take and Hold', 'Disruption', 'Purge the Foe', 'Priority 
 // Who has the rule: fac = faction, det = detachment, unit = any of these datasheets on the table, wab = a weapon with this ability.
 // c = an extra condition checked for your own army only, because the app doesn't track that much about the opponent's.
 // t = the summary to show when it is the opponent's rule, where "you" would mean the wrong player.
-// strat: cp; target(ctx) returns true when someone can use it.
 const RULES = [
   { id: 'doctrines', o: 'you', fac: 'sm', k: 'Army rule', n: 'Combat Doctrines', s: 'Pick Tactical, Assault or Devastator. Each once per battle; one active per unit.', when: [['cmd', 'own']] },
   { id: 'vowed', o: 'you', det: 'Inner Circle Task Force', k: 'Inner Circle TF', n: 'Vowed Target', s: 'Pick one objective. Deathwing Infantry get +1 to wound against enemies in range of it.', t: 'They pick one objective. Their Deathwing Infantry get +1 to wound against enemies in range of it.', when: [['cmd', 'own'], ['shoot', 'own'], ['fight', 'any']] },
@@ -257,8 +308,8 @@ const RULES = [
   { id: 'braziers', o: 'you', unit: ['companions'], k: 'Companions', n: 'Braziers of Judgement', s: 'Stealth; enemy melee attacks against them get −1 to hit.', when: [['shoot', 'opp'], ['fight', 'any']] },
   { id: 'enmity', o: 'you', unit: ['companions'], k: 'Companions', n: 'Enmity for the Unworthy', s: '+1 to hit against Characters.', when: [['fight', 'any']] },
   { id: 'watcher', o: 'you', unit: ['azrael', 'knights', 'dwterm'], k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle per unit, after a mortal wound: Feel No Pain 4+ against mortal wounds.', when: [['shoot', 'opp'], ['fight', 'any']] },
-  { id: 'heavy', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy is on', tn: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
-  { id: 'hazard', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hellblasters') },
+  { id: 'heavy', ref: '24.16', b: 'A unit of yours stayed still, so its Heavy weapons get +1 to hit: a 4+ becomes a 3+. It only counts if no model moved more than 3″ and the unit isn’t engaged (within 2″ of an enemy).', bt: 'Their Heavy weapons are more accurate if the unit stayed still. They get +1 to hit when no model moved more than 3″ this turn and the unit isn’t engaged (within 2″ of an enemy).', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy is on', tn: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
+  { id: 'hazard', ref: '24.15, 06.03', b: 'Supercharged plasma can hurt the unit firing it. After it shoots, roll a D6 for each supercharged gun. Hellblasters add 1 to that roll, so only a 1 costs them a mortal wound, which skips the save.', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hellblasters') },
   { id: 'acumen', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Strategic Acumen', s: 'Pick a doctrine for his unit until your next Command phase.', t: 'They pick a doctrine for his unit until their next Command phase.', when: [['cmd', 'own']] },
   { id: 'valour', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Unstoppable Valour', s: 'His unit can re-roll charge rolls.', when: [['charge', 'own']] },
   { id: 'spiritual', o: 'you', unit: ['chaplain'], k: 'Chaplain', n: 'Spiritual Leader', s: 'Once per battle round, at the start of a phase: a friendly unit within 6″ stops being Battle-shocked.', t: 'Once per battle round, at the start of a phase: a unit of theirs within 6″ stops being Battle-shocked.', when: [['move', 'own']], c: c => c.anyShocked() },
@@ -268,18 +319,27 @@ const RULES = [
   { id: 'bladeguard', o: 'you', unit: ['bladeguard'], k: 'Bladeguard Veterans', n: 'Bladeguard', s: 'Once per turn, when they fight or are targeted, pick one: +1 to hit in melee, or −1 to hit against them.', when: [['fight', 'any']] },
   { id: 'dutyEternal', o: 'you', unit: ['redemptor'], k: 'Redemptor Dreadnought', n: 'Duty Eternal', s: 'Attacks with Strength above its Toughness (10) get −1 to wound it.', when: [['shoot', 'opp'], ['fight', 'any']] },
   { id: 'vanAssault', o: 'you', unit: ['vanguard'], k: 'Vanguard Veterans', n: 'Vanguard Assault', s: 'They charged, so their melee attacks get +1 Attack this turn.', t: 'If they charged this turn, their melee attacks get +1 Attack.', when: [['fight', 'own']], c: c => c.charged('vanguard') },
-  { id: 'bshock', o: 'core', k: 'Core', n: 'Battle-shock', s: 'Units at or below half-strength, or already Battle-shocked, test: 2D6 vs Leadership. Fail: no OC, no Stratagems and no actions until they pass a later test.', when: [['cmd', 'any']] },
-  { id: 'cover', o: 'core', k: 'Core', n: 'Cover', s: 'Shooting a unit in cover: the attacker gets −1 to hit.', when: [['shoot', 'any']] },
-  { id: 'engage', o: 'core', k: 'Core', n: 'Engagement Range', s: 'Within 2″ horizontally and 5″ vertically.', when: [['charge', 'any'], ['fight', 'any']] },
-  { id: 'dsRule', o: 'core', k: 'Core', n: 'Deep Strike', s: 'Arrive from Reserves more than 8″ from every enemy model.', when: [['move', 'any']], c: c => c.anyReserve() },
+  // full: true = the basics. They show only with full explanations, so they have no quick line.
+  { id: 'cp', full: true, ref: '08.02, 15.01', b: 'Every Command phase gives each player 1 Command Point (CP), whoever’s turn it is. You spend CP on Stratagems, which are one-off boosts that each work at a set moment. Several only work in the opponent’s turn, so avoid spending everything in yours.', o: 'core', k: 'Core', n: 'Command Points', when: [['cmd', 'any']] },
+  { id: 'objectives', full: true, ref: '14.02', b: 'Objectives are the places on the table that score points. Add up the Objective Control (OC) of every model you have in range of one. The higher total holds it, and a tie usually means nobody does. Cheap units standing in the right place can win games.', o: 'core', k: 'Core', n: 'Holding objectives', when: [['cmd', 'any'], ['end', 'any']] },
+  { id: 'moves', full: true, ref: '09.04, 09.05, 09.06, 09.07', b: 'A normal move goes up to the unit’s Move (M). Staying still helps some weapons. An Advance adds a D6, but then the unit can’t charge and fires only Assault weapons. Falling Back leaves a fight, but the unit can’t shoot or charge this turn unless a rule allows it.', o: 'core', k: 'Core', n: 'Four ways to move', when: [['move', 'own']] },
+  { id: 'attack', full: true, ref: '05.01, 05.02, 05.03, 05.04', b: 'There are four steps. The attacker rolls to hit, needing the weapon’s BS or WS. Each hit then rolls to wound. The defender rolls a save for each wound, made harder by the weapon’s AP. Each failed save takes away wounds equal to the weapon’s Damage.', o: 'core', k: 'Core', n: 'How an attack works', when: [['shoot', 'any'], ['fight', 'any']] },
+  { id: 'toWound', full: true, ref: '05.02', b: 'Compare the weapon’s Strength (S) with the target’s Toughness (T). Equal needs a 4+. Higher Strength needs a 3+, or a 2+ if it is at least double. Lower Strength needs a 5+, or a 6 if it is half or less.', o: 'core', k: 'Core', n: 'What you need to wound', when: [['shoot', 'any'], ['fight', 'any']] },
+  { id: 'actions', full: true, ref: '16.01', b: 'Some missions ask a unit to do a job, called an action. It takes the unit’s attention, so it can’t shoot or charge for the rest of the turn. A unit that is engaged, Battle-shocked, or that Advanced or Fell Back can’t start one. Moving before it finishes cancels it.', o: 'core', k: 'Core', n: 'Actions', when: [['shoot', 'own']] },
+  { id: 'chargeHow', full: true, ref: '11.02, 11.04', b: 'Pick a unit within 12″ of an enemy that isn’t already engaged and didn’t Advance or Fall Back. Roll two dice and add them: that is how far it can go, in inches. It must end within 2″ of every unit it targeted. If it can’t, it doesn’t move.', o: 'core', k: 'Core', n: 'How a charge works', when: [['charge', 'own']] },
+  { id: 'pileIn', full: true, ref: '12.03, 12.08', b: 'Before anyone attacks, units in the fight can move up to 3″ closer to the enemy so more models can reach. After all the attacks they can move up to 3″ again, towards an enemy or onto a nearby objective. The player whose turn it is moves first each time.', o: 'core', k: 'Core', n: 'Moving in the Fight phase', when: [['fight', 'any']] },
+  { id: 'bshock', ref: '08.03, 01.07', b: 'A damaged unit can lose its nerve. If it has lost at least half its models, or a lone model half its wounds, roll two dice and add them. Reaching its Leadership (Ld) passes. If it fails, it can’t hold objectives, start actions or be picked for Stratagems until it passes a later test.', o: 'core', k: 'Core', n: 'Battle-shock', s: 'Units at or below half-strength, or already Battle-shocked, test: 2D6 vs Leadership. Fail: no OC, no Stratagems and no actions until they pass a later test.', when: [['cmd', 'any']] },
+  { id: 'cover', ref: '13.08', b: 'Terrain makes a unit harder to shoot: hit rolls need 1 more, so a 3+ becomes a 4+. Every model has to qualify, either as Infantry, Beasts or Swarms inside a terrain area, or because terrain partly hides it from the shooter. Cover does nothing in melee.', o: 'core', k: 'Core', n: 'Cover', s: 'Shooting a unit in cover: the attacker gets −1 to hit.', when: [['shoot', 'any']] },
+  { id: 'engage', ref: '03.04', b: 'Two units are engaged when any of their models are within 2″ of each other across the table and 5″ up or down. That is close enough to fight. An engaged unit has to Fall Back to get away, and usually can’t shoot.', o: 'core', k: 'Core', n: 'Engagement Range', s: 'Within 2″ horizontally and 5″ vertically.', when: [['charge', 'any'], ['fight', 'any']] },
+  { id: 'dsRule', ref: '24.09, 20.03', b: 'Units in Reserves start off the table and can arrive from round 2. With Deep Strike, a unit can land almost anywhere, more than 8″ from every enemy. Charging straight after landing usually needs a 9 or more on two dice.', o: 'core', k: 'Core', n: 'Deep Strike', s: 'Arrive from Reserves more than 8″ from every enemy model.', when: [['move', 'any']], c: c => c.anyReserve() },
   { id: 'homerRule', o: 'you', unit: ['knights'], off: true, k: 'Deathwing Knights', n: 'Teleport Homer', s: 'Rapid Ingress costs 1 CP less for the Knights if they set up within 3″ of their token (and more than 8″ from enemies). Removed once used, or when an enemy ends a move within 1″.', t: 'If they placed a token: Rapid Ingress costs them 1 CP less for the Knights when they set up within 3″ of it. End a move within 1″ of the token to remove it.', when: [['move', 'opp'], ['charge', 'opp'], ['fight', 'any']], c: c => c.homers().length > 0 },
-  { id: 'ff', o: 'core', k: 'Core', n: 'Fights First', s: 'Units that charged this turn fight first.', when: [['fight', 'any']] }
+  { id: 'ff', ref: '24.13, 12.04', b: 'Units that charged this turn fight before the rest, which is the main reward for charging. Players take turns picking one of these units, and the player whose turn it is picks first. Then everyone else fights the same way.', o: 'core', k: 'Core', n: 'Fights First', s: 'Units that charged this turn fight first.', when: [['fight', 'any']] }
 ];
 // Stratagems. side: who can use it. when: [phase, whose turn relative to side]
 const STRATS = [
   { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
   { id: 'tacMastery', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', t: 'A Deathwing or Ravenwing unit gets a doctrine of their choice until their next Command phase.', cp: 1, when: [['cmd', 'own']] },
-  { id: 'bravery', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
+  { id: 'bravery', ref: '15.04', b: 'Use this just before a Battle-shock test you can’t afford to fail, such as for a unit holding an objective. The test passes without rolling. It works once per battle, and not on a unit that is already Battle-shocked.', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
   { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
   { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
   { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
@@ -287,16 +347,16 @@ const STRATS = [
   { id: 'duty', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Duty Unto Death', cp: 1, s: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with an enemy in range of your vowed objective.', t: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with one of your units in range of their vowed objective.', when: [['fight', 'any']] },
   { id: 'sacrifice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'In Sacrifice, Victory', cp: 1, s: 'A Deathwing unit destroyed on an objective: that objective stays secured for you.', t: 'A Deathwing unit destroyed on an objective: that objective stays secured for them.', when: [['shoot', 'opp'], ['fight', 'any']] },
   // The ten core Stratagems (Insane Bravery is above). from: first battle round it can be used. alt: same Stratagem, other mode.
-  { id: 'explosives', side: 'any', src: 'Core', uses: 18, n: 'Explosives', cp: 1, s: 'An unengaged unit with Explosives that didn’t Advance picks a visible, unengaged enemy within 8″: roll six D6, each 4+ is a mortal wound.', when: [['shoot', 'own']], c: c => c.anyExplosives() },
-  { id: 'crushing', side: 'any', src: 'Core', uses: 2, more: true, n: 'Crushing Impact', cp: 1, s: 'After a Monster or Vehicle charges: roll a D6 per point of its Toughness. Each 5+ is a mortal wound on the enemy, each 1 is one on you (max 6 each).', when: [['charge', 'own']], c: c => c.chargedWith('VEHICLE', 'MONSTER') },
-  { id: 'overwatch', side: 'any', src: 'Core', uses: 27, n: 'Fire Overwatch', cp: 1, stop: true, s: 'End of the Movement phase: an unengaged unit shoots one visible enemy within 24″, hitting only on 6s with no re-rolls.', when: [['move', 'opp']] },
-  { id: 'ingress', side: 'any', src: 'Core', uses: 26, n: 'Rapid Ingress', cp: 1, from: 2, stop: true, s: 'End of the Movement phase: bring in a unit from Reserves. Not in round 1.', when: [['move', 'opp']], c: c => c.anyReserve() },
-  { id: 'smoke', side: 'any', src: 'Core', uses: 0, more: true, n: 'Smokescreen', cp: 1, s: 'Start of the Shooting phase: a unit with Smoke, and units it hides, get cover (−1 to hit) this phase.', when: [['shoot', 'opp']], c: c => c.anyWith('SMOKE') },
-  { id: 'heroic', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention', cp: 1, alt: 'heroicFray', s: 'Leap to Defend, end of the Charge phase: an unengaged unit within 12″ charges, but only at enemies that charged. Vehicles must be Walkers or Characters.', when: [['charge', 'opp']] },
-  { id: 'heroicFray', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention · Into the Fray', cp: 2, alt: 'heroic', s: 'As above, but charge any enemy within 6″. A charge roll above 6 counts as 6.', when: [['charge', 'opp']] },
-  { id: 'epic', side: 'any', src: 'Core', uses: 5, more: true, n: 'Epic Challenge', cp: 1, s: 'When a Character’s unit is picked to fight: one Character’s melee weapons get Precision this phase.', when: [['fight', 'any']], c: c => c.anyCharacter() },
-  { id: 'counter', side: 'any', src: 'Core', uses: 20, n: 'Counteroffensive', cp: 2, s: 'After an enemy unit fights: one of your units gets Fights First and must fight next.', when: [['fight', 'opp']] },
-  { id: 'reroll', side: 'any', src: 'Core', uses: 30, n: 'Command Re-roll', cp: 1, s: 'Re-roll one hit, wound, damage, save, Advance, charge, hazard or number-of-attacks roll. One die only, except charges.', when: [['move', 'any'], ['shoot', 'any'], ['charge', 'any'], ['fight', 'any']] }
+  { id: 'explosives', ref: '15.06', b: 'Throw grenades at an enemy within 8″ that the thrower can see. Roll six dice: each 4+ is a mortal wound. Those skip the save, so this works on tough targets. Neither unit can be engaged, and the throwing unit can’t have Advanced.', side: 'any', src: 'Core', uses: 18, n: 'Explosives', cp: 1, s: 'An unengaged unit with Explosives that didn’t Advance picks a visible, unengaged enemy within 8″: roll six D6, each 4+ is a mortal wound.', when: [['shoot', 'own']], c: c => c.anyExplosives() },
+  { id: 'crushing', ref: '15.05', b: 'A Monster or Vehicle that has just charged rams an enemy it reached. Roll a D6 for each point of its Toughness (T). Each 5 or 6 is a mortal wound on that enemy, and each 1 is a mortal wound on the rammer. Neither can take more than 6.', side: 'any', src: 'Core', uses: 2, more: true, n: 'Crushing Impact', cp: 1, s: 'After a Monster or Vehicle charges: roll a D6 per point of its Toughness. Each 5+ is a mortal wound on the enemy, each 1 is one on itself (max 6 each).', when: [['charge', 'own']], c: c => c.chargedWith('VEHICLE', 'MONSTER') },
+  { id: 'overwatch', ref: '15.08, 15.09', b: 'Shoot one enemy as their Movement phase ends, before they get to shoot. Your unit can’t be engaged, and the target must be visible and within 24″. Only 6s hit, with no re-rolls, so choose a unit with a lot of attacks.', bt: 'As your Movement phase ends, one of their units can shoot one of yours that it can see within 24″. Only 6s hit, with no re-rolls. Units of theirs that are engaged can’t do this.', side: 'any', src: 'Core', uses: 27, n: 'Fire Overwatch', cp: 1, stop: true, s: 'End of the Movement phase: an unengaged unit shoots one visible enemy within 24″, hitting only on 6s with no re-rolls.', when: [['move', 'opp']] },
+  { id: 'ingress', ref: '15.07, 20.04', b: 'Bring a unit out of Reserves in their turn, so it can move and charge in yours. It must land more than 8″ from every enemy. Without Deep Strike it also has to be within 6″ of a table edge, and outside their deployment zone before round 3.', bt: 'They can bring a unit out of Reserves as your Movement phase ends, so it can move and charge in their next turn. It must land more than 8″ from all your units. Without Deep Strike it also has to be within 6″ of a table edge.', side: 'any', src: 'Core', uses: 26, n: 'Rapid Ingress', cp: 1, from: 2, stop: true, s: 'End of the Movement phase: bring in a unit from Reserves. Not in round 1.', when: [['move', 'opp']], c: c => c.anyReserve() },
+  { id: 'smoke', ref: '15.10', b: 'Hide a unit behind smoke before the shooting starts. For this phase, that unit and any unit partly hidden behind it have cover, so a 3+ to hit becomes a 4+. Only a unit with the Smoke keyword can do this.', side: 'any', src: 'Core', uses: 0, more: true, n: 'Smokescreen', cp: 1, s: 'Start of the Shooting phase: a unit with Smoke, and units it hides, get cover (−1 to hit) this phase.', when: [['shoot', 'opp']], c: c => c.anyWith('SMOKE') },
+  { id: 'heroic', ref: '15.11', b: 'Charge into the fight as their Charge phase ends, often to help a unit they just charged. Your unit can’t be engaged, must be within 12″ of an enemy, and can only target enemies that charged this phase. Vehicles must be Walkers or Characters.', bt: 'As your Charge phase ends, they can charge with one of their units that is within 12″ and not engaged. It can only target units of yours that charged this phase. Vehicles must be Walkers or Characters.', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention', cp: 1, alt: 'heroicFray', s: 'Leap to Defend, end of the Charge phase: an unengaged unit within 12″ charges, but only at enemies that charged. Vehicles must be Walkers or Characters.', when: [['charge', 'opp']] },
+  { id: 'heroicFray', ref: '15.11', b: 'The 2 CP version. The unit can charge any enemy within 6″, even one that didn’t charge this phase. A charge roll above 6 counts as 6. The unit can’t already be engaged, and Vehicles must be Walkers or Characters.', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention · Into the Fray', cp: 2, alt: 'heroic', s: 'As above, but charge any enemy within 6″. A charge roll above 6 counts as 6.', when: [['charge', 'opp']] },
+  { id: 'epic', ref: '15.03, 24.28', b: 'Use this when a unit with a Character in it is picked to fight. One Character’s melee weapons gain Precision, so they can damage an enemy Character directly instead of the models around them.', side: 'any', src: 'Core', uses: 5, more: true, n: 'Epic Challenge', cp: 1, s: 'When a Character’s unit is picked to fight: one Character’s melee weapons get Precision this phase.', when: [['fight', 'any']], c: c => c.anyCharacter() },
+  { id: 'counter', ref: '15.12', b: 'After an enemy unit has fought, one of your units fights next, ahead of their other units. Use it to get attacks in with a unit that might be destroyed while it waits.', bt: 'After one of your units has fought, they can make one of theirs fight next, ahead of your other units. If you have two important fights, start with the one you can’t afford to have interrupted.', side: 'any', src: 'Core', uses: 20, n: 'Counteroffensive', cp: 2, s: 'After an enemy unit fights: one of your units gets Fights First and must fight next.', when: [['fight', 'opp']] },
+  { id: 'reroll', ref: '15.02', b: 'Roll one die again after seeing the result, for almost any roll your unit makes. It covers hit, wound, damage, save, Advance and hazard rolls, and rolls for number of attacks. For a charge, roll both dice again. The new result stands.', side: 'any', src: 'Core', uses: 30, n: 'Command Re-roll', cp: 1, s: 'Re-roll one hit, wound, damage, save, Advance, charge, hazard or number-of-attacks roll. One die only, except charges.', when: [['move', 'any'], ['shoot', 'any'], ['charge', 'any'], ['fight', 'any']] }
 ];
 // A Stratagem is once per phase, so one that spans several phases is tracked per phase.
 // uses: how often it came up in the 21 logged games in the research doc, both players together. Update the number and the order follows.
@@ -331,6 +391,31 @@ const SECS = [
 const SEC = Object.fromEntries(SECS.map(x => [x.id, x]));
 const FIXABLE = SECS.filter(x => x.fv).map(x => x.id);
 const SEC_ROUND = 15, SEC_GAME = 45, FIXED_CARD = 20;
+// What happens in each phase and why it matters. Shown at the top of a phase with full explanations. own = your turn, opp = theirs.
+const INTRO = {
+  cmd: { ref: '08',
+    own: 'Your turn starts here. Both players gain a Command Point (CP), and your badly damaged units test for Battle-shock. Do this before moving, because a unit that fails can’t hold objectives or be picked for Stratagems.',
+    opp: 'Their turn starts here. Both players gain a Command Point (CP), and their badly damaged units test for Battle-shock. Note which ones fail: they can’t hold objectives for now.' },
+  move: { ref: '09',
+    own: 'Move each of your units once. Where units stand decides what they can shoot, what they can charge and which objectives you hold. How a unit moves also limits what it can do later this turn.',
+    opp: 'They move their units, and units in Reserves can arrive. Look for units that can now reach your objectives or charge you. As soon as they finish, you get one chance to react, at the Stop below.' },
+  shoot: { ref: '10',
+    own: 'Each unit can shoot once, at enemies it can see that are within its weapons’ range. Units in melee are usually off limits. Weaken the units you want to charge or push off an objective.',
+    opp: 'They shoot at your units. You roll the saves, and remove your models as they are destroyed. Terrain makes your units harder to hit, so check whether each target has cover.' },
+  charge: { ref: '11',
+    own: 'Send units into melee. A charge can fail, because dice decide how far the unit goes. Charging lets you push enemies off objectives, and units that charge fight first.',
+    opp: 'They send units into melee with yours. You can’t move away. Your one chance to respond is Heroic Intervention, at the end of the phase.' },
+  fight: { ref: '12',
+    own: 'Both players fight in this phase, even though it is your turn. Units that charged go first. After that you take turns picking a unit, so start with one that might be destroyed before it can attack.',
+    opp: 'Both players fight in this phase, even though it is their turn. Units that charged go first. After that you take turns picking a unit, so start with one that might be destroyed before it can attack.' },
+  end: { ref: '07.02',
+    own: 'Points win the game, not destroyed units. Check what each mission asked for and enter what you scored, then update any units that were damaged or destroyed.',
+    opp: 'Their turn is over, so they score. Some of your secondary missions score now too. Enter both, then update any units that were damaged or destroyed.' }
+};
+// What the numbers on a datasheet mean, in the order they appear.
+const STATS = [['M', 'Move. How far each model can go in a normal move.'], ['T', 'Toughness. How hard it is to wound.'], ['Sv', 'Save. The roll that stops a wound. Lower is better.'],
+  ['Inv', 'Invulnerable save. A save that AP can’t make worse. A dash means none.'], ['W', 'Wounds. How much damage each model takes before it is destroyed.'], ['Ld', 'Leadership. What two dice must reach to pass a Battle-shock test. Lower is better.'], ['OC', 'Objective Control. How much each model counts towards holding an objective.']];
+const WSTATS = [['A', 'Attacks. How many dice to roll.'], ['BS or WS', 'The roll needed to hit, when shooting (BS) or in melee (WS). Lower is better.'], ['S', 'Strength. Compared with the target’s Toughness to find the wound roll.'], ['AP', 'Armour Penetration. Makes the target’s save worse by this much.'], ['D', 'Damage. How many wounds a failed save costs.']];
 const PH = [['cmd', 'Command'], ['move', 'Move'], ['shoot', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight'], ['end', 'End']];
 
 // ================= POINTS: every Space Marines and Dark Angels unit, for the army builder =================
@@ -545,7 +630,7 @@ function addWhy(b, n) {
   const other = PRICE[n].ch && chaptersIn(b).find(c => c !== PRICE[n].ch);
   if (other) return `${PRICE[n].ch} only. Your army already has ${other}`;
   const max = copyLimit(b, n);
-  return copies(b, n).length < max ? '' : KIND[n] === 'epic' ? 'Already in your army. There is only one' : `You have ${max}, the most allowed`;
+  return copies(b, n).length < max ? '' : KIND[n] === 'epic' ? 'Already in your army' : `You have ${max}, the most allowed`;
 }
 function enhWhy(b, u, e) {
   if (KIND[u.n] === 'epic') return 'Named characters can’t have one';
@@ -876,6 +961,12 @@ let db = null, uid = null, saveTimer = null;
 const state = () => LOG.reduce(reduce, init(SETUP));
 const LS = 'muster.game.v1', LS_IMPORT = 'muster.import.v1', LS_BUILD = 'muster.build.v1';
 syncArmies();
+// How much Muster explains: full (beginner lines) or short (quick lines). It is kept apart from the game on purpose:
+// switching never touches the log, so it can't change a score, and Undo never undoes it.
+const LS_EXPLAIN = 'muster.explain.v1';
+let FULL = true;
+try { FULL = localStorage.getItem(LS_EXPLAIN) !== 'short'; } catch (e) {}
+function setFull(v) { FULL = v; try { localStorage.setItem(LS_EXPLAIN, v ? 'full' : 'short'); } catch (e) {} }
 function persist() {
   const doc = { setup: SETUP, log: LOG, v: 1 };
   try { localStorage.setItem(LS, JSON.stringify(doc)); } catch (e) {}
@@ -936,40 +1027,58 @@ function shootState(c, g) {
   if (m === 'adv' && c.doc !== 'devastator' && !g.ws.some(w => w.ab.includes('Assault'))) return 'none';
   return g.guess || g.ws.some(w => w.r !== 'Melee') ? 'shot' : 'none';
 }
-const relevant = (when, owner, side) => when.some(([p, w]) => p === ui.ph_cur && (w === 'any' || (w === 'own') === (owner === side)));
 
 // ================= RENDER HELPERS =================
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const btn = (label, on, attrs, dis) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" ${attrs}${dis ? ' disabled' : ''}>${esc(label)}</button>`;
 const ans = (k, v) => `data-a="ans" data-k="${esc(k)}" data-v='${esc(JSON.stringify(v))}'`;
 
+// The line to show for a rule or Stratagem. them = it is the opponent's. A rule without a beginner line falls back to its quick line.
+function say(x, them) {
+  const s = (them && x.t) || x.s;
+  if (!FULL) return s;
+  return (them ? x.bt || (x.t ? '' : x.b) : x.b) || s;
+}
+const RULES_SITE = 'https://40k-rules.warhammer-community.com/en/core-rules';
+const refLinks = ref => ref ? `<span class="refs">Exact wording: core rules ${ref.split(', ').map(r => `<a href="${RULES_SITE}#${r}" target="_blank" rel="noopener noreferrer" aria-label="Core rules ${r}, opens the official site">${r}</a>`).join(' ')}</span>` : '';
+const refText = ref => ref ? ` <span class="rt">Core rules ${esc(ref)}</span>` : '';
+const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
+  (FULL ? `<div class="intro"><p>${esc(INTRO[ph][c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(INTRO[ph].ref)}</div>` : '');
+
 function rulesStrip(c, ph) {
   ui.ph_cur = ph;
-  const now = (r, o) => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (o === c.side)));
-  const list = RULES.filter(r => now(r, r.o) && (r.o === 'core' || iHave(r, c)) && (!r.c || r.c(c)))
-    .concat(RULES.filter(r => r.o === 'you' && now(r, 'them') && theyHave(r, c)).map(r => ({ ...r, id: 'opp.' + r.id, o: 'them', n: r.tn || r.n, s: r.t || r.s })));
+  // A core rule belongs to nobody, so "own" on one means it shows on your turn.
+  const now = (r, o) => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === ((o === 'core' ? 'you' : o) === c.side)));
+  const list = RULES.filter(r => now(r, r.o) && (!r.full || FULL) && (r.o === 'core' || iHave(r, c)) && (!r.c || r.c(c)))
+    .concat(RULES.filter(r => r.o === 'you' && now(r, 'them') && theyHave(r, c)).map(r => ({ ...r, id: 'opp.' + r.id, o: 'them', n: r.tn || r.n })));
   list.sort((a, b) => ({ them: 0, you: 1, core: 2 }[a.o] - { them: 0, you: 1, core: 2 }[b.o]));
   const who = { you: 'YOU', them: 'THEM', core: 'CORE' };
   let h = '<div class="rules">' + list.map(r => { const key = ph + ':' + r.id, open = ui.open === key; return `<button type="button" class="rc ${r.o}${open ? ' open' : ''}" aria-expanded="${open}" data-a="open" data-k="${key}"><i>${who[r.o]}</i>${esc(r.n)}</button>`; }).join('') + '</div>';
   const o = list.find(r => ui.open === ph + ':' + r.id);
-  if (o) h += `<div class="rd ${o.o}"><small>${esc(o.k)} · ${o.o === 'core' ? 'both players' : o.o === c.side ? 'on its owner’s turn' : 'during the other player’s turn'}${o.unverified ? ' · check wording' : ''}</small>${esc(o.s)}</div>`;
+  if (o) h += `<div class="rd ${o.o}"><small>${esc(o.k)} · ${o.o === 'core' ? 'both players' : o.o === c.side ? 'on its owner’s turn' : 'during the other player’s turn'}${o.unverified ? ' · check wording' : ''}</small>${esc(say(o, o.o === 'them'))}${refLinks(o.ref)}</div>`;
   return h;
 }
 function stratBtns(c, s, ph) {
   const t = c.t;
   const ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
   const mine = STRATS.filter(x => !(x.stop && c.side === 'them') && (!x.det || iHave(x, c)) && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'you'))) && (!x.c || x.c(c)) && ok(x, 'you'));
-  const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && x.id !== 'reroll' && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))));
+  const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && x.id !== 'reroll' && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))))
+    // Where both players can use a Stratagem in the same phase, theirs needs its own id. Older saves have it under the shared one.
+    .map(x => !x.det && x.when.some(([, w]) => w === 'any') && t.strat[stratKey(x, ph)] !== 'them' ? { ...x, id: 'opp.' + x.id } : x);
   // Common ones first; rare ones wait behind More unless they have already been used this phase.
   const listed = (list, side, draw) => {
     const rare = x => x.more && t.strat[stratKey(x, ph)] !== side, k = [c.key, ph, side].join(':'), open = ui.more === k;
     const sorted = [...list].sort(byUse), hidden = sorted.filter(rare);
     return sorted.filter(x => !rare(x)).map(draw).join('') + (hidden.length ? `<button type="button" class="more" aria-expanded="${open}" data-a="more" data-k="${k}">${open ? 'Fewer' : `More · ${hidden.length} rarely used`}</button>` + (open ? hidden.map(draw).join('') : '') : '');
   };
+  // Full: the explanation sits under the button, so reading it can't spend CP by accident. Short: one line inside the button.
+  const draw = (x, them, cls, attrs, cost) => FULL
+    ? `<button type="button" class="st ${cls}" ${attrs}><b>${esc(x.n)}</b><span>${cost}</span></button><p class="ex">${esc(say(x, them))}</p>${refLinks(x.ref)}`
+    : `<button type="button" class="st ${cls}" ${attrs}><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(say(x, them))}${refText(x.ref)}</span></span><span>${cost}</span></button>`;
   let h = '';
   const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
-  if (mine.length || gap(MINE)) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return `<button type="button" class="st${used ? ' used' : ''}" data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.s)}</span></span><span>${used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`}</span></button>`; }) + gap(MINE, 'your');
-  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them'; return `<button type="button" class="st them" data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(x.t || x.s)}</span></span><span>${used ? 'They used it ✓' : 'Mark used · ' + x.cp + ' CP'}</span></button>`; }) + gap(THEIRS, 'their');
+  if (mine.length || gap(MINE)) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your');
+  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them'; return draw(x, true, 'them', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"`, used ? 'They used it ✓' : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their');
   return h;
 }
 // The stop at the end of the opponent's Movement phase. Every Stratagem marked stop: true is always listed here,
@@ -982,7 +1091,7 @@ function stopWhyNot(x, s, c) {
   return s.cp.you < x.cp ? `Need ${x.cp} CP` : '';
 }
 function stopSection(s, c) {
-  const line = (x, used, why, attrs, cost) => `<button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b> <span class="hint" style="display:block">${esc(x.s)}</span></span><span style="white-space:normal;max-width:36%;text-align:right">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>`;
+  const line = (x, used, why, attrs, cost) => `<button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:36%;text-align:right">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${esc(say(x))}</p>${refLinks(x.ref)}` : ''}`;
   const ingressUsed = c.t.strat.ingress === 'you' || homerUnits().some(id => c.A['homerIn:' + id]);
   return `<section class="sec stop" id="p-stop" data-ph="stop"><h2>Stop · before they shoot</h2>
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
@@ -1043,7 +1152,7 @@ function unitForm(u, a) {
    <div class="two"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
   </div></div>`;
 }
-// ---- Army builder. ui.bld = { b (the build), step, add, cat, only, open, info, wipe }. The rules it follows are in BUILDER RULES.
+// ---- Army builder. ui.bld = { b (the build), step, cat, only, open, info, wipe, last, gone }. The rules it follows are in BUILDER RULES.
 const BSTEPS = ['Army', 'Detachments', 'Units', 'Check'];
 const CATS = [['hero', 'Characters'], ['line', 'Battleline'], ['inf', 'Other infantry'], ['veh', 'Bikes and vehicles'], ['trans', 'Transports']];
 const CAT_HINT = {
@@ -1078,7 +1187,6 @@ function pointsBar(b) {
 }
 function viewBuild() {
   const m = ui.bld, b = m.b, size = BATTLES[b.limit];
-  if (m.add) return viewPicker(m, b) + (m.info ? infoSheet(m.info) : '');
   const probs = problemsIn(b), pick = (on, a, title, text) => `<button type="button" class="pk${on ? ' go' : ''}" aria-pressed="${on}" ${a}><b>${on ? '✓ ' : ''}${title}</b><span class="hint">${text}</span></button>`;
   let h = '';
   if (m.step === 0) h = `<p>Pick what you play and how big the game is. You can change both later.</p>
@@ -1099,14 +1207,7 @@ function viewBuild() {
      ${all.map(n => { const d = POINTS.dets[n], on = b.dets.includes(n), why = on ? '' : detWhy(b, n);
        return `<button type="button" class="pk${on ? ' go' : why ? ' no' : ''}" aria-pressed="${on}" ${why ? 'aria-disabled="true" ' : ''}data-a="bDet" data-k="${esc(n)}"><b>${on ? '✓ ' : ''}${esc(n)}</b> · ${many(d.dp, 'point')}${DETS.includes(n) ? ' <span class="badge ok">rules in Muster</span>' : ''}<span class="hint">${esc(d.disp.join(' or '))}${DET_CHAPTER[n] ? ' · ' + DET_CHAPTER[n] : ''}${d.tag ? ' · Unique: ' + esc(d.tag) : ''}</span>${n === 'Deathwatch Support' ? '<span class="hint">Allows Deathwatch units, which this builder doesn’t have yet.</span>' : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`; }).join('')}`;
   }
-  if (m.step === 2) {
-    const row = u => { const body = b.units.find(x => x.id === b.attach[u.id]), bad = probs.filter(p => p.id === u.id), roles = rolesOf(u.n);
-      return `<button type="button" class="ur${body ? ' in' : ''}" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><span><b>${esc(u.n)}</b>${u.warlord ? ' <span class="badge ok">Warlord</span>' : ''}<span class="hint">${[many(u.models, 'model'), u.enh && esc(u.enh), body ? 'joins ' + esc(body.n) : roles.length ? 'on their own' : ''].filter(Boolean).join(' · ')}</span>${bad.map(p => `<span class="why">${esc(p.text)}</span>`).join('')}</span><span><b>${costOf(b, u)}</b> <span class="lnk">Change</span></span></button>`; };
-    const group = us => us.map(u => row(u) + joinedTo(b, u.id).map(row).join('')).join(''), free = b.units.filter(u => !b.attach[u.id]);
-    h = `${b.units.length ? '' : `<p>Start with a Character to be your Warlord and a squad for them to lead. Then add units until the points run out.</p>`}
-     <button type="button" class="big" data-a="bAdd">Add units</button>
-     ${CATS.map(([k, l]) => { const us = free.filter(u => catOf(u.n) === k); return us.length ? `<div class="card"><h2>${l}</h2>${group(us)}</div>` : ''; }).join('')}`;
-  }
+  if (m.step === 2) h = unitColumns(m, b, probs);
   if (m.step === 3) {
     const lord = b.units.find(u => u.warlord), gaps = b.units.filter(u => !rulesFor(u.n)), rides = b.units.filter(u => KIND[u.n] === 'trans'), left = b.limit - totalOf(b), look = [];
     if (dispsOf(b).length > 1 && !dispsOf(b).includes(b.disp)) look.push('Your detachments offer more than one Force Disposition. Pick one in step 2.');
@@ -1125,32 +1226,40 @@ function viewBuild() {
       ${gaps.length ? `<p class="hint">Keep the datasheets for these to hand: ${esc([...new Set(gaps.map(u => u.n))].join(', '))}. In the game Muster tracks them, but can’t remind you of their rules.</p>` : ''}</div>`;
   }
   const next = m.step < 3 ? `<button type="button" class="big" data-a="bStep" data-i="${m.step + 1}">Next: ${BSTEPS[m.step + 1]} ›</button>` : `<button type="button" class="big" data-a="bUse"${b.units.length ? '' : ' disabled'}>${probs.length ? 'Use it anyway ›' : 'Use this army ›'}</button>`;
-  return `<div class="setup imp bld"><div class="shead"><h1>Build your army</h1><button type="button" class="more" data-a="bLeave">Save and leave</button></div>
+  return `<div class="setup imp bld${m.step === 2 ? ' fill' : ''}"><div class="shead"><h1>Build your army</h1><button type="button" class="more" data-a="bLeave">Save and leave</button></div>
    <nav aria-label="Builder steps" class="bsteps">${BSTEPS.map((n, i) => `<button type="button" data-a="bStep" data-i="${i}"${i === m.step ? ' aria-current="step"' : ''}>${i + 1}. ${n}</button>`).join('')}</nav>
    ${m.lost?.length ? `<div class="warnbox" role="alert">The official points changed since you saved this. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
    ${h}
-   <div class="stick">${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
+   <div class="stick">${m.gone && m.step === 2 ? `<p class="gone" role="status"><span>Removed ${esc(m.gone.n)}</span><button type="button" class="more" data-a="bBack">Undo</button></p>` : ''}${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
   </div>${m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
 }
-function viewPicker(m, b) {
-  const list = POINTS.units.filter(p => catOf(p.n) === m.cat && forArmy(b, p.n) && (!m.only || rulesFor(p.n))), left = b.limit - totalOf(b);
-  return `<div class="setup imp bld"><h1>Add units</h1>
-   <div class="seg cats" role="group" aria-label="Kind of unit">${CATS.map(([k, l]) => btn(l, m.cat === k, `data-a="bCat" data-k="${k}"`)).join('')}</div>
-   <p class="hint">${CAT_HINT[m.cat]}</p>
-   <button type="button" class="chip${m.only ? ' on' : ''}" aria-pressed="${!!m.only}" data-a="bOnly">${m.only ? '✓ ' : ''}Only units with rules in Muster</button>
-   ${list.length ? '' : '<p>None here yet. Turn off the filter to see the rest.</p>'}
-   ${list.map(p => { const why = addWhy(b, p.n), have = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), known = rulesFor(p.n);
-     const mates = [...new Set(b.units.filter(u => canJoin(p.n, u.n).length).map(u => u.n))];
-     const joins = roles.length ? `${roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : 'Support, must join a unit'}. ${mates.length ? 'Can join your ' + mates.join(', ') + '.' : b.units.some(u => !isHero(u.n)) ? 'Nothing in your army for them to join yet.' : ''}` : '';
-     return `<div class="ar"><div><b>${esc(p.n)}</b>${have ? ` <span class="badge ok">${have} in army</span>` : ''}
-      <span class="hint">${p.sizes.map(s => s[0]).join(' or ')} model${p.sizes.length === 1 && p.sizes[0][0] === 1 ? '' : 's'}${p.ch ? ' · ' + esc(p.ch) : ''}${p.from && have + 1 < p.from ? ` · +${p.more} each from number ${p.from}` : ''}</span>
-      ${joins ? `<span class="hint">${esc(joins)}</span>` : ''}${why ? `<span class="why">${esc(why)}.</span>` : cost > left ? `<span class="why">${cost - left} points over if you add it.</span>` : ''}
-      ${known ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(p.n)}" aria-label="Datasheet, ${esc(p.n)}">Datasheet</button>` : ''}</div>
-      <button type="button" class="addb" data-a="bPick" data-k="${esc(p.n)}"${why ? ' aria-disabled="true"' : ''} aria-label="Add ${esc(p.n)}, ${cost} points"><b>${cost}</b>Add</button></div>`; }).join('')}
-   <div class="stick">${pointsBar(b)}<button type="button" class="big" data-a="bAddDone">Done · ${many(b.units.length, 'unit')}</button></div></div>`;
+// The Units step: what you can take on the left, what you have on the right. + adds, − removes, and tapping a name opens the details.
+const numbered = (b, u) => u.n + (copies(b, u.n).length > 1 ? ' ' + (copies(b, u.n).indexOf(u) + 1) : '');
+function unitColumns(m, b, probs) {
+  const cat = m.cat || 'hero', left = b.limit - totalOf(b), list = POINTS.units.filter(p => catOf(p.n) === cat && forArmy(b, p.n) && (!m.only || rulesFor(p.n)));
+  const have = u => `<div class="tile${b.attach[u.id] ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${u.enh ? `<span class="hint">${esc(u.enh)}</span>` : ''}${probs.some(p => p.id === u.id) ? '<span class="why">! Tap to fix</span>' : ''}</button>
+     <div class="foot2"><span>${costOf(b, u)} pts${PRICE[u.n].sizes.length > 1 ? `<span class="hint">${many(u.models, 'model')}</span>` : ''}</span><button type="button" class="ib" data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}">−</button></div></div>`;
+  const free = b.units.filter(u => !b.attach[u.id]);
+  return `<div class="pickrow"><select data-a="bCat" aria-label="Kind of unit">${CATS.map(([k, l]) => `<option value="${k}"${k === cat ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <button type="button" class="chip${m.only ? ' on' : ''}" aria-pressed="${!!m.only}" data-a="bOnly">${m.only ? '✓ ' : ''}Rules in Muster</button></div>
+   <div class="cols"><section aria-label="Available units"><h2>Available</h2><div class="col" data-keep="have">
+     ${list.length ? '' : '<p>None with rules in Muster yet. Tap “Rules in Muster” to see the rest.</p>'}
+     ${list.map(p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n);
+       return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${roles.length ? `<span class="hint">${roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : 'Support'}</span>` : ''}${why ? `<span class="why">${esc(why)}.</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
+       <div class="foot2"><span>${cost} pts${n ? `<span class="hint">${n} in army</span>` : ''}</span><button type="button" class="ib" data-a="bPick" data-k="${esc(p.n)}"${why ? ' aria-disabled="true"' : ''} aria-label="Add ${esc(p.n)}, ${cost} points">+</button></div></div>`; }).join('')}</div></section>
+    <section aria-label="Your army"><h2>Your army · ${b.units.length}</h2><div class="col" data-keep="army">
+     ${b.units.length ? CATS.map(([k, l]) => { const us = free.filter(u => catOf(u.n) === k); return us.length ? `<h3>${l}</h3>` + us.map(u => have(u) + joinedTo(b, u.id).map(have).join('')).join('') : ''; }).join('')
+       : '<p>Tap + to add a unit.</p><p>Start with a Character to be your Warlord, then a squad for them to lead.</p>'}</div></section></div>`;
 }
+// Details of a unit you haven't added yet.
 function infoSheet(n) {
-  return `<div class="sheet" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(n)}" data-a="noop"><div class="shead"><h2>${esc(n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>${unitBody(sheetOf({ key: rulesFor(n), name: n, gear: [] }))}</div></div>`;
+  const p = PRICE[n], b = ui.bld.b, why = addWhy(b, n), roles = rolesOf(n), known = rulesFor(n), inArmy = !!ui.bld.open;
+  const mates = [...new Set(b.units.filter(u => canJoin(n, u.n).length).map(u => u.n))], all = [...new Set(roles.flatMap(k => p[k]))].filter(x => PRICE[x] && forArmy(b, x));
+  return `<div class="sheet imp bld" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(n)}" data-a="noop"><div class="shead"><h2>${esc(n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
+   ${inArmy ? '' : `<p>${p.sizes.map(([s, pts]) => `<b>${pts} points</b> for ${many(s, 'model')}`).join(', ')}.${p.from ? ` From number ${p.from} in your army, each costs ${p.more} more.` : ''}</p><p class="hint">${CAT_HINT[catOf(n)]}</p>
+   ${roles.length ? `<p>${roles.length > 1 ? 'Joins a unit as its Leader or as Support.' : roles[0] === 'lead' ? 'A Leader, who can join a unit.' : 'A Support unit, which must join another unit.'} ${mates.length ? `In your army they can join: <b>${esc(mates.join(', '))}</b>.` : `They can join: ${esc(all.join(', '))}.`}</p>` : ''}`}
+   ${known ? unitBody(sheetOf({ key: known, name: n, gear: [] })) : '<p class="hint gap">Muster has no rules for this unit yet. Read its datasheet before you choose it.</p>'}
+   ${inArmy ? '' : why ? `<p class="why">${esc(why)}.</p>` : `<button type="button" class="big" data-a="bPick" data-k="${esc(n)}">Add · ${nextPrice(b, n)} points</button>`}</div></div>`;
 }
 // One unit in the army: its size, paid weapons, who it joins, enhancement and Warlord.
 function buildSheet(u, b) {
@@ -1160,10 +1269,11 @@ function buildSheet(u, b) {
   return `<div class="sheet imp bld" data-a="bClose"><div role="dialog" aria-modal="true" aria-label="${esc(u.n)}" data-a="noop">
    <div class="shead"><h2>${esc(u.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
    <p role="status"><b>${costOf(b, u)} points</b>${extra ? ` · includes +${extra}, because it is number ${nth} of these in your army` : ''}</p>
+   ${problemsIn(b).filter(x => x.id === u.id).map(x => `<p class="why">${esc(x.text)}</p>`).join('')}
    ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="seg">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : ''}
    ${hero ? `<div class="cap">Warlord</div><p class="hint">Your army’s commander. If they carry the Transhuman Strategist rule, you gain an extra Command Point each battle round.</p>${pick(!!u.warlord, '', 'data-a="bLord"', u.warlord ? 'This is your Warlord' : 'Make this your Warlord')}` : ''}
    ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
-     ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, j.u.n + (copies(b, j.u.n).length > 1 ? ' ' + (copies(b, j.u.n).indexOf(j.u) + 1) : ''), ` · ${many(j.u.models, 'model')}`)).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
+     ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, numbered(b, j.u), ` · ${many(j.u.models, 'model')}`)).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
    ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint"> · ${pts} points each</span></span><span class="step"><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"${c ? '' : ' disabled'}>−</button><b>${c}</b><button type="button" class="ib" data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"${c < u.models ? '' : ' disabled'}>+</button></span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
    ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">A one-off extra from your detachments. Read who can take it before you choose.</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, ` · ${e.pts} points<span class="hint">${esc(e.det)}${e.up ? ' · Upgrade' : ''}</span>`)).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
    ${rulesFor(u.n) ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(u.n)}">Datasheet</button>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
@@ -1199,8 +1309,12 @@ function theirSheet(s) {
 }
 // A datasheet: numbers, weapons and abilities, or a plain statement that Muster doesn't have them.
 function unitBody(d, on = () => false) {
+  const seen = new Set(); // each weapon ability is explained in full once per datasheet, then with its quick line
+  const kwLine = a => { const b = kwBase(a), full = FULL && !seen.has(b); seen.add(b); return `<span class="kw"><b>${esc(kwCore(a))}${on(a) ? ' ✓' : ''}</b> — ${esc(kwMeaning(a, full))}${full ? refLinks(KW[b]?.ref) : refText(KW[b]?.ref)}</span>`; };
+  const list = l => `<dl>${l.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   return `${d.st ? `<div class="stats">${['M', 'T', 'Sv', 'Inv', 'W', 'Ld', 'OC'].map((k, i) => `<div><small>${k}</small><b>${esc(d.st[i])}</b></div>`).join('')}</div>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
-     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><br><code>${esc(w.r)} · A${esc(w.a)} · ${w.r === 'Melee' ? 'WS' : 'BS'} ${esc(w.sk)} · S${esc(w.s)} · AP${esc(w.ap)} · D${esc(w.d)}</code>${w.ab.map(a => `<span class="kw"><b>${esc(kwCore(a))}${on(a) ? ' ✓' : ''}</b> — ${esc(kwMeaning(a))}</span>`).join('')}</div>`).join('')}
+     ${FULL && d.st ? `<details class="nums"><summary>What the numbers mean</summary>${list(STATS)}<p>Then, for each weapon after its range:</p>${list(WSTATS)}${refLinks('02.02, 02.04')}</details>` : ''}
+     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><br><code>${esc(w.r)} · A${esc(w.a)} · ${w.r === 'Melee' ? 'WS' : 'BS'} ${esc(w.sk)} · S${esc(w.s)} · AP${esc(w.ap)} · D${esc(w.d)}</code>${w.ab.map(kwLine).join('')}</div>`).join('')}
      ${d.extra.length ? `<p class="hint gap">${d.unknown ? 'On the list' : 'Also on the list, no details in Muster'}: ${esc(d.extra.join(', '))}.</p>` : ''}
      ${d.ab.map(([n, t]) => `<p style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
 }
@@ -1217,6 +1331,9 @@ function viewSetup() {
   const strategists = MINE.fac ? chars.filter(id => ds(id).strategist).map(unitName) : [], bonus = MINE.fac && SETUP.warlord && ds(SETUP.warlord)?.strategist;
   let body = '';
   if (step === 0) body = `
+    <div class="card"><h2>How much should Muster explain?</h2>
+    <div class="seg lv">${btn('Explain in full', FULL, 'data-a="level" data-v="1"')}${btn('Short reminders', !FULL, 'data-a="level" data-v=""')}</div>
+    <p style="margin:8px 0 0">${FULL ? 'Each phase says what happens and why, and core rules are written for someone new to the game.' : 'One line per rule, for players who know the game.'} You can switch at any point in a game without losing anything.</p></div>
     ${armyCard(MINE, 'you')}
     <div class="card"><h2>Warlord</h2><p class="hint">${chars.length ? (MINE.units.some(u => u.warlord) ? 'Taken from your list. Tap to change it.' : 'Your list has none yet. Pick one.') : 'No Characters on this list. If that’s wrong, change the unit in your list and mark it as a Character.'}</p>
     <div class="seg" style="margin-top:8px">${chars.map(id => btn(unitName(id), SETUP.warlord === id, `data-a="set" data-k="warlord" data-v="${id}"`)).join('')}</div>
@@ -1244,7 +1361,7 @@ function viewSetup() {
     ${isFixed() ? `<div class="cap">Pick two · ${SETUP.fixed.length} of 2</div>${FIXABLE.map(id => `<button type="button" class="pk${SETUP.fixed.includes(id) ? ' go' : ''}" aria-pressed="${SETUP.fixed.includes(id)}" data-a="fix" data-id="${id}"><b>${SETUP.fixed.includes(id) ? '✓ ' : ''}${esc(SEC[id].n)}</b><br><span class="hint">${esc(SEC[id].fs)}</span></button>`).join('')}` : '<p class="hint" style="margin-top:8px">Muster shuffles the 18 cards and draws two at the start of each of your Command phases. Drawing from a real deck? Tap ▾ beside a card to pick the one you drew.</p>'}</div>`;
   if (step === 3) body = `
     <div class="card"><h2>Deploy, then roll off</h2><p class="hint">Deploy your armies, alternating units. Then roll off: the winner takes the first turn.</p>
-    <div class="seg" style="margin-top:8px">${btn('I go first', SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="true"')}${btn(esc(SETUP.opponent) + ' goes first', !SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="false"')}</div></div>`;
+    <div class="seg" style="margin-top:8px">${btn('I go first', SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="true"')}${btn(SETUP.opponent + ' goes first', !SETUP.youFirst, 'data-a="set" data-k="youFirst" data-j="false"')}</div></div>`;
   if (step === 4) body = `
     <div class="card"><h2>Pre-battle rules</h2><p class="hint">Resolve these now, alternating, starting with whoever goes first.</p>
     ${homerUnits().length ? `<div class="cap">Teleport Homer tokens · place one per Knights unit anywhere on the battlefield</div>
@@ -1252,7 +1369,7 @@ function viewSetup() {
     <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p>` : '<p class="hint gap">Muster has nothing to set for your units.</p>'}
     ${all.some(id => ds(id).unknown) ? `<p class="hint gap">Check these datasheets for anything done before the battle: ${esc(all.filter(id => ds(id).unknown).map(unitName).join(', '))}.</p>` : ''}</div>
     <div class="card"><h2>Ready check</h2>
-    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, Object.values(SETUP.attach).filter(Boolean).length + ' leaders attached'], [true, resUnits.length + ' units in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + THEIRS.units.length + ' units' : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : esc(SETUP.opponent)) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
+    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, Object.values(SETUP.attach).filter(Boolean).length + ' leaders attached'], [true, resUnits.length + ' units in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + THEIRS.units.length + ' units' : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--ink)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--ink)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
@@ -1283,7 +1400,7 @@ function viewGame() {
   </div><main id="main">`;
 
   // ---- COMMAND
-  h += `<section class="sec" id="p-cmd" data-ph="cmd"><h2>1 · Command</h2>${rulesStrip(c, 'cmd')}
+  h += `<section class="sec" id="p-cmd" data-ph="cmd">${phaseHead('1 · Command', 'cmd', c)}${rulesStrip(c, 'cmd')}
    <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>`;
   if (you) {
     h += secDraw(s, c, cards);
@@ -1300,7 +1417,7 @@ function viewGame() {
    ${stratBtns(c, s, 'cmd')}</section>`;
 
   // ---- MOVEMENT
-  h += `<section class="sec" id="p-move" data-ph="move"><h2>2 · Movement</h2>${rulesStrip(c, 'move')}`;
+  h += `<section class="sec" id="p-move" data-ph="move">${phaseHead('2 · Movement', 'move', c)}${rulesStrip(c, 'move')}`;
   if (you) {
     h += `<p class="hint" style="margin-top:8px">Everyone is set to <b>Moved</b>. Tap only units that did something else.</p>` + G.map(g => {
       const m = c.mv(g);
@@ -1324,7 +1441,7 @@ function viewGame() {
   if (!you) h += stopSection(s, c);
 
   // ---- SHOOTING
-  h += `<section class="sec" id="p-shoot" data-ph="shoot"><h2>3 · Shooting</h2>${rulesStrip(c, 'shoot')}`;
+  h += `<section class="sec" id="p-shoot" data-ph="shoot">${phaseHead('3 · Shooting', 'shoot', c)}${rulesStrip(c, 'shoot')}`;
   if (you) {
     h += `<p class="hint" style="margin-top:8px">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && (g.guess || g.ws.some(w => w.r !== 'Melee'))).map(g => {
       const m = c.mv(g), st = shootState(c, g), notes = [];
@@ -1342,7 +1459,7 @@ function viewGame() {
   h += stratBtns(c, s, 'shoot') + '</section>';
 
   // ---- CHARGE
-  h += `<section class="sec" id="p-charge" data-ph="charge"><h2>4 · Charge</h2>${rulesStrip(c, 'charge')}`;
+  h += `<section class="sec" id="p-charge" data-ph="charge">${phaseHead('4 · Charge', 'charge', c)}${rulesStrip(c, 'charge')}`;
   if (you) {
     const can = [], cant = [], normally = []; // normally: can't by the core rules, but this army has rules Muster doesn't know
     G.forEach(g => { const m = c.mv(g), arrived = g.reserve && A['arr:' + g.id];
@@ -1360,11 +1477,11 @@ function viewGame() {
 
   // ---- FIGHT
   const ff = G.filter(g => A['ch:' + g.id]).map(g => g.short);
-  h += `<section class="sec" id="p-fight" data-ph="fight"><h2>5 · Fight</h2>${rulesStrip(c, 'fight')}
+  h += `<section class="sec" id="p-fight" data-ph="fight">${phaseHead('5 · Fight', 'fight', c)}${rulesStrip(c, 'fight')}
     <p style="margin:10px 0 0"><span class="auto">auto</span>Fights first: ${you ? (ff.length ? esc(ff.join(', ')) : 'nobody charged') : 'their chargers'}</p>${stratBtns(c, s, 'fight')}</section>`;
 
   // ---- END
-  h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0"><h2>6 · End of turn</h2>`;
+  h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0">${phaseHead('6 · End of turn', 'end', c)}${FULL ? rulesStrip(c, 'end') : ''}`;
   h += secScore(s, c, cards);
   if (!you) h += `<div class="row" style="display:block"><b>${esc(SETUP.opponent)}’s secondaries this turn</b><div class="seg" style="margin-top:6px">${[0, 2, 3, 4, 5, 6, 8, 10].map(v => btn(v ? '+' + v : '0', (A.their || 0) === v, ans('their', v || null))).join('')}</div></div>`;
   h += `<div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
@@ -1428,6 +1545,7 @@ function sheet(s, gid) {
 const app = document.getElementById('app');
 function render() {
   const main = document.getElementById('main'), y = main ? window.scrollY : 0;
+  app.classList.toggle('full', FULL);
   app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'build' && ui.bld ? viewBuild() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
   if (main) window.scrollTo(0, y);
 }
@@ -1444,6 +1562,12 @@ app.addEventListener('click', e => {
     case 'hp': { const s = state(), cur = s.units[d.id].hp, nx = { ok: 'half', half: 'dead', dead: 'ok' }[cur]; act({ t: 'unit', id: d.id, patch: { hp: nx } }); break; }
     case 'bank': { const s = state(); act({ t: 'bank', p: +d.p, s: +d.s }); if (s.idx < TURNS.length - 1) { ui.ph = 'cmd'; act({ t: 'go', idx: s.idx + 1, ...drawFor(s, s.idx + 1) }); window.scrollTo(0, 0); } break; }
     case 'open': ui.open = ui.open === d.k ? null : d.k; render(); break;
+    case 'level': {
+      // The text above changes height, so keep the button that was tapped where it was on screen.
+      const sec = el.closest('section')?.id, find = () => sec ? document.querySelector(`#${sec} [data-a=level]`) : [...document.querySelectorAll('[data-a=level]')].find(x => x.dataset.v === d.v), y = el.getBoundingClientRect().top;
+      setFull(d.v == null ? !FULL : !!d.v); render();
+      const now = find(); window.scrollBy(0, now.getBoundingClientRect().top - y); now.focus({ preventScroll: true }); break;
+    }
     case 'more': ui.more = ui.more === d.k ? null : d.k; render(); break;
     case 'sheet': ui.sheet = d.id; render(); break;
     case 'closeSheet': closeSheet(); break;
@@ -1491,7 +1615,8 @@ app.addEventListener('click', e => {
 function buildTap(a, d) {
   if (a === 'build') { startBuild(); render(); window.scrollTo(0, 0); return; }
   const m = ui.bld; if (!m) return;
-  const b = m.b, u = b.units.find(x => x.id === m.open), wipe = m.wipe; let top = false; m.wipe = false;
+  const b = m.b, u = b.units.find(x => x.id === (a === 'bDrop' && d.id || m.open)), wipe = m.wipe, gone = m.gone; let top = false; m.wipe = false; m.last = null;
+  if (a !== 'bOpen' && a !== 'bInfo') m.gone = null; // the Undo after a removal lasts until the next change
   const add = n => { const p = PRICE[n], id = 'u' + (Math.max(0, ...b.units.map(x => +x.id.slice(1))) + 1); b.units.push({ id, n, models: p.sizes[0][0], opts: {}, enh: '', warlord: isHero(n) && !b.units.some(x => x.warlord) }); return id; };
   switch (a) {
     case 'bArmy': b.army = d.k; break;
@@ -1500,11 +1625,8 @@ function buildTap(a, d) {
     case 'bStep': m.step = +d.i; m.lost = null; top = true; break;
     case 'bDet': b.dets = b.dets.includes(d.k) ? b.dets.filter(n => n !== d.k) : [...b.dets, d.k]; if (!dispsOf(b).includes(b.disp)) b.disp = ''; break;
     case 'bDisp': b.disp = d.k; break;
-    case 'bAdd': m.add = true; m.cat = b.units.some(x => isHero(x.n)) ? m.cat || 'line' : 'hero'; top = true; break;
-    case 'bAddDone': m.add = false; top = true; break;
-    case 'bCat': m.cat = d.k; break;
     case 'bOnly': m.only = !m.only; break;
-    case 'bPick': add(d.k); break;
+    case 'bPick': m.last = add(d.k); m.info = null; break;
     case 'bInfo': m.info = d.k; break;
     case 'bOpen': m.open = d.id; break;
     case 'bClose': closeBuildSheet(); return;
@@ -1513,8 +1635,10 @@ function buildTap(a, d) {
     case 'bJoin': if (d.k) b.attach[u.id] = d.k; else delete b.attach[u.id]; break;
     case 'bOpt': u.opts[d.k] = Math.max(0, Math.min(u.models, (u.opts[d.k] || 0) + +d.d)); break;
     case 'bEnh': u.enh = d.k; break;
-    case 'bTwin': m.open = add(u.n); break;
+    case 'bTwin': m.open = m.last = add(u.n); break;
+    case 'bBack': ui.bld.b = gone.b; m.last = gone.id; break;
     case 'bDrop': {
+      m.gone = { b: structuredClone(b), n: u.n, id: u.id };
       b.units = b.units.filter(x => x !== u); Object.keys(b.attach).forEach(l => { if (l === u.id || b.attach[l] === u.id) delete b.attach[l]; });
       if (u.warlord) { const next = b.units.find(x => isHero(x.n)); if (next) next.warlord = true; }
       m.open = null; break;
@@ -1528,7 +1652,11 @@ function buildTap(a, d) {
 }
 // Redraw in the same place, with the keyboard still on the button that was tapped. A sheet that just opened gets the focus instead.
 function redrawBuild(d, fresh) {
-  const y = window.scrollY, sy = document.querySelector('.sheet>div')?.scrollTop || 0; render(); window.scrollTo(0, y);
+  const cols = Object.fromEntries([...document.querySelectorAll('[data-keep]')].map(e => [e.dataset.keep, e.scrollTop])), y = window.scrollY, sy = document.querySelector('.sheet>div')?.scrollTop || 0; render(); window.scrollTo(0, y);
+  document.querySelectorAll('[data-keep]').forEach(e => { e.scrollTop = cols[e.dataset.keep] || 0; });
+  // Bring a unit that was just added into view in its own column.
+  const el = document.querySelector('.tile.new'), col = el?.closest('.col');
+  if (el) { const t = el.getBoundingClientRect(), c = col.getBoundingClientRect(); if (t.top < c.top || t.bottom > c.bottom) col.scrollTop += t.top - c.top - 40; }
   const s = document.querySelector('.sheet>div'); if (s && !fresh) s.scrollTop = sy;
   const same = !fresh && [...(s || app).querySelectorAll('[data-a]')].find(e => ['a', 'k', 'i', 'd', 'id'].every(k => e.dataset[k] === d[k]) && !e.disabled);
   (same || s?.querySelector('.ib'))?.focus({ preventScroll: true });
@@ -1561,9 +1689,10 @@ app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
   if (d.a === 'attach') { const v = el.value; Object.keys(SETUP.attach).forEach(l => { if (l !== d.id && SETUP.attach[l] === v && v && !joinsFit([ds(l).name, ds(d.id).name], ds(v).name)) SETUP.attach[l] = ''; }); SETUP.attach[d.id] = v; persist(); render(); }
+  if (d.a === 'bCat' && ui.bld) { ui.bld.cat = el.value; render(); document.querySelector('[data-a=bCat]').focus(); }
   if (d.a === 'bName' && ui.bld) { ui.bld.b.name = tidy(el.value, 40); saveDraft(); }
   if (d.a === 'setNum') { SETUP[d.k] = Math.max(0, +el.value || 0); persist(); }
-  if (d.a === 'setText') { SETUP[d.k] = el.value.slice(0, 40); persist(); }
+  if (d.a === 'setText') { SETUP[d.k] = el.value.trim().slice(0, 40) || defaultSetup()[d.k]; el.value = SETUP[d.k]; persist(); }
 });
 // Typing in the import screens is saved as you go. Nothing redraws until a tap, so the keyboard and cursor stay put.
 app.addEventListener('input', e => {
