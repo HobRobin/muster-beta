@@ -22,23 +22,33 @@ button{cursor:pointer}
 
 /* ==== src/ui/tokens/design-tokens.css ==== */
 /* Design tokens: every colour, corner and small text size has one name here, and the rest of the styles use the names.
-   docs/DESIGN.md says what each one means. The three lines are: the page, who a rule belongs to, and what a thing is for.
+   docs/DESIGN.md says what each one means. The lines are: the page, who a rule belongs to, what a thing is for, and solid colours with --on text on them.
    Plain values on purpose: phone browsers from before 2024 don't know light-dark() and would drop every colour. */
 :root{
   color-scheme:light dark;
-  --bg:#f2f4f8; --card:#ffffff; --ink:#17181a; --mute:#53565d; --line:#d5d9e1; --on:#ffffff;
+  --bg:#f2f4f8; --card:#ffffff; --ink:#17181a; --mute:#53565d; --off:#696d76; --line:#d5d9e1; --on:#ffffff;
   --you:#1f5fbf; --youbg:#e6eefb; --them:#a04e00; --thembg:#fdeedd; --core:#53565d; --corebg:#e9ebef;
   --cp:#6a3bb0; --cpbg:#f0eafb; --vp:#1b683c; --vpbg:#e3f3e8; --warn:#b3261e; --warnbg:#fdebe9;
+  --youfill:#1f5fbf; --themfill:#a04e00; --corefill:#53565d; --cpfill:#6a3bb0;
+  --scrim:rgba(0,0,0,.45);
   --r-s:6px; --r:10px; --r-l:14px;
   --t-label:14px; --t-body:16px; --t-lead:18px; --t-title:22px;
 }
+/* Dark mode is its own design, not the light one turned round. Height is shown by getting lighter, because a shadow can't be seen on
+   black: page, then card, then panel. Solid colours are deeper than text colours, so a big button doesn't glare in a dim room. */
 @media (prefers-color-scheme:dark){:root{
-  --bg:#121316; --card:#1d2025; --ink:#eceae6; --mute:#b0b3ba; --line:#363a42; --on:#121316;
+  --bg:#121316; --card:#1c2026; --ink:#eceae6; --mute:#b0b3ba; --off:#868a93; --line:#444a54; --on:#ffffff;
   --you:#8ab6ff; --youbg:#18283f; --them:#ffb066; --thembg:#38260f; --core:#b8bbc2; --corebg:#2a2d33;
   --cp:#c9adff; --cpbg:#2a2042; --vp:#8bd9a4; --vpbg:#163021; --warn:#ff958c; --warnbg:#3b1d1b;
+  --youfill:#3a70cc; --themfill:#ad5f14; --corefill:#6b707b; --cpfill:#8059d0;
+  --scrim:rgba(0,0,0,.65);
+}
+/* A panel sits above the page, so everything in it is one step lighter. */
+.sheet>div{
+  --bg:#1e2228; --card:#292e36; --off:#969aa3; --line:#555c68; --corebg:#363b45;
 }}
 /* .top and .sheet carry you or them, and --side is that player's colour. */
-.you{--side:var(--you);--sidebg:var(--youbg)}.them{--side:var(--them);--sidebg:var(--thembg)}
+.you{--side:var(--you);--sidebg:var(--youbg);--sidefill:var(--youfill)}.them{--side:var(--them);--sidebg:var(--thembg);--sidefill:var(--themfill)}
 
 /* ==== src/ui/atoms/badges.css ==== */
 /* Small labels. */
@@ -48,15 +58,15 @@ button{cursor:pointer}
 
 /* ==== src/ui/atoms/buttons.css ==== */
 /* Every kind of single button: icon, full width, text link, and + or −. */
-.ib{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--mute);background:var(--card);font-size:20px}.ib:disabled{opacity:.45}
+.ib{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--mute);background:var(--card);font-size:20px}.ib:disabled{border-color:var(--line);color:var(--off);cursor:not-allowed}
 .more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:var(--t-body);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
-.big{width:100%;min-height:54px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r);background:var(--you);color:var(--on);font-weight:700;font-size:var(--t-lead)}.big:disabled{background:var(--corebg);color:var(--core);cursor:not-allowed}
+.big{width:100%;min-height:54px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r);background:var(--youfill);color:var(--on);font-weight:700;font-size:var(--t-lead)}.big:disabled,.big.alt:disabled{background:none;color:var(--off);box-shadow:inset 0 0 0 2px var(--line);cursor:not-allowed}
 .big.alt{background:var(--card);color:var(--you);box-shadow:inset 0 0 0 2px var(--you)}
 .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--card)}
 .pm::before,.pm.plus::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}.pm.plus::after{width:2px;height:16px}
-.pm:disabled,.pm[aria-disabled]{border-color:var(--mute);border-style:dashed;color:var(--mute);cursor:not-allowed}
+.pm:disabled,.pm[aria-disabled]{border-color:var(--off);border-style:dashed;color:var(--off);cursor:not-allowed}
 
 /* ==== src/ui/atoms/inputs.css ==== */
 /* The slider, and a checkbox with its label. */
@@ -81,11 +91,12 @@ main{flex:1;padding-bottom:40vh}
 .rt{white-space:nowrap;font-size:var(--t-label);color:var(--mute)}
 
 /* ==== src/ui/atoms/term.css ==== */
-/* A term inside a text. The colour says what it opens, and so does the line under it: dotted for a game term and double for a Stratagem.
+/* A term inside a text. The line under it says what it opens: grey and dotted for a game term, purple and double for a Stratagem.
+   The word is never dimmer than the text around it, or it would look like something you can't use.
    The space above and below makes it easier to hit without moving the lines apart. */
-.tm{margin:-9px 0;padding:9px 0;border:0;background:none;color:var(--k);font-weight:700;text-align:inherit;text-decoration:underline dotted 2px;text-underline-offset:4px}
-.rg.cp{--k:var(--cp);--kbg:var(--cpbg)}
-.tm.core{--k:var(--core)}.tm.cp{--k:var(--cp);text-decoration-style:double;text-decoration-thickness:1px}
+.tm{margin:-9px 0;padding:9px 0;border:0;background:none;color:var(--ink);font-weight:700;text-align:inherit;text-decoration:underline dotted 2px var(--k);text-underline-offset:4px}
+.rg.cp{--k:var(--cp);--kfill:var(--cpfill);--kbg:var(--cpbg)}
+.tm.core{--k:var(--core)}.tm.cp{--k:var(--cp);color:var(--k);text-decoration-style:double;text-decoration-thickness:1px}
 
 /* ==== src/ui/atoms/text.css ==== */
 /* Kinds of text: hints, small headings, notes and warnings. */
@@ -107,7 +118,7 @@ main{flex:1;padding-bottom:40vh}
 /* A block: one card per job. Purple is Command Points, green is scoring, orange is theirs, plain is about your units. */
 .blk{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card)}
 .blk>.cap:first-child{margin-top:0}.blk>:last-child{margin-bottom:0}.blk>.row:last-child{border-bottom:0;padding-bottom:0}
-.blk.cp{--k:var(--cp);--kbg:var(--cpbg)}.blk.vp{--k:var(--vp);--kbg:var(--vpbg)}.blk.them{--k:var(--them);--kbg:var(--thembg)}
+.blk.cp{--k:var(--cp);--kfill:var(--cpfill);--kbg:var(--cpbg)}.blk.vp{--k:var(--vp);--kbg:var(--vpbg)}.blk.them{--k:var(--them);--kfill:var(--themfill);--kbg:var(--thembg)}
 .blk.cp,.blk.vp,.blk.them{border-color:var(--k);overflow:hidden}
 .blk.cp>.cap:first-child,.blk.vp>.cap:first-child,.blk.them>.cap:first-child{margin:-12px -12px 10px;padding:8px 12px;background:var(--kbg);color:var(--k);font-size:var(--t-body)}
 
@@ -122,8 +133,8 @@ main{flex:1;padding-bottom:40vh}
 .opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%;min-height:48px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
 .opt b{font-size:18px;line-height:1.25}.opt .hint{display:block;margin-top:2px}.opt .cost{font-variant-numeric:tabular-nums;white-space:nowrap}
 .opt i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--mute);border-radius:50%;font:800 14px/1 system-ui}.opt.multi i{border-radius:5px}
-.opt.on{border-color:var(--you);background:var(--youbg);box-shadow:inset 0 0 0 1px var(--you)}.opt.on i{border-color:var(--you);background:var(--you);color:var(--on)}
-.opt.no{border-style:dashed;color:var(--mute);cursor:not-allowed}
+.opt.on{border-color:var(--you);background:var(--youbg);box-shadow:inset 0 0 0 1px var(--you)}.opt.on i{border-color:var(--youfill);background:var(--youfill);color:var(--on)}
+.opt.no{border-style:dashed;cursor:not-allowed}.opt.no,.opt.no .hint{color:var(--off)}.opt.no i{border-color:var(--off)}
 
 /* ==== src/ui/molecules/example.css ==== */
 /* An example: a small drawing with its caption. sh is the shooter, ta the target, in the colours of whose units they are. */
@@ -136,7 +147,7 @@ main{flex:1;padding-bottom:40vh}
 .pic .edge{fill:none;stroke:var(--mute);stroke-width:1.5}.pic .see{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
 .pic .stop{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
 .pic .thin{stroke-width:2.5}
-.pic text{fill:var(--ink);font-size:14px;font-weight:600}.pic text.on{fill:var(--on)}
+.pic text{fill:var(--ink);font-size:14px;font-weight:600}.pic text.on{fill:var(--card)}
 
 /* ==== src/ui/molecules/field.css ==== */
 /* A label with something to fill in or choose, and a − number + control. */
@@ -167,8 +178,8 @@ main{flex:1;padding-bottom:40vh}
 /* ==== src/ui/molecules/rule-chip.css ==== */
 /* A rule as a chip, and its explanation in the panel that opens. */
 .rg{margin-top:14px}.rg h3{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--t-label);font-weight:600;color:var(--mute)}
-.rg h3 b{padding:1px 8px;border-radius:var(--r-s);background:var(--k);color:var(--on);font-size:13px;letter-spacing:.04em}
-.rg.you{--k:var(--you);--kbg:var(--youbg)}.rg.them{--k:var(--them);--kbg:var(--thembg)}.rg.core{--k:var(--core);--kbg:var(--corebg)}
+.rg h3 b{padding:1px 8px;border-radius:var(--r-s);background:var(--kfill);color:var(--on);font-size:13px;letter-spacing:.04em}
+.rg.you{--k:var(--you);--kfill:var(--youfill);--kbg:var(--youbg)}.rg.them{--k:var(--them);--kfill:var(--themfill);--kbg:var(--thembg)}.rg.core{--k:var(--core);--kfill:var(--corefill);--kbg:var(--corebg)}
 .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rc{min-height:44px;padding:4px 12px;border:1px solid var(--k);border-radius:var(--r);background:var(--kbg);color:var(--k);font-size:15px;font-weight:600;text-align:left}
 .rd{margin:12px 0 0;padding:12px 14px;border:1px solid var(--k);border-left-width:5px;border-radius:var(--r);background:var(--card);font-size:var(--t-lead)}
@@ -178,15 +189,15 @@ main{flex:1;padding-bottom:40vh}
 /* A row of buttons where one is on. */
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button,.chip{min-height:44px;padding:4px 11px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
-.seg button.on,.chip.on{background:var(--you);border-color:var(--you);color:var(--on)}
-.seg button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+.seg button.on,.chip.on{background:var(--youfill);border-color:var(--youfill);color:var(--on)}
+.seg button:disabled{background:none;border:1px dashed var(--off);color:var(--off);cursor:not-allowed}
 .seg.lv button{min-height:44px;font-size:16px}
-.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--you);border-color:var(--you);color:var(--on)}
+.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--youfill);border-color:var(--youfill);color:var(--on)}
 
 /* ==== src/ui/molecules/sheet.css ==== */
 /* A sheet that slides over the screen, and the heading with a button beside it. */
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet>div{width:100%;max-width:720px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:16px 16px 0 0;padding:16px 14px 28px}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:720px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;padding:16px 14px 28px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .shead h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .held{overflow:hidden}
@@ -204,12 +215,16 @@ main{flex:1;padding-bottom:40vh}
 .st{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 8px 8px 12px;border:0;background:none;text-align:left}
 .st b{font-size:var(--t-lead);line-height:1.25}
 .st.used>span:last-child{background:none;color:var(--k,var(--cp));box-shadow:inset 0 0 0 2px var(--k,var(--cp))}
-.st>span:last-child{flex:none;padding:6px 10px;border-radius:var(--r-s);background:var(--k,var(--cp));color:var(--on);font-size:15px;font-weight:700;white-space:nowrap}
-.st[aria-disabled]{cursor:not-allowed}.st[aria-disabled]>span:last-child{background:var(--corebg);color:var(--core)}
+.st>span:last-child{flex:none;padding:6px 10px;border-radius:var(--r-s);background:var(--kfill,var(--cpfill));color:var(--on);font-size:15px;font-weight:700;white-space:nowrap}
+.st[aria-disabled]{cursor:not-allowed}
+/* One you can't use right now: the whole card goes quiet, so the ones you can use stand out. */
+.st[aria-disabled],.st[aria-disabled] .hint,.st[aria-disabled] .rt,.st[aria-disabled]~.ex,.st[aria-disabled]~.refs{color:var(--off)}
+.st[aria-disabled]~.ex .tm{color:var(--mute)}
+.st[aria-disabled]>span:last-child{background:none;color:var(--off);box-shadow:inset 0 0 0 1px var(--line)}
 
 /* ==== src/ui/molecules/tile.css ==== */
 /* A unit in the builder's two columns. */
-.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:12px}.tile.new{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}.tile.no{border-style:dashed;color:var(--mute)}
+.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:12px}.tile.new{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}.tile.no{border-style:dashed}.tile.no,.tile.no .hint{color:var(--off)}
 .tile .name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 10px 4px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.tile .why{margin:0}
 .foot2{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 6px 10px;font-size:16px;font-variant-numeric:tabular-nums}
 .gone{display:flex;align-items:center;justify-content:space-between;margin:0}.gone .more{margin:0}
@@ -295,7 +310,7 @@ main{flex:1;padding-bottom:40vh}
 .nav small{display:block;text-align:center;color:var(--mute);font-size:var(--t-label)}
 .rail{display:flex;border-top:1px solid var(--line)}
 .rail button{flex:1 1 auto;padding:0 2px;height:44px;border:0;background:transparent;font-size:var(--t-label);font-weight:700;color:var(--mute)}
-.rail button.on{background:var(--side);color:var(--on)}
+.rail button.on{background:var(--sidefill);color:var(--on)}
 .links{display:flex;gap:24px;justify-content:center;border-top:1px solid var(--line)}.links button{min-height:44px;padding:0 6px;font-size:15px}
 
 /* ==== src/ui/pages/import.css ==== */
