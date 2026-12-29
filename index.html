@@ -80,6 +80,13 @@ main{flex:1;padding-bottom:40vh}
 .refs a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}
 .rt{white-space:nowrap;font-size:var(--t-label);color:var(--mute)}
 
+/* ==== src/ui/atoms/term.css ==== */
+/* A term inside a text. The colour says what it opens, and so does the line under it: dotted for a game term and double for a Stratagem.
+   The space above and below makes it easier to hit without moving the lines apart. */
+.tm{margin:-9px 0;padding:9px 0;border:0;background:none;color:var(--k);font-weight:700;text-align:inherit;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.rg.cp{--k:var(--cp);--kbg:var(--cpbg)}
+.tm.core{--k:var(--core)}.tm.cp{--k:var(--cp);text-decoration-style:double;text-decoration-thickness:1px}
+
 /* ==== src/ui/atoms/text.css ==== */
 /* Kinds of text: hints, small headings, notes and warnings. */
 .hint{color:var(--mute);font-size:var(--t-body);margin:2px 0 0}
@@ -128,7 +135,8 @@ main{flex:1;padding-bottom:40vh}
 .pic .wall{fill:var(--mute);fill-opacity:.7}.pic .area{fill:var(--corebg);stroke:var(--mute);stroke-dasharray:5 4}
 .pic .edge{fill:none;stroke:var(--mute);stroke-width:1.5}.pic .see{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
 .pic .stop{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
-.pic text{fill:var(--ink);font-size:14px;font-weight:600}
+.pic .thin{stroke-width:2.5}
+.pic text{fill:var(--ink);font-size:14px;font-weight:600}.pic text.on{fill:var(--on)}
 
 /* ==== src/ui/molecules/field.css ==== */
 /* A label with something to fill in or choose, and a − number + control. */
@@ -182,6 +190,12 @@ main{flex:1;padding-bottom:40vh}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .shead h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .held{overflow:hidden}
+
+/* ==== src/ui/molecules/steps.css ==== */
+/* What to do now, at the top of a rule's panel. */
+.do{margin:12px 0 0;padding:12px 14px 12px 38px;border:1px solid var(--k);border-left-width:5px;border-radius:var(--r);background:var(--card);font-size:var(--t-lead);font-weight:600}
+.do li+li{margin-top:8px}.do li::marker{color:var(--k)}
+.do~.rd{padding:0;border:0;background:none;font-size:var(--t-body)}
 
 /* ==== src/ui/molecules/stratagem.css ==== */
 /* A Stratagem: the name, what it does, and its price as a filled label. The whole top row is the button. */
@@ -319,6 +333,11 @@ const EXAMPLES = {
   area: { v: 'Not seen', t: 'The line crosses only bare ground. That ground is part of a terrain area with scenery in it, so the whole area blocks the view past it.', ref: '13.10' },
   hidden: { v: 'Not seen', t: 'Nothing stands in between. But {T} is Infantry in a terrain area with scenery and hasn’t shot this turn or the turn before, so from more than 15″ away it can’t be seen.', ref: '13.09' },
   stealth: { v: 'In cover', t: '{T} stands in the open. Every model in it has Stealth, so it still counts as in cover and is 1 worse to hit.', ref: '24.33' },
+  consolidate: { v: 'Towards the enemy', t: 'The unit isn’t engaged, and an objective is close. But an enemy is within 3″, so if the unit consolidates, it has to go for the enemy.', ref: '12.08' },
+  next: { v: 'They pick next', t: 'It is your turn and you charged with two units. After the second one has fought, your opponent picks the next unit. On their turn it is the other way round.', ref: '12.04' },
+  charge: { v: 'Can’t charge it', t: 'You rolled 7. Moving 7″ would end within 2″ of the target, but the target is 8″ away. The roll has to cover the whole distance, so you need an 8.', ref: '11.02.01, 11.04' },
+  arrive: { v: 'One changes the distance, the other the cost', t: 'Deep Strike lands more than 8″ from every enemy, and the Teleport Homer keeps that distance but makes Rapid Ingress cheaper. Relic Teleportarium brings it down to 6″, but the unit can’t charge that turn. Check both on your cards: Muster’s wording of them isn’t from an official source.' },
+  lone: { v: 'Not seen', t: 'A Lone Operative stands in the open with nothing in between. The shooter is 13″ away, and has to be within 12″ to see it.', ref: '24.24' },
   melee: { v: 'Can be shot', t: 'The Vehicle is in melee with a friend of {S}. It can still be shot at, with −1 to hit. If it were Infantry, it couldn’t.', ref: '17.03' }
 };
 
@@ -608,8 +627,8 @@ const RULES = [
   { id: 'attack', gun: true, full: true, ref: '05.01, 05.02, 05.03, 05.04', b: 'There are four steps. The attacker rolls to hit, needing the weapon’s BS or WS. Each hit then rolls to wound. The defender rolls a save for each wound, made harder by the weapon’s AP. Each failed save takes away wounds equal to the weapon’s Damage.', o: 'core', k: 'Core', n: 'How an attack works', when: [['shoot', 'any'], ['fight', 'any']] },
   { id: 'toWound', gun: true, full: true, ref: '05.02', b: 'Compare the weapon’s Strength (S) with the target’s Toughness (T). Equal needs a 4+. Higher Strength needs a 3+, or a 2+ if it is at least double. Lower Strength needs a 5+, or a 6 if it is half or less.', o: 'core', k: 'Core', n: 'What you need to wound', when: [['shoot', 'any'], ['fight', 'any']] },
   { id: 'actions', full: true, ref: '16.01', b: 'Some missions ask a unit to do a job, called an action. It takes the unit’s attention, so it can’t shoot or charge for the rest of the turn. A unit that is engaged, Battle-shocked, or that Advanced or Fell Back can’t start one. Moving before it finishes cancels it.', o: 'core', k: 'Core', n: 'Actions', when: [['shoot', 'own']] },
-  { id: 'chargeHow', full: true, ref: '11.02, 11.04', b: 'Pick a unit within 12″ of an enemy that isn’t already engaged and didn’t Advance or Fall Back. Roll two dice: the total is how far it can go, in inches. Every target must be within that distance, and the unit must end within 2″ of all of them and of no other enemy. If it can’t, it doesn’t move.', o: 'core', k: 'Core', n: 'How a charge works', when: [['charge', 'own']] },
-  { id: 'pileIn', full: true, ref: '12.02, 12.03, 12.07, 12.08', b: 'Before anyone attacks, units in the fight can move up to 3″ closer to the enemy. After all the attacks they can move up to 3″ again, called consolidating. If an enemy is within 3″, they must go towards it. Only otherwise can they move onto an objective within 3″. The player whose turn it is moves first each time.', o: 'core', k: 'Core', n: 'Moving in the Fight phase', when: [['fight', 'any']] },
+  { id: 'chargeHow', ex: ['charge'], do: ['Pick a unit within 12″ of an enemy and roll two dice.', 'Is the total at least the distance to every unit you’re charging? If not, stay where you are.', 'If so, move. End within 2″ of all of them, and of no other enemy.'], full: true, ref: '11.02, 11.04', b: 'Pick a unit within 12″ of an enemy that isn’t already engaged and didn’t Advance or Fall Back. Roll two dice: the total is how far it can go, in inches. Every target must be within that distance, and the unit must end within 2″ of all of them and of no other enemy. If it can’t, it doesn’t move.', o: 'core', k: 'Core', n: 'How a charge works', when: [['charge', 'own']] },
+  { id: 'pileIn', ex: ['consolidate'], do: ['Before any attacks: units in the fight can move up to 3″ closer to the enemy.', 'After all attacks: they can move up to 3″ again. Go for an enemy within 3″, or an objective if there isn’t one.', 'Reached an enemy that hasn’t fought this phase? It fights now.'], full: true, ref: '12.02, 12.03, 12.07, 12.08', b: 'Before anyone attacks, units in the fight can move up to 3″ closer to the enemy. After all the attacks they can move up to 3″ again, called consolidating. If an enemy is within 3″, they must go towards it. Only otherwise can they move onto an objective within 3″. The player whose turn it is moves first each time.', o: 'core', k: 'Core', n: 'Moving in the Fight phase', when: [['fight', 'any']] },
   { id: 'bshock', ref: '08.03, 01.07', b: 'A damaged unit can lose its nerve. If it has lost at least half its models, or a lone model half its wounds, roll two dice and add them. Reaching its Leadership (Ld) passes. If it fails, it can’t hold objectives, start actions or be picked for Stratagems until it passes a later test.', o: 'core', k: 'Core', n: 'Battle-shock', s: 'Units at or below half-strength, or already Battle-shocked, test: 2D6 vs Leadership. Fail: no OC, no Stratagems and no actions until they pass a later test.', when: [['cmd', 'any']] },
   { id: 'cover', gun: true, ref: '13.08', b: 'Terrain makes a unit harder to shoot: hit rolls need 1 more, so a 3+ becomes a 4+. Every model has to qualify, either as Infantry, Beasts or Swarms inside a terrain area, or because terrain partly hides it from the shooter. Cover does nothing in melee.', o: 'core', k: 'Core', n: 'Cover', s: 'Shooting a unit in cover: the attacker gets −1 to hit.', when: [['shoot', 'any']] },
   // needs = a trait from matchup.js. The rule shows only if the armies could have it. who = whose units count: active (whose turn it is), target (the other player) or either.
@@ -621,8 +640,8 @@ const RULES = [
   { id: 'stealth', ex: ['stealth'], gun: true, needs: 'stealth', who: 'target', ref: '24.33, 13.08', b: 'When every model in a unit has Stealth, the unit always has cover when it is shot at, even in the open. A 3+ to hit becomes a 4+. It doesn’t make the unit invisible, and it adds nothing if the unit already has cover.', o: 'core', k: 'Core', n: 'Stealth', s: 'If every model has it, the unit always has cover when shot at.', when: [['shoot', 'any']] },
   { id: 'engage', ref: '03.04', b: 'Two units are engaged when any of their models are within 2″ of each other across the table and 5″ up or down. That is close enough to fight. An engaged unit has to Fall Back to get away, and usually can’t shoot.', o: 'core', k: 'Core', n: 'Engagement Range', s: 'Within 2″ horizontally and 5″ vertically.', when: [['charge', 'any'], ['fight', 'any']] },
   { id: 'dsRule', ref: '24.09, 20.03', b: 'Units in Reserves start off the table and can arrive from round 2. With Deep Strike, a unit can land almost anywhere, more than 8″ from every enemy. Charging straight after landing usually needs a 9 or more on two dice.', o: 'core', k: 'Core', n: 'Deep Strike', s: 'Arrive from Reserves more than 8″ from every enemy model.', when: [['move', 'any']], c: c => c.anyReserve() },
-  { id: 'homerRule', o: 'you', unit: ['knights'], off: true, k: 'Deathwing Knights', n: 'Teleport Homer', s: 'Rapid Ingress costs 1 CP less for the Knights if they set up within 3″ of their token (and more than 8″ from enemies). Removed once used, or when an enemy ends a move within 1″.', t: 'If they placed a token: Rapid Ingress costs them 1 CP less for the Knights when they set up within 3″ of it. End a move within 1″ of the token to remove it.', when: [['move', 'opp'], ['charge', 'opp'], ['fight', 'any']], c: c => c.homers().length > 0 },
-  { id: 'ff', ref: '24.13, 12.04', b: 'Units that charged this turn fight before the rest, which is the main reward for charging. Players take turns picking them, starting with the player whose turn it is. After the last one has fought, the other player picks first from the remaining units. That is often the player who was charged.', o: 'core', k: 'Core', n: 'Fights First', s: 'Units that charged fight first. After the last one, the other player picks next.', when: [['fight', 'any']] }
+  { id: 'homerRule', ex: ['arrive'], o: 'you', unit: ['knights'], off: true, k: 'Deathwing Knights', n: 'Teleport Homer', s: 'Changes the cost, not the distance. Rapid Ingress costs 1 CP less for the Knights if they set up within 3″ of their token (and more than 8″ from enemies). Removed once used, or when an enemy ends a move within 1″.', t: 'If they placed a token: Rapid Ingress costs them 1 CP less for the Knights when they set up within 3″ of it. End a move within 1″ of the token to remove it.', when: [['move', 'opp'], ['charge', 'opp'], ['fight', 'any']], c: c => c.homers().length > 0 },
+  { id: 'ff', ex: ['next'], do: ['Units that charged, or have Fights First, go first. Take turns picking one, starting with the player whose turn it is.', 'None left? Whoever didn’t fight last picks next, from all the other units in the fight.', 'Keep taking turns until every one has fought.'], ref: '24.13, 12.04', b: 'Units that charged this turn fight before the rest, which is the main reward for charging. Players take turns picking them, starting with the player whose turn it is. After the last one has fought, the other player picks first from the remaining units. That is often the player who was charged.', o: 'core', k: 'Core', n: 'Fights First', s: 'Units that charged fight first. After the last one, the other player picks next.', when: [['fight', 'any']] }
 ];
 
 // ==== src/data/secondaries.js ====
@@ -711,7 +730,7 @@ const STRATS = [
   { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
   { id: 'tacMastery', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', t: 'A Deathwing or Ravenwing unit gets a doctrine of their choice until their next Command phase.', cp: 1, when: [['cmd', 'own']] },
   { id: 'bravery', ref: '15.04', b: 'Use this just before a Battle-shock test you can’t afford to fail, such as for a unit holding an objective. The test passes without rolling. It works once per battle, and not on a unit that is already Battle-shocked.', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
-  { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
+  { id: 'teleport', ex: ['arrive'], side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'Changes the distance. A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
   { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
   { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
   { id: 'justice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Inescapable Justice', cp: 1, s: 'A unit selected to fight gets Precision on its melee attacks.', when: [['fight', 'any']] },
@@ -735,6 +754,51 @@ const STRATS = [
 const byUse = (a, b) => (b.uses ?? Infinity) === (a.uses ?? Infinity) ? 0 : (b.uses ?? Infinity) - (a.uses ?? Infinity);
 // A Stratagem is once per phase, so one that spans several phases is tracked per phase.
 const stratKey = (x, ph) => x.when.length > 1 ? x.id + ':' + ph : x.id;
+
+// ==== src/data/terms.js ====
+// Terms that can be tapped inside a rule to see what they mean. The first mention in each text becomes a link.
+// find: the words to look for, as a regular expression (a search pattern). Matching follows capitals, so "Cover" as a verb isn't caught by accident.
+// Then either rule: the id of a rule in rules.js that already explains it, or its own n, b, s and ref, as in the other rules.
+// Weapon abilities from keywords.js and Stratagem names are added by themselves, in src/logic/terms.js.
+const TERMS = {
+  engaged: { rule: 'engage', find: '(?:un)?engaged|in melee|Engagement Range' },
+  cover: { rule: 'cover', find: 'cover' },
+  stealth: { rule: 'stealth', find: 'Stealth' },
+  first: { rule: 'ff', find: 'Fights First|fights? first' },
+  shock: { rule: 'bshock', find: 'Battle-shock(?:ed)?' },
+  deep: { rule: 'dsRule', find: 'Deep Strike' },
+  cp: { rule: 'cp', find: 'Command Points?(?: \\(CP\\))?|CP' },
+  hold: { rule: 'objectives', find: 'objectives?' },
+  action: { rule: 'actions', find: 'actions?' },
+  pile: { rule: 'pileIn', find: 'consolidating' },
+  charge: { rule: 'chargeHow', find: 'charge roll|declare a charge' },
+  hidden: { n: 'Hidden', find: 'Hidden', ref: '13.09, 13.11.01', ex: ['hidden'], s: 'Infantry, Beasts and Swarms in terrain that haven’t shot this turn or last: seen only from within 15″.',
+    b: 'Infantry, Beasts and Swarms are Hidden while they are in a terrain area with scenery, if their unit hasn’t shot this turn or in the turn before. Enemies must be within 15″ to see them. If a building or woods also hides part of a model, that drops to 12″.' },
+  terrain: { n: 'Terrain area', find: 'terrain areas?', ref: '13.02, 13.10', ex: ['area'], s: 'The marked ground around scenery. It all counts, not only the walls.',
+    b: 'The ground that belongs to a piece of scenery, such as the mat a ruin stands on. All of it counts, even the empty parts. Agree on the edges with your opponent before the game. An area with walls, buildings or woods blocks the view past it.' },
+  advance: { n: 'Advance', find: 'Advanced?|Advancing', ref: '09.06', s: 'Move plus a D6. No charge or action afterwards, and only Assault weapons can shoot.',
+    b: 'A longer move. Roll a D6 and add it to the unit’s Move. In return, it can’t charge or start an action this turn, and it can fire only Assault weapons. A unit that is engaged can’t Advance.' },
+  fallBack: { n: 'Fall Back', find: 'Fall(?:s|ing)? Back|Fell Back', ref: '09.07', s: 'Move out of melee. No shooting, charge or action afterwards.',
+    b: 'How a unit leaves melee. It moves up to its Move and must end more than 2″ from every enemy. For the rest of the turn it can’t shoot, charge or start an action, unless one of its rules allows it.' },
+  mortal: { n: 'Mortal wounds', find: 'mortal wounds?', ref: '06.02', s: 'Each takes 1 wound, with no save.',
+    b: 'Damage that skips the save. Each mortal wound takes one wound from a model in the unit, starting with a model that is already hurt. Characters leading a unit are hit last.' },
+  crit: { n: 'Critical hits and wounds', find: '[Cc]ritical (?:hits?|wounds?)', ref: '05.01, 05.01.01, 05.02', s: 'An unmodified 6 to hit or wound. It always succeeds and can trigger abilities.',
+    b: 'A 6 on the die itself, before adding or taking away anything. A critical hit always hits and a critical wound always wounds. On their own they do nothing more, but some weapon abilities add an effect to them.' },
+  save: { n: 'Save', find: 'saves?', ref: '05.03, 05.04', s: 'D6 against Sv, made worse by AP. An invulnerable save ignores AP. A 1 always fails.',
+    b: 'The defender’s roll to stop a wound. Roll a D6, take away the weapon’s AP, and reach the model’s Save (Sv). If the model has an invulnerable save, AP doesn’t affect that number, so use it when it is better. A 1 always fails.' },
+  fnp: { n: 'Feel No Pain', find: 'Feel No Pain', ref: '24.12', s: 'Roll a D6 for each wound that would be lost. Reaching the number saves it.',
+    b: 'A last chance after a failed save. Each time the model would lose a wound, roll a D6. If it reaches the number shown, such as 4+, that wound isn’t lost. Unless the rule names one kind, it works on normal damage and mortal wounds.' },
+  half: { n: 'Half-strength', find: 'half-strength', ref: '01.02.01', s: 'Half its starting models left or fewer. For a lone model, half its wounds.',
+    b: 'A unit is at half-strength when half the models it started with are left. A unit that started as one model counts its wounds instead. A leader counts as part of the unit it joined, so five Intercessors and a Captain start as six.' },
+  reserves: { n: 'Reserves', find: 'Reserves', ref: '20.01, 20.03, 20.04', s: 'Units off the table that arrive from round 2. Near an edge, and more than 8″ from every enemy.',
+    b: 'Units that start off the table and arrive from round 2. They set up within 6″ of a table edge and more than 8″ from every enemy, unless a rule such as Deep Strike changes that. Any still waiting when round 3 ends are destroyed.' },
+  oc: { n: 'Objective Control', find: 'Objective Control(?: \\(OC\\))?|OC', ref: '14.02', s: 'How much a model counts towards holding an objective.',
+    b: 'How much one model counts when both sides are at the same objective. Add up the OC of every model you have in range of it. The higher total holds it. A Battle-shocked unit counts for nothing.' },
+  lone: { n: 'Lone Operative', find: 'Lone Operative', ref: '24.24', ex: ['lone'], do: ['Measure from the shooter to the unit.', 'Within 12″, or the number after its name? Check it like any other target.', 'Further away? It can’t be seen, so pick another target.'], s: 'Seen only from within 12″, or the distance on its datasheet. Not while it has joined another unit.',
+    b: 'A unit that is hard to spot. Enemies can see it only from within 12″, or the distance after its name, such as Lone Operative 15″. Indirect Fire weapons have to be that close too. It stops working while the unit is part of a squad without it.' },
+  hazard: { n: 'Hazard roll', find: 'hazard rolls?', ref: '06.03', s: 'D6: on a 1 or 2, the unit takes 1 mortal wound.',
+    b: 'A roll for something risky. Roll a D6: on a 1 or 2, the unit takes 1 mortal wound. If every model in it is a Monster or Vehicle, it takes 3 instead.' }
+};
 
 // ==== src/data/unit-groups.js ====
 // The groups the builder sorts units into, and what each kind of unit is for.
@@ -1392,7 +1456,7 @@ const shootFacts = c => { const S = c.side, T = other(S); return {
 // ==== src/logic/store.js ====
 // What the app remembers while it is open, and saving and loading it.
 let MINE, THEIRS = null; // both armies, worked out from SETUP by syncArmies()
-let SETUP = defaultSetup(), LOG = [], TURNS = turnsFor(SETUP), ui = { ph: 'cmd', open: null, sheet: null, pick: null, view: 'setup' };
+let SETUP = defaultSetup(), LOG = [], TURNS = turnsFor(SETUP), ui = { ph: 'cmd', open: null, sheet: null, trail: [], pick: null, view: 'setup' };
 let db = null, uid = null, saveTimer = null;
 const state = () => LOG.reduce(reduce, init(SETUP));
 const LS = 'muster.game.v1', LS_IMPORT = 'muster.import.v1', LS_BUILD = 'muster.build.v1';
@@ -1412,6 +1476,41 @@ function persist() {
 }
 function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; syncArmies(); TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
 function act(a) { a.at = Date.now(); LOG.push(a); persist(); render(); }
+
+// ==== src/logic/terms.js ====
+// Finds the terms inside a text, and what each one opens. A term's id says what it is:
+// a name from terms.js, kw:Blast 2 (a weapon ability) or strat:id (a Stratagem).
+const TERM_FINDERS = [
+  ...Object.entries(TERMS).map(([id, t]) => [id, t.find]),
+  // Heavy and Assault are also ordinary words or names of other things, so they need "weapons" after them.
+  ...Object.keys(KW).filter(k => k !== 'Anti').map(k => ['kw', ['Heavy', 'Assault', 'Hunter', 'Pistol'].includes(k) ? `${k}(?= weapons?)` : k + '(?: D?\\d+)?']),
+  ...STRATS.filter(x => !x.n.includes('·')).map(x => ['strat:' + x.id, x.n])
+];
+// Longest first, so "Command Re-roll" wins over a shorter term inside it.
+const TERM_RE = new RegExp('(?<![\\w-])(?:' + TERM_FINDERS.map(([, f]) => f).sort((a, b) => b.length - a.length).map(f => `(?:${f})`).join('|') + ')(?![\\w-])', 'g');
+const TERM_IS = TERM_FINDERS.map(([id, f]) => [id, new RegExp(`^(?:${f.replace(/\(\?=.*\)$/, '')})$`)]);
+function termId(words) {
+  const [id] = TERM_IS.find(([, re]) => re.test(words)) || [];
+  return id === 'kw' ? 'kw:' + words : id;
+}
+// Splits a text into plain strings and { id, t } links. skip: ids that shouldn't be links, such as the term already open.
+function findTerms(text, skip = []) {
+  const out = [], seen = new Set(skip); let at = 0;
+  for (const m of String(text).matchAll(TERM_RE)) {
+    const id = termId(m[0]); if (!id || seen.has(id)) continue;
+    seen.add(id); out.push(text.slice(at, m.index), { id, t: m[0] }); at = m.index + m[0].length;
+  }
+  return [...out, String(text).slice(at)];
+}
+const termOfRule = id => Object.keys(TERMS).find(t => TERMS[t].rule === id);
+// What a term opens: kind (core or cp), name, text, ref and examples.
+function termInfo(id) {
+  const [type, key] = id.split(/:(.*)/);
+  if (type === 'kw') { const k = KW[kwBase(key)]; return k && { kind: 'core', n: key, text: kwMeaning(key, FULL).replace(/\bX\b/, 'X (the number after its name)'), ref: k.ref }; }
+  if (type === 'strat') { const x = STRATS.find(x => x.id === key); return x && { kind: 'cp', n: x.n, text: say(x), ref: x.ref, cost: x.cp, ex: x.ex }; }
+  const t = TERMS[id], r = t?.rule ? RULES.find(r => r.id === t.rule) : t;
+  return r && { kind: 'core', n: r.n, text: say(r) || r.b, ref: r.ref, ex: r.ex, do: r.do };
+}
 
 // ==== src/ui/atoms/buttons.js ====
 // Single buttons.
@@ -1443,6 +1542,11 @@ const PIC = (() => {
     area: '<rect class="area" x="100" y="12" width="120" height="92" rx="6"/><path class="wall" d="M120 22H170V32H130V52H120Z"/>' + dot(40, 78, 'sh') + dot(280, 78, 'ta') + line(52, 78, 92, 78) + stop(100, 78) + word(163, 82, 'bare ground') + names(40, 280, 108),
     hidden: '<rect class="area" x="215" y="12" width="96" height="92" rx="6"/><path class="wall" d="M285 20H303V60H293V30H285Z"/>' + dot(40, 60, 'sh') + dot(236, 48, 'ta') + dot(258, 62, 'ta') + dot(236, 76, 'ta') + line(52, 60, 200, 60) + stop(207, 60) + word(125, 50, 'over 15″') + word(40, 90, 'Shooter') + word(262, 98, 'Target'),
     stealth: ground + man(45, 'sh', gun) + man(265, 'ta') + line(75, 74, 250, 74) + word(160, 62, '3+ becomes 4+') + names(45, 265),
+    consolidate: '<circle class="area" cx="262" cy="58" r="34"/>' + word(262, 63, 'Objective') + dot(150, 58, 'sh') + dot(62, 58, 'ta') + line(138, 58, 78, 58) + '<path class="stop thin" d="M88 50l-10 8 10 8"/>' + word(106, 44, 'within 3″') + word(150, 90, 'Unit') + word(62, 90, 'Enemy'),
+    next: [['sh', 'You'], ['sh', 'You'], ['ta', 'They'], ['sh', 'You']].map(([w, t], i) => `<circle class="${w}" cx="${44 + i * 77}" cy="50" r="20"/>` + `<text class="on" x="${44 + i * 77}" y="55" text-anchor="middle">${i + 1}</text>` + word(44 + i * 77, 90, t)).join('') + word(82, 112, 'Charged') + word(236, 112, 'Everyone else'),
+    charge: dot(30, 50, 'sh') + dot(290, 50, 'ta') + line(42, 50, 258, 50) + word(150, 40, 'rolled 7″') + '<path class="edge" d="M30 78H290M30 72v12M290 72v12"/>' + word(160, 98, '8″ away') + word(34, 118, 'Your unit') + word(286, 118, 'Target'),
+    arrive: dot(30, 58, 'ta') + '<path class="edge" d="M145 12V90M195 12V90"/>' + line(42, 40, 145, 40) + line(42, 76, 195, 76) + word(94, 32, '6″') + word(94, 68, '8″') + word(30, 90, 'Enemy') + word(256, 45, 'Teleportarium') + word(228, 81, 'Homer') + word(160, 116, 'Deep Strike: more than 8″'),
+    lone: ground + man(45, 'sh', gun) + man(265, 'ta') + line(75, 74, 236, 74) + stop(244, 74) + word(155, 62, '13″') + names(45, 265),
     melee: ground + man(45, 'sh', gun) + man(195, 'sh', gun) + '<g class="ta"><path d="M236 102V84H232V40H288V84H284V102H268V84H252V102Z"/></g>' + line(75, 74, 230, 44) + word(120, 42, '−1 to hit') + word(45, 122, 'Shooter') + word(195, 122, 'Friend') + word(262, 122, 'Vehicle')
   };
 })();
@@ -1452,6 +1556,11 @@ const PIC = (() => {
 const RULES_SITE = 'https://40k-rules.warhammer-community.com/en/core-rules';
 const refLinks = ref => ref ? `<span class="refs">Exact wording: core rules ${ref.split(', ').map(r => `<a href="${RULES_SITE}#${r}" target="_blank" rel="noopener noreferrer" aria-label="Core rules ${r}, opens the official site">${r}</a>`).join(' ')}</span>` : '';
 const refText = ref => ref ? ` <span class="rt">Core rules ${esc(ref)}</span>` : '';
+
+// ==== src/ui/atoms/term.js ====
+// A word you can tap to see what it means. Only during a game, because that is where the panel is.
+const termLink = (id, words) => `<button type="button" class="tm ${id.startsWith('strat:') ? 'cp' : 'core'}" aria-haspopup="dialog" data-a="term" data-id="${esc(id)}">${esc(words)}</button>`;
+const linked = (text, skip) => ui.view !== 'game' ? esc(text) : findTerms(text, skip).map(x => typeof x === 'string' ? esc(x) : termLink(x.id, x.t)).join('');
 
 // ==== src/ui/atoms/unit-size.js ====
 // How many models a unit has and what it costs, with a question mark for what a list left out.
@@ -1471,13 +1580,19 @@ function examples(ids, side) {
 // ==== src/ui/molecules/phase-head.js ====
 // A phase's name, the Explain more or less button, and its introduction.
 const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title.replace(/^(\d) · /, '<span class="num">$1</span> ')}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
-  (FULL ? `<div class="intro"><p>${esc(INTRO[ph][c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(INTRO[ph].ref)}</div>` : '');
+  (FULL ? `<div class="intro"><p>${linked(INTRO[ph][c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(INTRO[ph].ref)}</div>` : '');
 
 // ==== src/ui/molecules/points-bar.js ====
 // Points used against the limit.
 function pointsBar(b) {
   const t = totalOf(b), over = t - b.limit;
   return `<div class="pbar${over > 0 ? ' over' : ''}"><p role="status"><b>${t}</b> of ${b.limit} points · <b>${over > 0 ? over + ' over' : -over + ' left'}</b></p><div class="ptrack"><i style="width:${Math.min(100, t / b.limit * 100)}%"></i></div></div>`;
+}
+
+// ==== src/ui/molecules/steps.js ====
+// What to do now, as up to three short steps. Rules and terms list them in `do`. They come before the drawing and the explanation.
+function steps(list) {
+  return list ? `<ol class="do">${list.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
 }
 
 // ==== src/ui/organisms/army-card.js ====
@@ -1568,13 +1683,13 @@ function cpFix(s) {
 // idle(a) names what a weapon ability works on when the other army has none of it, so its explanation can be left out.
 function unitBody(d, on = () => false, idle = () => '') {
   const seen = new Set(); // each weapon ability is explained in full once per datasheet, then with its quick line
-  const kwLine = a => { const none = idle(a); if (none) return `<span class="kw"><b>${esc(kwCore(a))}</b> — no use here: the other army has no ${esc(none)} units.</span>`; const b = kwBase(a), full = FULL && !seen.has(b); seen.add(b); return `<span class="kw"><b>${esc(kwCore(a))}${on(a) ? ' ✓' : ''}</b> — ${esc(kwMeaning(a, full))}${full ? refLinks(KW[b]?.ref) : refText(KW[b]?.ref)}</span>`; };
+  const kwLine = a => { const none = idle(a); if (none) return `<span class="kw"><b>${esc(kwCore(a))}</b> — no use here: the other army has no ${esc(none)} units.</span>`; const b = kwBase(a), full = FULL && !seen.has(b); seen.add(b); return `<span class="kw"><b>${esc(kwCore(a))}${on(a) ? ' ✓' : ''}</b> — ${linked(kwMeaning(a, full), ['kw:' + kwCore(a)])}${full ? refLinks(KW[b]?.ref) : refText(KW[b]?.ref)}</span>`; };
   const list = l => `<dl>${l.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   return `${d.st ? `<div class="stats">${['M', 'T', 'Sv', 'Inv', 'W', 'Ld', 'OC'].map((k, i) => `<div><small>${k}</small><b>${esc(d.st[i])}</b></div>`).join('')}</div>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
      ${FULL && d.st ? `<details class="nums"><summary>What the numbers mean</summary>${list(STATS)}<p>Then, for each weapon after its range:</p>${list(WSTATS)}${refLinks('02.02, 02.04')}</details>` : ''}
      ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><div class="prof">${[['Range', w.r], ['A', w.a], [w.r === 'Melee' ? 'WS' : 'BS', w.sk], ['S', w.s], ['AP', w.ap], ['D', w.d]].map(([k, v]) => `<span><small>${k}</small>${esc(v)}</span>`).join('')}</div>${w.ab.map(kwLine).join('')}</div>`).join('')}
      ${d.extra.length ? `<p class="hint gap">${d.unknown ? 'On the list' : 'Also on the list, no details in Muster'}: ${esc(d.extra.join(', '))}.</p>` : ''}
-     ${d.ab.map(([n, t]) => `<p class="ab"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
+     ${d.ab.map(([n, t]) => `<p class="ab"><b>${esc(n)}:</b> ${linked(t)}</p>`).join('')}`;
 }
 function sheet(s, gid) {
   const c = ctx(s), g = groupsOf(s).find(x => x.id === gid) || { members: [gid], name: unitName(gid) };
@@ -1660,7 +1775,7 @@ function ruleSheet(c, key) {
   return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(r.n)}" data-a="noop"><div class="rg ${o}">
    <div class="shead"><h2>${esc(r.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
    <h3><b>${tag}</b>${o === 'core' ? 'For both players' : esc(r.k) + ' · ' + (o === c.side ? 'on its owner’s turn' : 'during the other player’s turn')}${r.unverified ? ' · check wording' : ''}</h3>
-   <p class="rd">${esc(say(r, o === 'them'))}</p>${r.needs ? `<p class="hint gap">${esc(whyShown(r, c))}</p>` : ''}${refLinks(r.ref)}${examples(r.ex || [], c.side)}</div></div></div>`;
+   ${steps(r.do)}${r.do ? examples(r.ex || [], c.side) : ''}<p class="rd">${linked(say(r, o === 'them'), [termOfRule(r.id)])}</p>${r.needs ? `<p class="hint gap">${esc(whyShown(r, c))}</p>` : ''}${refLinks(r.ref)}${r.do ? '' : examples(r.ex || [], c.side)}</div></div></div>`;
 }
 
 // ==== src/ui/organisms/secondaries.js ====
@@ -1706,22 +1821,22 @@ const shootTitle = c => c.side === 'you' ? 'Can I shoot them?' : 'Can they shoot
 const shootButton = c => `<button type="button" class="big alt" data-a="shootOpen">${shootTitle(c)}</button>`;
 function shootSheet(c) {
   const S = c.side === 'you' ? 'your unit' : 'their unit', T = c.side === 'you' ? 'their unit' : 'your unit';
-  const say2 = t => { const x = t.replaceAll('{S}', S).replaceAll('{T}', T); return esc(x[0].toUpperCase() + x.slice(1)); };
+  const fill = t => { const x = t.replaceAll('{S}', S).replaceAll('{T}', T); return x[0].toUpperCase() + x.slice(1); }, say2 = t => esc(fill(t));
   const f = shootFacts(c), r = shootCheck(Object.fromEntries(ui.shoot), f);
   let h;
   if (r.ask) {
     const x = SHOOT_ASK[r.ask], points = (x.points || []).filter(([, need]) => !need || f[need] !== 'no');
     const named = r.ask === 'cover' ? unitsWith('stealth', other(c.side), c).map(u => u.label) : [];
-    h = `<h3 class="ask" tabindex="-1">${say2(x.q)}</h3><p class="ex">${esc(FULL ? x.b : x.s)}</p>
-     ${points.length ? `<ul class="pts">${points.map(([t, need]) => `<li>${esc(t)}${need === 'stealth' && named.length ? ' ' + esc(named.join(', ')) + (named.length === 1 ? ' has it.' : ' have it.') : ''}</li>`).join('')}</ul>` : ''}
+    h = `<h3 class="ask" tabindex="-1">${say2(x.q)}</h3><p class="ex">${linked(FULL ? x.b : x.s, [r.ask])}</p>
+     ${points.length ? `<ul class="pts">${points.map(([t, need]) => `<li>${linked(t, [r.ask, need])}${need === 'stealth' && named.length ? ' ' + esc(named.join(', ')) + (named.length === 1 ? ' has it.' : ' have it.') : ''}</li>`).join('')}</ul>` : ''}
      ${x.a.map(([v, t, hint]) => choice({ attrs: `data-a="shootAns" data-k="${r.ask}" data-v="${v}"`, title: say2(t), text: hint ? say2(hint) : '' })).join('')}${examples((x.ex || []).filter(id => id !== 'stealth' || f.stealth !== 'no'), c.side)}${refLinks(x.ref)}`;
   } else {
     const steady = r.worse ? unitsSteady(c) : [];
     const notes = SHOOT_NOTES.filter(n => r.tags.includes(n.on) && (!n.weapon || sideHasWeapon(c.side, n.weapon, c) !== 'no')).concat(r.yes && f.lone !== 'no' ? [LONE_NOTE] : []);
     const harder = r.yes ? ['bs', 'roll'].filter(k => r[k]).map(k => SHOOT_WORSE[k]) : [];
-    const why = !r.yes ? say2(SHOOT_NO[r.no].t) + refText(SHOOT_NO[r.no].ref) : harder.length ? harder.map(x => esc(x.t)).join(' ') + ` So a 3+ to hit becomes a ${3 + r.worse}+. A 6 always hits.` + refText(harder.map(x => x.ref).join(', ')) : 'Nothing here makes it harder to hit.';
+    const why = !r.yes ? linked(fill(SHOOT_NO[r.no].t)) + refText(SHOOT_NO[r.no].ref) : harder.length ? harder.map(x => esc(x.t)).join(' ') + ` So a 3+ to hit becomes a ${3 + r.worse}+. A 6 always hits.` + refText(harder.map(x => x.ref).join(', ')) : 'Nothing here makes it harder to hit.';
     h = `<div class="verdict ${r.yes ? 'yes' : 'no'}" role="status"><h3 class="ask" tabindex="-1">${r.yes ? (r.close ? 'Yes, with Close-Quarters weapons' : 'Yes') + (r.worse ? `, ${r.worse} worse to hit` : '') : 'No'}</h3><p class="ex">${why}</p></div>
-     ${notes.length || steady.length ? `<div class="cap">${r.yes ? 'Also check' : 'One exception'}</div><ul class="pts">${steady.map(n => `<li>${esc(n)}: ignores these penalties.</li>`).join('')}${notes.map(n => `<li>${esc(n.t)}${refText(n.ref)}</li>`).join('')}</ul>` : ''}
+     ${notes.length || steady.length ? `<div class="cap">${r.yes ? 'Also check' : 'One exception'}</div><ul class="pts">${steady.map(n => `<li>${esc(n)}: ignores these penalties.</li>`).join('')}${notes.map(n => `<li>${linked(n.t)}${refText(n.ref)}</li>`).join('')}</ul>` : ''}
      <button type="button" class="big" data-a="shootOpen">Check another unit</button>`;
   }
   return `<div class="sheet ${c.side}" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${shootTitle(c)}" data-a="noop">
@@ -1742,7 +1857,7 @@ function stopWhyNot(x, s, c) {
   return s.cp.you < x.cp ? `Need ${x.cp} CP` : '';
 }
 function stopSection(s, c) {
-  const line = (x, used, why, attrs, cost) => `<div class="sg"><button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:40%;text-align:center">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${esc(say(x))}</p>${refLinks(x.ref)}` : ''}</div>`;
+  const line = (x, used, why, attrs, cost) => `<div class="sg"><button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:40%;text-align:center">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${linked(say(x), ['strat:' + x.id])}</p>${refLinks(x.ref)}` : ''}</div>`;
   const ingressUsed = c.t.strat.ingress === 'you' || homerUnits().some(id => c.A['homerIn:' + id]);
   return `<section class="sec stop" id="p-stop" data-ph="stop"><h2>Stop · before they shoot</h2>
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
@@ -1769,13 +1884,34 @@ function stratBtns(c, s, ph) {
   };
   // Full: the explanation sits under the button, so reading it can't spend CP by accident. Short: one line inside the button.
   const draw = (x, them, cls, attrs, cost) => FULL
-    ? `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><b>${whole(x.n)}</b><span>${cost}</span></button><p class="ex">${esc(say(x, them))}</p>${refLinks(x.ref)}</div>`
+    ? `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><b>${whole(x.n)}</b><span>${cost}</span></button><p class="ex">${linked(say(x, them), ['strat:' + x.id])}</p>${refLinks(x.ref)}</div>`
     : `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><span><b>${whole(x.n)}</b><span class="hint" style="display:block">${esc(say(x, them))}${refText(x.ref)}</span></span><span>${cost}</span></button></div>`;
   let h = '';
   const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
   if (mine.length || gap(MINE)) h += '<div class="blk cp"><div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your') + '</div>';
   if (theirs.length || gap(THEIRS)) h += `<div class="blk them"><div class="cap">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them', need = !used && s.cp.them < x.cp; return draw(x, true, used ? 'used' : '', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their') + '</div>';
   return h;
+}
+
+// ==== src/ui/organisms/term-sheet.js ====
+// The panel for a tapped term. ui.trail holds the terms opened so far, each { id, y }, on top of whatever panel was open first.
+// y = how far that panel was scrolled, so going back returns to the same line.
+const TERM_KINDS = { core: 'Game term', cp: 'Stratagem' };
+function trailName(c) {
+  const prev = ui.trail.at(-2);
+  if (prev) return termInfo(prev.id)?.n;
+  if (!ui.sheet) return '';
+  return ui.sheet === '@rule' ? rulesNow(c, ui.open.split(':')[0]).find(r => r.id === ui.open.split(':')[1])?.n : ui.sheet === '@shoot' ? shootTitle(c) : ui.sheet === '@opp' ? 'their army' : unitName(ui.sheet);
+}
+function termSheet(c) {
+  const { id } = ui.trail.at(-1), from = trailName(c);
+  const back = from ? `<button type="button" class="more" data-a="termBack">‹ Back to ${esc(from)}</button>` : '';
+  const x = termInfo(id); if (!x) return '';
+  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(x.n)}" data-a="noop">${back}<div class="rg ${x.kind}">
+   <div class="shead"><h2>${esc(x.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
+   <h3><b>${x.kind.toUpperCase()}</b>${TERM_KINDS[x.kind]}${x.cost != null ? ` · costs ${x.cost} CP` : ''}</h3>
+   ${steps(x.do)}${x.do ? examples(x.ex || [], c.side) : ''}<p class="rd">${linked(x.text, [id])}</p>
+   ${refLinks(x.ref)}${x.do ? '' : examples(x.ex || [], c.side)}</div></div></div>`;
 }
 
 // ==== src/ui/organisms/their-army.js ====
@@ -1956,7 +2092,8 @@ function viewGame() {
    </div>${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
    <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn ›' : you ? `Bank +${primary + secondary} VP · next turn ›` : 'Bank scores · next turn ›'}</button></section>`;
   h += '</main>';
-  if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : ui.sheet === '@shoot' ? shootSheet(c) : ui.sheet === '@rule' ? ruleSheet(c, ui.open) : sheet(s, ui.sheet);
+  if (ui.trail.length) h += termSheet(c);
+  else if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : ui.sheet === '@shoot' ? shootSheet(c) : ui.sheet === '@rule' ? ruleSheet(c, ui.open) : sheet(s, ui.sheet);
   if (ui.pick && !isFixed() && cards.some(x => x.id === ui.pick)) h += pickSheet(s, ui.pick);
   return h;
 }
@@ -2056,19 +2193,19 @@ function viewSetup() {
 }
 
 // ==== src/app/back-button.js ====
-// Makes the phone's back button close an open panel instead of leaving the app.
-// Opening a panel adds one step to the browser's history, and back uses that step up.
-let backStep = !!history.state?.muster;
+// Makes the phone's back button go back one panel instead of leaving the app.
+// Every panel that opens adds one step to the browser's history, and each press of back uses one up.
+let backSteps = history.state?.muster || 0;
 function watchBack() {
-  const open = !!document.querySelector('.sheet');
+  const open = !!document.querySelector('.sheet'), depth = open ? (ui.sheet || !ui.trail.length ? 1 : 0) + ui.trail.length : 0;
   document.documentElement.classList.toggle('held', open); // the page behind stays where it is
-  if (open && !backStep) { history.pushState({ muster: 1 }, ''); backStep = true; }
+  while (backSteps < depth) history.pushState({ muster: ++backSteps }, '');
 }
 window.addEventListener('popstate', () => {
-  if (history.state?.muster) return;
-  backStep = false;
+  backSteps = history.state?.muster || 0;
   const panel = document.querySelector('.sheet');
-  if (panel) panel.click(); else history.back(); // the panel was closed another way, so go on and leave
+  // Without a panel, this step was left over from one that was closed another way, so go on.
+  if (!panel) history.back(); else if (ui.trail.length) termBack(); else panel.click();
 });
 
 // ==== src/app/builder-taps.js ====
@@ -2186,6 +2323,8 @@ app.addEventListener('click', e => {
     }
     case 'more': ui.more = ui.more === d.k ? null : d.k; render(); break;
     case 'sheet': ui.sheet = d.id; render(); break;
+    case 'term': openTerm(d.id); break;
+    case 'termBack': termBack(); break;
     case 'shootOpen': ui.sheet = '@shoot'; ui.shoot = []; showShoot(); break;
     case 'shootAns': ui.shoot.push([d.k, d.v]); showShoot(); break;
     case 'shootBack': ui.shoot.pop(); showShoot(); break;
@@ -2233,7 +2372,18 @@ app.addEventListener('click', e => {
 });
 // Each step puts the screen reader and keyboard at the new question.
 function showShoot() { render(); document.querySelector('.sheet .ask')?.focus(); }
-function closeSheet() { const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet]; ui.sheet = ui.pick = null; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from) document.querySelector(from)?.focus({ preventScroll: true }); }
+// Opening a term that is already open further back returns to it, so the trail never goes round in circles.
+function openTerm(id) {
+  const y = document.querySelector('.sheet>div')?.scrollTop || 0, at = ui.trail.findIndex(t => t.id === id);
+  if (at >= 0) ui.trail.length = at + 1; else ui.trail.push({ id, y });
+  render(); document.querySelector('.sheet .ib')?.focus();
+}
+function termBack() {
+  const { id, y } = ui.trail.pop(); render();
+  const panel = document.querySelector('.sheet>div'); if (panel) panel.scrollTop = y;
+  document.querySelector(`${panel ? '.sheet' : 'main'} [data-a=term][data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+function closeSheet() { const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
 
 // ==== src/app/typing.js ====
 // Keys, choices in menus, typing and scrolling.
@@ -2269,7 +2419,7 @@ window.addEventListener('scroll', () => {
 // ==== src/start.js ====
 // Runs last: opens the saved game and draws the first screen.
 function boot(data) {
-  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); }
+  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, trail: [], pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); }
     const draft = JSON.parse(localStorage.getItem(LS_IMPORT) || 'null'); if (draft && ['you', 'them'].includes(draft.side)) { ui.imp = draft; ui.view = 'import'; }
     else if (!LOG.length) { const d = readDraft(); if (d?.on && d.b) { ui.bld = openDraft(d); ui.view = 'build'; } } } catch (e) {}
   render();
