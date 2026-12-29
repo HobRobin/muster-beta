@@ -146,6 +146,7 @@ main{flex:1;padding-bottom:40vh}
 .pic .wall{fill:var(--mute);fill-opacity:.7}.pic .area{fill:var(--corebg);stroke:var(--mute);stroke-dasharray:5 4}
 .pic .edge{fill:none;stroke:var(--mute);stroke-width:1.5}.pic .see{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
 .pic .stop{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.pic .me{fill:var(--ink)}
 .pic .thin{stroke-width:2.5}
 .pic text{fill:var(--ink);font-size:14px;font-weight:600}.pic text.on{fill:var(--card)}
 
@@ -341,7 +342,7 @@ const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 // ==== src/data/examples.js ====
 // Cases that look wrong at the table but are the rule. Each has a drawing of the same name in src/ui/atoms/pictures.js.
-// v: the answer in a word or two. t: what the picture shows and why. {S} is the shooting unit and {T} the target.
+// v: the answer in a word or two. cap: a heading, when the case isn't one that looks wrong. t: what the picture shows and why. {S} is the shooting unit and {T} the target.
 const EXAMPLES = {
   tip: { v: 'Seen', t: 'Only the tip of a spear shows above the wall. That is part of the model, so {S} can see it and shoot.', ref: '06.01' },
   window: { v: 'Not seen', t: 'You can look straight through the window. But a building counts as solid up to 3″ high, so this window blocks the view.', ref: '13.11' },
@@ -351,7 +352,7 @@ const EXAMPLES = {
   consolidate: { v: 'Towards the enemy', t: 'The unit isn’t engaged, and an objective is close. But an enemy is within 3″, so if the unit consolidates, it has to go for the enemy.', ref: '12.08' },
   next: { v: 'They pick next', t: 'It is your turn and you charged with two units. After the second one has fought, your opponent picks the next unit. On their turn it is the other way round.', ref: '12.04' },
   charge: { v: 'Can’t charge it', t: 'You rolled 7. Moving 7″ would end within 2″ of the target, but the target is 8″ away. The roll has to cover the whole distance, so you need an 8.', ref: '11.02.01, 11.04' },
-  arrive: { v: 'One changes the distance, the other the cost', t: 'Deep Strike lands more than 8″ from every enemy, and the Teleport Homer keeps that distance but makes Rapid Ingress cheaper. Relic Teleportarium brings it down to 6″, but the unit can’t charge that turn. Check both on your cards: Muster’s wording of them isn’t from an official source.' },
+  arrive: { cap: 'How the two work together', v: 'Never both on one arrival', t: 'The Homer is for Rapid Ingress, as the enemy’s Movement phase ends. The unit lands more than 8″ away and can charge on its own next turn. Relic Teleportarium is for Deep Strike in the unit’s own Movement phase. It can land 6″ away but can’t charge that turn. Muster’s wording of both isn’t official, so check your cards.', ref: '15.07, 20.04' },
   lone: { v: 'Not seen', t: 'A Lone Operative stands in the open with nothing in between. The shooter is 13″ away, and has to be within 12″ to see it.', ref: '24.24' },
   melee: { v: 'Can be shot', t: 'The Vehicle is in melee with a friend of {S}. It can still be shot at, with −1 to hit. If it were Infantry, it couldn’t.', ref: '17.03' }
 };
@@ -745,7 +746,7 @@ const STRATS = [
   { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
   { id: 'tacMastery', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', t: 'A Deathwing or Ravenwing unit gets a doctrine of their choice until their next Command phase.', cp: 1, when: [['cmd', 'own']] },
   { id: 'bravery', ref: '15.04', b: 'Use this just before a Battle-shock test you can’t afford to fail, such as for a unit holding an objective. The test passes without rolling. It works once per battle, and not on a unit that is already Battle-shocked.', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
-  { id: 'teleport', ex: ['arrive'], side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'Changes the distance. A Deathwing unit arriving by Deep Strike can set up 6″ away instead of 8″. It can’t charge this turn.', when: [['move', 'own']], c: c => c.anyReserve() },
+  { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike in its own Movement phase can set up 6″ away instead of 8″. It can’t charge this turn. Doesn’t combine with the Teleport Homer.', when: [['move', 'own']], c: c => c.anyReserve() },
   { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
   { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
   { id: 'justice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Inescapable Justice', cp: 1, s: 'A unit selected to fight gets Precision on its melee attacks.', when: [['fight', 'any']] },
@@ -781,6 +782,7 @@ const TERMS = {
   stealth: { rule: 'stealth', find: 'Stealth' },
   first: { rule: 'ff', find: 'Fights First|fights? first' },
   shock: { rule: 'bshock', find: 'Battle-shock(?:ed)?' },
+  homer: { rule: 'homerRule', find: 'Teleport Homer' },
   deep: { rule: 'dsRule', find: 'Deep Strike' },
   cp: { rule: 'cp', find: 'Command Points?(?: \\(CP\\))?|CP' },
   hold: { rule: 'objectives', find: 'objectives?' },
@@ -1518,13 +1520,13 @@ function findTerms(text, skip = []) {
   return [...out, String(text).slice(at)];
 }
 const termOfRule = id => Object.keys(TERMS).find(t => TERMS[t].rule === id);
-// What a term opens: kind (core or cp), name, text, ref and examples.
+// What a term opens: kind (core or cp), name, text, ref and examples. unit: whose ability it is, when it isn't a core rule.
 function termInfo(id) {
   const [type, key] = id.split(/:(.*)/);
   if (type === 'kw') { const k = KW[kwBase(key)]; return k && { kind: 'core', n: key, text: kwMeaning(key, FULL).replace(/\bX\b/, 'X (the number after its name)'), ref: k.ref }; }
-  if (type === 'strat') { const x = STRATS.find(x => x.id === key); return x && { kind: 'cp', n: x.n, text: say(x), ref: x.ref, cost: x.cp, ex: x.ex }; }
+  if (type === 'strat') { const x = STRATS.find(x => x.id === key); return x && { kind: 'cp', n: x.n, text: say(x), ref: x.ref, cost: x.cp }; }
   const t = TERMS[id], r = t?.rule ? RULES.find(r => r.id === t.rule) : t;
-  return r && { kind: 'core', n: r.n, text: say(r) || r.b, ref: r.ref, ex: r.ex, do: r.do };
+  return r && { kind: 'core', n: r.n, text: say(r) || r.b, ref: r.ref, ex: r.ex, do: r.do, unit: r.unit && r.k };
 }
 
 // ==== src/ui/atoms/buttons.js ====
@@ -1544,7 +1546,7 @@ function say(x, them) {
 
 // ==== src/ui/atoms/pictures.js ====
 // Small drawings for the examples in src/data/examples.js. They are made of shapes in code, so they add almost nothing to the download and work offline.
-// Blue and orange follow whose turn it is. The caption beside each one says everything the drawing shows.
+// Blue and orange follow whose turn it is. A drawing that covers both turns uses black and grey instead. The caption beside each one says everything the drawing shows.
 const PIC = (() => {
   const man = (x, who, extra = '') => `<g class="${who}" transform="translate(${x} 100)"><ellipse rx="14" ry="4"/><path d="M-8-2-9-26Q0-34 9-26L8-2Z"/><circle cy="-37" r="7"/>${extra}</g>`;
   const gun = '<path class="arm" d="M2-23H26"/>', dot = (x, y, who) => `<circle class="${who}" cx="${x}" cy="${y}" r="8"/>`;
@@ -1560,7 +1562,7 @@ const PIC = (() => {
     consolidate: '<circle class="area" cx="262" cy="58" r="34"/>' + word(262, 63, 'Objective') + dot(150, 58, 'sh') + dot(62, 58, 'ta') + line(138, 58, 78, 58) + '<path class="stop thin" d="M88 50l-10 8 10 8"/>' + word(106, 44, 'within 3″') + word(150, 90, 'Unit') + word(62, 90, 'Enemy'),
     next: [['sh', 'You'], ['sh', 'You'], ['ta', 'They'], ['sh', 'You']].map(([w, t], i) => `<circle class="${w}" cx="${44 + i * 77}" cy="50" r="20"/>` + `<text class="on" x="${44 + i * 77}" y="55" text-anchor="middle">${i + 1}</text>` + word(44 + i * 77, 90, t)).join('') + word(82, 112, 'Charged') + word(236, 112, 'Everyone else'),
     charge: dot(30, 50, 'sh') + dot(290, 50, 'ta') + line(42, 50, 258, 50) + word(150, 40, 'rolled 7″') + '<path class="edge" d="M30 78H290M30 72v12M290 72v12"/>' + word(160, 98, '8″ away') + word(34, 118, 'Your unit') + word(286, 118, 'Target'),
-    arrive: dot(30, 58, 'ta') + '<path class="edge" d="M145 12V90M195 12V90"/>' + line(42, 40, 145, 40) + line(42, 76, 195, 76) + word(94, 32, '6″') + word(94, 68, '8″') + word(30, 90, 'Enemy') + word(256, 45, 'Teleportarium') + word(228, 81, 'Homer') + word(160, 116, 'Deep Strike: more than 8″'),
+    arrive: '<path class="edge" d="M160 6V122"/>' + word(78, 18, 'Enemy’s turn') + word(240, 18, 'Its own turn') + dot(26, 52, 'wall') + dot(130, 52, 'me') + line(38, 52, 118, 52) + word(78, 44, '8″') + dot(200, 52, 'wall') + dot(278, 52, 'me') + line(212, 52, 266, 52) + word(239, 44, '6″') + word(26, 76, 'Enemy') + word(130, 76, 'Unit') + word(200, 76, 'Enemy') + word(278, 76, 'Unit') + word(78, 98, 'Teleport Homer') + word(240, 98, 'Teleportarium') + word(78, 118, 'can charge next turn') + word(240, 118, 'can’t charge'),
     lone: ground + man(45, 'sh', gun) + man(265, 'ta') + line(75, 74, 236, 74) + stop(244, 74) + word(155, 62, '13″') + names(45, 265),
     melee: ground + man(45, 'sh', gun) + man(195, 'sh', gun) + '<g class="ta"><path d="M236 102V84H232V40H288V84H284V102H268V84H252V102Z"/></g>' + line(75, 74, 230, 44) + word(120, 42, '−1 to hit') + word(45, 122, 'Shooter') + word(195, 122, 'Friend') + word(262, 122, 'Vehicle')
   };
@@ -1589,7 +1591,7 @@ const choice = ({ on, why, attrs, title, right = '', text = '', multi }) => `<bu
 // Examples with a drawing, for the rules that look wrong at the table. side = who is shooting.
 function examples(ids, side) {
   const fill = t => { const x = t.replaceAll('{S}', side === 'you' ? 'your unit' : 'their unit').replaceAll('{T}', side === 'you' ? 'their unit' : 'your unit').replace(/(^|\. )(\w)/g, (m, a, b) => a + b.toUpperCase()); return esc(x); };
-  return ids.length ? `<div class="cap">Looks wrong, but it’s the rule</div>${ids.map(id => { const x = EXAMPLES[id]; return `<figure class="pic ${side}"><svg viewBox="0 0 320 128" aria-hidden="true">${PIC[id]}</svg><figcaption><b>${esc(x.v)}.</b> ${fill(x.t)}${refText(x.ref)}</figcaption></figure>`; }).join('')}` : '';
+  return ids.length ? `<div class="cap">${EXAMPLES[ids[0]].cap || 'Looks wrong, but it’s the rule'}</div>${ids.map(id => { const x = EXAMPLES[id]; return `<figure class="pic ${side}"><svg viewBox="0 0 320 128" aria-hidden="true">${PIC[id]}</svg><figcaption><b>${esc(x.v)}.</b> ${fill(x.t)}${refText(x.ref)}</figcaption></figure>`; }).join('')}` : '';
 }
 
 // ==== src/ui/molecules/phase-head.js ====
@@ -1924,7 +1926,7 @@ function termSheet(c) {
   const x = termInfo(id); if (!x) return '';
   return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(x.n)}" data-a="noop">${back}<div class="rg ${x.kind}">
    <div class="shead"><h2>${esc(x.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   <h3><b>${x.kind.toUpperCase()}</b>${TERM_KINDS[x.kind]}${x.cost != null ? ` · costs ${x.cost} CP` : ''}</h3>
+   <h3><b>${x.unit ? 'UNIT' : x.kind.toUpperCase()}</b>${x.unit ? esc(x.unit) : TERM_KINDS[x.kind]}${x.cost != null ? ` · costs ${x.cost} CP` : ''}</h3>
    ${steps(x.do)}${x.do ? examples(x.ex || [], c.side) : ''}<p class="rd">${linked(x.text, [id])}</p>
    ${refLinks(x.ref)}${x.do ? '' : examples(x.ex || [], c.side)}</div></div></div>`;
 }
