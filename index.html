@@ -825,7 +825,7 @@ function readItems(u, flat, newStyle) {
   // "Some Detachment Character, Warlord" packs two notes in one line.
   const isNote = v => /^\D/.test(v) && v.includes(', ') && /(^|, )(warlord|[^,]+ character)(,|$)/i.test(v) ? v.split(', ').filter(x => !note(u, x)).forEach(x => addGear(u, x)) || true : note(u, v);
   const it = u.items.filter(x => !isNote(x.text)), counted = it.filter(x => x.bullet);
-  let models = 0, unsure = false, factor = 1; const group = new Set();
+  let models = 0, unsure = false; const group = new Set();
   if (!flat) it.forEach((x, i) => { if (x.bullet && it[i + 1] && it[i + 1].col > x.col) group.add(x); });
   // With the spaces gone, the newest export still alternates: models, their weapons, models, their weapons.
   else if (newStyle && counted.length % 2 === 0) counted.forEach((x, i) => { if (i % 2 === 0) group.add(x); });
@@ -1093,7 +1093,7 @@ function stratBtns(c, s, ph) {
   let h = '';
   const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
   if (mine.length || gap(MINE)) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your');
-  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them'; return draw(x, true, 'them', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"`, used ? 'They used it ✓' : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their');
+  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them', need = !used && s.cp.them < x.cp; return draw(x, true, 'them', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their');
   return h;
 }
 // The stop at the end of the opponent's Movement phase. Every Stratagem marked stop: true is always listed here,
@@ -1311,7 +1311,7 @@ function armyCard(a, side) {
   const mine = side === 'you', open = ui.list === side, no = a.units.filter(u => !known(u)), locked = mine && LOG.length;
   return `<div class="card"><h2>${mine ? 'Your' : 'Their'} army${a.name ? ' · ' + esc(a.name) : ''}</h2>
    <p class="hint">${[a.faction, a.det.raw].filter(Boolean).map(esc).join(' · ') || 'Faction not given'}</p>
-   <p>${a.units.length} units · ${a.pts} pts${no.length ? ` · <b>${no.length} without rules in Muster</b>` : ''}</p>
+   <p>${many(a.units.length, 'unit')} · ${a.pts} pts${no.length ? ` · <b>${no.length} without rules in Muster</b>` : ''}</p>
    ${mine && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. ${a.built ? 'Change the army to bring it down.' : 'Trim the list in your army builder.'}</div>` : ''}
    <button type="button" class="more" aria-expanded="${open}" data-a="showList" data-k="${side}">${open ? 'Hide the units' : 'Show the units'}</button>
    ${open ? a.units.map(u => `<div class="unitline"><span>${esc(u.label)} ${known(u) ? '' : '<span class="badge">no rules yet</span>'}</span><span class="hint">${u.pts ?? '?'}</span></div>`).join('') : ''}
@@ -1390,7 +1390,7 @@ function viewSetup() {
     <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p>` : '<p class="hint gap">Muster has nothing to set for your units.</p>'}
     ${all.some(id => ds(id).unknown) ? `<p class="hint gap">Check these datasheets for anything done before the battle: ${esc(all.filter(id => ds(id).unknown).map(unitName).join(', '))}.</p>` : ''}</div>
     <div class="card"><h2>Ready check</h2>
-    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, Object.values(SETUP.attach).filter(Boolean).length + ' leaders attached'], [true, resUnits.length + ' units in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + THEIRS.units.length + ' units' : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
+    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--ink)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--ink)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
@@ -1420,7 +1420,7 @@ function viewGame() {
   let h = `<div class="top">
    <div class="board">${['you', 'them'].map(k => `<div class="sc${k === c.side ? ' on' : ''}"><span><b>${tot(k)}</b> VP</span><span>${k === 'you' ? 'You' : esc(SETUP.opponent)} · <b style="font-size:18px">${s.cp[k]}</b> CP</span></div>`).join('')}</div>
    <div class="nav"><button type="button" class="ib" aria-label="Previous turn" data-a="go" data-d="-1"${s.idx === 0 ? ' disabled' : ''}>‹</button>
-     <div><h1>Round ${c.round} · ${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</h1><small>${c.t.taps || 0} taps this turn · ${elapsed} min played${banked ? ' · banked' : ''}</small></div>
+     <div><h1>Round ${c.round} · ${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</h1><small>${many(c.t.taps || 0, 'tap')} this turn · ${elapsed} min played${banked ? ' · banked' : ''}</small></div>
      <button type="button" class="ib" aria-label="Next turn" data-a="go" data-d="1"${s.idx === TURNS.length - 1 ? ' disabled' : ''}>›</button></div>
    <div class="rail" role="navigation" aria-label="Phases">${(you ? PH : PH.flatMap(p => p[0] === 'move' ? [p, ['stop', 'Stop']] : [p])).map(([id, l]) => `<button type="button" data-a="jump" data-k="${id}" class="${ui.ph === id ? 'on' : ''}">${l}</button>`).join('')}</div>
    <div class="legend"><span><i style="background:var(--you)"></i>YOU</span><span><i style="background:var(--them)"></i>THEM</span><span><i style="background:var(--core)"></i>CORE</span><button type="button" class="lnk" style="font-size:12px" data-a="undo">Undo</button><button type="button" class="lnk" style="font-size:12px" data-a="toSetup">Setup</button>${THEIRS ? `<button type="button" class="lnk" style="font-size:12px" data-a="sheet" data-id="@opp">Their army</button>` : ''}</div>
