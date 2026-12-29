@@ -1339,6 +1339,16 @@ function unitBody(d, on = () => false) {
      ${d.extra.length ? `<p class="hint gap">${d.unknown ? 'On the list' : 'Also on the list, no details in Muster'}: ${esc(d.extra.join(', '))}.</p>` : ''}
      ${d.ab.map(([n, t]) => `<p style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
 }
+// The offer to install Muster, shown before a game to someone using it in a phone's browser. Chrome hands over an install
+// event only when it is ready, which can take a while, so until then the card says where to find it in Chrome's menu.
+let installEvent = null;
+const canOffer = () => installEvent || (location.protocol.startsWith('http') && !window.claude && /Android/.test(navigator.userAgent) && matchMedia('(display-mode: browser)').matches);
+const installCard = () => LOG.length || !canOffer() ? '' : `<div class="card" id="install"><h2>Install Muster on this phone</h2><p class="hint">It gets its own icon and works without signal.</p>
+   ${installEvent ? '<button type="button" class="big" data-a="install">Install</button>' : '<p style="margin:8px 0 0">In Chrome, tap the <b>⋮</b> menu, then <b>Add to Home screen</b>, then <b>Install</b>.</p>'}</div>`;
+// Changes only this card, so it can't interrupt someone typing.
+const redrawInstall = () => { const el = document.getElementById('install'); if (el) el.outerHTML = installCard(); };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; redrawInstall(); });
+window.addEventListener('appinstalled', () => { installEvent = null; document.getElementById('install')?.remove(); });
 const STEPS = ['Armies', 'Battle formations', 'Mission', 'First turn', 'Pre-battle rules'];
 function viewSetup() {
   const all = MINE.units.map(u => u.id), pts = MINE.pts, limit = MINE.limit || 2000;
@@ -1351,7 +1361,7 @@ function viewSetup() {
   const canLead = (l, b) => PRICE[ds(l).name] ? canJoin(ds(l).name, ds(b).name).length > 0 : ds(l).unknown || ds(b).unknown || (ds(l).leads || []).includes(unitOf(b).key);
   const strategists = MINE.fac ? chars.filter(id => ds(id).strategist).map(unitName) : [], bonus = MINE.fac && SETUP.warlord && ds(SETUP.warlord)?.strategist;
   let body = '';
-  if (step === 0) body = `
+  if (step === 0) body = `${installCard()}
     <div class="card"><h2>How much should Muster explain?</h2>
     <div class="seg lv">${btn('Explain in full', FULL, 'data-a="level" data-v="1"')}${btn('Short reminders', !FULL, 'data-a="level" data-v=""')}</div>
     <p style="margin:8px 0 0">${FULL ? 'Each phase says what happens and why, and core rules are written for someone new to the game.' : 'One line per rule, for players who know the game.'} You can switch at any point in a game without losing anything.</p></div>
@@ -1590,6 +1600,7 @@ app.addEventListener('click', e => {
     case 'hp': { const s = state(), cur = s.units[d.id].hp, nx = { ok: 'half', half: 'dead', dead: 'ok' }[cur]; act({ t: 'unit', id: d.id, patch: { hp: nx } }); break; }
     case 'bank': { const s = state(); act({ t: 'bank', p: +d.p, s: +d.s }); if (s.idx < TURNS.length - 1) { ui.ph = 'cmd'; act({ t: 'go', idx: s.idx + 1, ...drawFor(s, s.idx + 1) }); window.scrollTo(0, 0); } break; }
     case 'open': ui.open = ui.open === d.k ? null : d.k; render(); break;
+    case 'install': { const e = installEvent; installEvent = null; e?.prompt(); redrawInstall(); break; } // each event works once
     case 'level': {
       // The text above changes height, so keep the button that was tapped where it was on screen.
       const sec = el.closest('section')?.id, find = () => sec ? document.querySelector(`#${sec} [data-a=level]`) : [...document.querySelectorAll('[data-a=level]')].find(x => x.dataset.v === d.v), y = el.getBoundingClientRect().top;
