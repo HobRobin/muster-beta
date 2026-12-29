@@ -236,6 +236,15 @@ main{flex:1;padding-bottom:40vh}
 .sum div{display:flex;justify-content:space-between}
 .sum div:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:var(--t-lead);font-weight:700;color:var(--vp)}
 
+/* ==== src/ui/organisms/builder-detachments.css ==== */
+/* A detachment's row. Its Details button sits under the price, so it adds no height to the list. */
+.det{position:relative}.det .opt{min-height:88px}.det .cost{min-width:62px;text-align:right}
+.det>.more{position:absolute;right:0;bottom:0;min-width:86px;margin:0;padding:0 13px;text-align:right;font-size:16px}
+.det .good{display:block;color:var(--ink)}.det .opt.no .good{color:inherit}
+.lead{font-size:var(--t-lead);font-weight:700}
+.mine b{color:var(--you)}
+.about p{margin:8px 0 0}.about .cap{margin:16px 0 0}.about .cap+p{margin-top:2px}
+
 /* ==== src/ui/organisms/builder-units.css ==== */
 /* The builder's two columns, and the groups inside them. */
 .fill{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:560px;padding-bottom:0}.fill .stick{position:static}
@@ -339,6 +348,132 @@ const tidy = (v, max = 80) => String(v).replace(/\*\*/g, '').replace(/\s+/g, ' '
 const num = v => { const n = parseInt(String(v).replace(/[^\d]/g, ''), 10); return Number.isFinite(n) ? Math.min(n, 99999) : null; };
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+// ==== src/data/detachments.js ====
+// What each detachment rewards and which units it helps, in our own words. The builder's Detachments step shows it.
+// good: the short line in the list. b: what its main rule does. also: what its Stratagems and enhancements add.
+// who: the kinds of unit its main rule helps, from UNIT_KINDS below, or single units by name. whoText: the same in words. all: it helps every unit.
+// Unverified: all of it comes from a community copy of the rules, read on 29 December 2026. docs/RULES.md says which parts an official source supports.
+const DET_INFO = {
+  'Assault Brethren': { all: true, good: 'Getting a whole army into melee quickly.',
+    b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. This gives you the Assault doctrine one extra time. While it is active, your units can Advance and still charge.',
+    whoText: 'Every unit gets the doctrine. It does the most for units that fight in melee.',
+    also: 'Stratagems that help a unit wound in melee after it charged, and give models killed in melee a chance to fight first.' },
+  'Blade of Ultramar': { all: true, good: 'Changing plan each round, with Marneus Calgar in the army.',
+    b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. If Marneus Calgar is in your army, you can use all three one extra time. Without him, the main rule does nothing.',
+    whoText: 'Every unit, as long as you bring Marneus Calgar.',
+    also: 'Six Stratagems for all kinds of units: some for shooting, some for melee and some for surviving. One gives a single unit any doctrine.' },
+  'Ceramite Sentinels': { all: true, good: 'Holding ground from inside terrain.',
+    b: 'Your units re-roll wound rolls of 1 while they are in a terrain area. A unit that also moved 3″ or less, and didn’t arrive this turn, counts as entrenched. That makes several of this detachment’s Stratagems stronger.',
+    whoText: 'Every unit that fights from terrain. Darnath Lysander and Tor Garadon always count as entrenched.',
+    also: 'Stratagems that make a unit harder to wound, add to its Objective Control, or give it Lethal Hits or Sustained Hits 1.' },
+  'Darkflight Pursuit': { who: ['Flying Ravenwing'], good: 'Ravenwing speeders and aircraft that hunt units in cover.',
+    b: 'Ranged attacks from your flying Ravenwing units ignore cover, so a target behind a wall is as easy to hit as one in the open.',
+    whoText: 'Ravenwing units that can fly. Bikes can’t, except Sammael’s.',
+    also: 'Stratagems that give a flying unit Stealth, or let it move after an enemy shoots at it. An enhancement lets one arrive from Reserves in round 1.' },
+  'Deathwatch Support': { who: [], good: 'Adding one Deathwatch squad and one Deathwatch Character.',
+    b: 'You can bring one Deathwatch Kill Team and one Deathwatch Character, even though they belong to another Chapter. The Kill Team gains a different bonus with each Combat Doctrine, the bonuses your whole army uses.',
+    whoText: 'Only Deathwatch Kill Teams. This builder doesn’t have Deathwatch units yet.',
+    also: 'Stratagems that give the Kill Team special ammunition, such as extra range or better wound rolls.' },
+  'Devastator Brethren': { all: true, good: 'Shooting on the move.',
+    b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. This gives you the Devastator doctrine one extra time. While it is active, your units can Advance and still shoot.',
+    whoText: 'Every unit gets the doctrine. It does the most for units that shoot.',
+    also: 'Stratagems that let a unit’s shots ignore cover, or let it shoot back in your opponent’s turn.' },
+  'Forgefather’s Seekers': { all: true, good: 'Shooting from up close, especially with flamers and melta weapons.',
+    b: 'Your ranged attacks get +1 Strength against targets within 12″. You can also use the Devastator doctrine one extra time per battle, which lets your units Advance and still shoot.',
+    whoText: 'Every unit that shoots from within 12″. With Vulkan He’stan in the army, Infernus Squads can also do actions and still shoot.',
+    also: 'Stratagems that mostly help Infantry and flame weapons, such as more attacks or a better chance to get through armour.' },
+  'Gauntlet Task Force': { who: ['Transports'], good: 'Squads that ride in transports and get out to attack.',
+    b: 'After one of your Transports shoots, pick an enemy unit it hit. Until the end of the turn, your units that got out of a Transport this turn have Sustained Hits 1 against that enemy.',
+    whoText: 'Transports, and any squad that gets out of one this turn.',
+    also: 'Stratagems that let a squad get out further away, or get back in after it fights.' },
+  'Gladius Task Force': { all: true, good: 'A mixed army with no single plan.',
+    b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. This lets you use one of them, whichever you like, one extra time.',
+    whoText: 'Every unit. Nothing here depends on the kind of unit.',
+    also: 'Six Stratagems, the most any detachment has. They cover shooting, melee, moving and surviving, and one gives a single unit any doctrine.' },
+  'Gravis Linebreaker Force': { who: ['Gravis'], good: 'Gravis units that move forward and shoot.',
+    b: 'When a Gravis unit makes a normal move, its shooting gets +1 to hit that turn. Weapons with Heavy usually need the unit to stay still for that bonus, so here it can walk and keep it.',
+    whoText: 'Units in Gravis armour, such as Aggressors and Heavy Intercessors.',
+    also: 'Stratagems that let a Gravis unit move onto an objective after shooting, gain Lethal Hits, or cause mortal wounds when it charges.' },
+  'Gravis Siege Force': { who: ['Gravis'], good: 'Gravis units that sit on objectives.',
+    b: 'While a Gravis unit is in range of an objective, attacks with Strength above its Toughness get −1 to wound it. Powerful weapons lose some of their edge, which makes the unit hard to shift.',
+    whoText: 'Units in Gravis armour, such as Aggressors and Heavy Intercessors.',
+    also: 'Ways to add Objective Control, keep an objective after you leave it, or force an enemy unit to test for Battle-shock.' },
+  'Inner Circle Task Force': { who: ['Deathwing on foot'], good: 'Deathwing squads fighting over one objective at a time.',
+    b: 'In your Command phase, pick one objective. Until your next Command phase, your Deathwing Infantry get +1 to wound against enemies in range of it. You can pick a different one each turn.',
+    whoText: 'Deathwing Infantry. That includes Terminators, and also Bladeguard, Sternguard and Vanguard Veterans.',
+    also: 'Stratagems for Deathwing units: arriving by Deep Strike closer to the enemy, mortal wounds after a charge, and a chance to fight before being removed.' },
+  'Ironclad Champions': { who: ['Dreadnoughts'], good: 'Dreadnoughts.',
+    b: 'Your Dreadnoughts re-roll hit rolls of 1, both shooting and in melee, so fewer of their attacks miss.',
+    whoText: 'Dreadnoughts only. One enhancement also lets a Dreadnought help Infantry and Mounted units near it.',
+    also: 'Stratagems that give a Dreadnought Lethal Hits or Sustained Hits 1, or let it move through things that would block it.' },
+  'Ironstorm Spearhead': { who: ['Vehicles without legs'], good: 'Tanks and other vehicles that shoot.',
+    b: 'When your vehicles shoot, they can re-roll one hit roll and one wound roll. That does the most for a vehicle with a few powerful shots, where one miss matters.',
+    whoText: 'Vehicles, but not Dreadnoughts or the Invictor Tactical Warsuit.',
+    also: 'Stratagems and upgrades mainly for tanks, such as Lethal Hits against Monsters and Vehicles, or an invulnerable save.' },
+  'Medusa’s Wrath': { all: true, good: 'Vehicles and Dreadnoughts, with a small bonus for everyone.',
+    b: 'Each time a unit shoots or fights, it can re-roll one hit roll, one wound roll or one damage roll. If it is within 6″ of Caanok Var or Iron Father Feirros, it gets all three.',
+    whoText: 'Every unit, most of all near Caanok Var or Iron Father Feirros.',
+    also: 'Three of the four enhancements and several Stratagems help Vehicles or Dreadnoughts, such as letting one shoot back when it is shot at.' },
+  'Phobos Shadow Force': { who: ['Phobos', 'Scout Squad'], good: 'Stealthy squads that shoot without giving themselves away.',
+    b: 'Units in terrain can be Hidden, which means enemies must come close to see them. Shooting normally ends that. After a Phobos unit or Scout Squad shoots, it can stay Hidden, or move up to D6″ and give up its charge.',
+    whoText: 'Units in Phobos armour, and Scout Squads.',
+    also: 'Stratagems that make Hidden units hit harder, or take a unit off the table to arrive somewhere else later.' },
+  'Phobos Shock Force': { who: ['Phobos'], good: 'Stealthy squads that attack from hiding.',
+    b: 'Units in terrain can be Hidden, which means enemies must come close to see them. A Phobos unit that is Hidden at the end of your Movement phase re-rolls wound rolls of 1 for the rest of the turn.',
+    whoText: 'Units in Phobos armour.',
+    also: 'Stratagems that make a Phobos unit harder to hit, or let it move away in your opponent’s turn.' },
+  'Shadowmark Talon': { all: true, good: 'Staying hard to hit at long range.',
+    b: 'When an enemy unit shoots, any of your units more than 12″ away from it has Stealth, which makes it harder to hit. Enemies must also come 3″ closer than usual to see your Phobos units and Scout Squads while they are Hidden.',
+    whoText: 'Every unit that keeps its distance. Phobos units and Scout Squads gain the most.',
+    also: 'Stratagems mostly for Infantry, such as leaving the table to arrive elsewhere, or shooting without losing Hidden.' },
+  'Spearpoint Task Force': { who: ['Mounted', 'Speeders'], good: 'Bikes and speeders that strike and move on.',
+    b: 'Mounted units and Speeders add 1 to their Advance rolls. You can also use the Assault or Tactical doctrine one extra time per battle. Assault lets units Advance and charge. Tactical lets them Fall Back, then shoot and charge.',
+    whoText: 'Mounted units and Speeders. The extra doctrine helps your whole army.',
+    also: 'Stratagems that make bikes and speeders harder to wound, or take them off the table to arrive elsewhere later.' },
+  'Stormlance Task Force': { who: ['Mounted', 'Speeders'], good: 'Bikes and speeders that need to cross the table fast.',
+    b: 'Mounted units and Speeders add 2″ to their Move. They reach objectives and charge targets sooner.',
+    whoText: 'Mounted units and Speeders.',
+    also: 'Stratagems that turn an Advance roll into a 6, make them harder to hit, or let them move after fighting.' },
+  'Tactical Brethren': { all: true, good: 'Getting out of melee and still attacking.',
+    b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. This gives you the Tactical doctrine one extra time. While it is active, your units can Fall Back, then still shoot and charge.',
+    whoText: 'Every unit gets the doctrine. It does the most for shooting units that enemies try to tie up in melee.',
+    also: 'Stratagems that protect a unit from armour-piercing attacks, or let it move in your opponent’s turn.' },
+  'Tacticus Attack Force': { who: ['Tacticus'], good: 'Ordinary Space Marine squads that move up quickly.',
+    b: 'Your Tacticus units can re-roll their Advance rolls, so they cover more ground on average.',
+    whoText: 'Tacticus units, which means most squads and Characters in standard armour.',
+    also: 'Stratagems that give a unit Lethal Hits or Sustained Hits 1, or let it fight first near an objective.' },
+  'Tacticus Firestorm Force': { who: ['Tacticus'], good: 'Ordinary Space Marine squads with Rapid Fire weapons.',
+    b: 'Rapid Fire weapons normally get their extra attacks only within half range. For your Tacticus units, those extra attacks work at the weapon’s full range, so they can stay further back.',
+    whoText: 'Tacticus units, which means most squads and Characters in standard armour. Only their Rapid Fire weapons gain from the main rule.',
+    also: 'Stratagems that add Objective Control, give Lethal Hits or Sustained Hits 1, or help a unit shoot while it is in melee.' },
+  'Terminator Storm Force': { who: ['Terminators'], good: 'Terminators that arrive and charge.',
+    b: 'Terminator units add 1 to their charge rolls. A charge straight after Deep Strike usually has to cover more than 8″, so each extra inch makes it more likely to succeed.',
+    whoText: 'Units in Terminator armour.',
+    also: 'Stratagems that cut the damage Terminators take, or give their shooting Lethal Hits and Sustained Hits 1. An enhancement lets one unit arrive in round 1.' },
+  'Wrath of the Rock': { who: ['Infantry', 'Mounted'], good: 'Infantry and bikes that need to survive powerful weapons.',
+    b: 'Attacks on your Infantry and Mounted units get −1 to wound if the attack’s Strength is above the unit’s Toughness. It works all game and has no conditions, so you don’t have to remember to use it.',
+    whoText: 'Everyone on foot or on a bike. It doesn’t help Dreadnoughts, vehicles or Lion El’Jonson.',
+    also: 'Stratagems that give a Deathwing or Ravenwing unit any Combat Doctrine, add Objective Control, or add Strength to Infantry and Mounted shooting.' }
+};
+// Which units belong to each kind above. The points pages don't say, so this comes from the same community copy.
+// Infantry isn't listed: it is every unit that isn't Mounted, a vehicle, a Dreadnought or a Monster (src/logic/detachments.js).
+const SPEEDERS = ['Land Speeder', 'Land Speeder Vengeance', 'Ravenwing Darkshroud', 'Storm Speeder Hailstrike', 'Storm Speeder Hammerstrike', 'Storm Speeder Thunderstrike'];
+const TRANSPORTS = ['Drop Pod', 'Impulsor', 'Land Raider', 'Land Raider Crusader', 'Land Raider Redeemer', 'Repulsor', 'Repulsor Executioner', 'Rhino', 'Thunderhawk Gunship'];
+const UNIT_KINDS = {
+  'Deathwing on foot': ['Ancient in Terminator Armour', 'Asmodai', 'Azrael', 'Belial', 'Bladeguard Ancient', 'Bladeguard Veteran Squad', 'Captain in Terminator Armour', 'Chaplain in Terminator Armour', 'Deathwing Knights', 'Deathwing Terminator Squad', 'Ezekiel', 'Inner Circle Companions', 'Lazarus', 'Librarian in Terminator Armour', 'Sternguard Veteran Squad', 'Terminator Assault Squad', 'Terminator Squad', 'Vanguard Veteran Squad with Jump Packs'],
+  Dreadnoughts: ['Ballistus Dreadnought', 'Brutalis Dreadnought', 'Redemptor Dreadnought'],
+  'Flying Ravenwing': ['Nephilim Jetfighter', 'Ravenwing Dark Talon', 'Sammael', 'Thunderhawk Gunship', ...SPEEDERS],
+  Gravis: ['Aggressor Squad', 'Apothecary Biologis', 'Captain in Gravis Armour', 'Eradicator Squad with Heavy Bolters', 'Eradicator Squad with Melta Rifles', 'Heavy Intercessor Squad', 'Inceptor Squad', 'Iron Father Feirros', 'Tor Garadon'],
+  Monsters: ['Lion El’Jonson', 'Roboute Guilliman'],
+  Mounted: ['Captain on Bike', 'Chaplain on Bike', 'Invader ATVs', 'Outrider Squad', 'Ravenwing Black Knights', 'Ravenwing Command Squad', 'Sammael', 'Suboden Khan'],
+  Phobos: ['Captain in Phobos Armour', 'Eliminator Squad', 'Incursor Squad', 'Infiltrator Squad', 'Invictor Tactical Warsuit', 'Kayvaan Shrike', 'Librarian in Phobos Armour', 'Lieutenant in Phobos Armour', 'Lieutenant with Combi-weapon', 'Reiver Squad'],
+  Speeders: SPEEDERS,
+  Tacticus: ['Adrax Agatone', 'Aethon Shaan', 'Ancient', 'Apothecary', 'Asmodai', 'Assault Intercessor Squad', 'Assault Intercessors with Jump Packs', 'Azrael', 'Bladeguard Ancient', 'Bladeguard Veteran Squad', 'Captain', 'Captain Titus', 'Captain with Jump Pack', 'Cato Sicarius', 'Chaplain', 'Chaplain with Jump Pack', 'Chief Librarian Tigurius', 'Company Heroes', 'Desolation Squad', 'Ezekiel', 'Hellblaster Squad', 'Infernus Squad', 'Inner Circle Companions', 'Intercessor Squad', 'Judiciar', 'Kaius Konorius', 'Kor’sarro Khan', 'Lazarus', 'Librarian', 'Lieutenant', 'Sternguard Veteran Squad', 'Techmarine', 'Vanguard Veteran Squad with Jump Packs', 'Victrix Honour Guard', 'Vulkan He’stan', 'Wardens of Ultramar'],
+  Terminators: ['Ancient in Terminator Armour', 'Belial', 'Caanok Var', 'Captain in Terminator Armour', 'Chaplain in Terminator Armour', 'Darnath Lysander', 'Deathwing Knights', 'Deathwing Terminator Squad', 'Librarian in Terminator Armour', 'Marneus Calgar', 'Terminator Assault Squad', 'Terminator Squad'],
+  Transports: TRANSPORTS,
+  'Vehicles without legs': ['Astraeus', 'Firestrike Servo-Turrets', 'Gladiator Lancer', 'Gladiator Reaper', 'Gladiator Valiant', 'Invader ATVs', 'Nephilim Jetfighter', 'Ravenwing Dark Talon', ...SPEEDERS, ...TRANSPORTS]
+};
 
 // ==== src/data/examples.js ====
 // Cases that look wrong at the table but are the rule. Each has a drawing of the same name in src/ui/atoms/pictures.js.
@@ -614,7 +749,7 @@ const DISPOSITIONS = ['Take and Hold', 'Disruption', 'Purge the Foe', 'Priority 
 const RULES = [
   { id: 'doctrines', o: 'you', fac: 'sm', k: 'Army rule', n: 'Combat Doctrines', s: 'Pick Tactical, Assault or Devastator. Each once per battle; one active per unit.', when: [['cmd', 'own']] },
   { id: 'vowed', o: 'you', det: 'Inner Circle Task Force', k: 'Inner Circle TF', n: 'Vowed Target', s: 'Pick one objective. Deathwing Infantry get +1 to wound against enemies in range of it.', t: 'They pick one objective. Their Deathwing Infantry get +1 to wound against enemies in range of it.', when: [['cmd', 'own'], ['shoot', 'own'], ['fight', 'any']] },
-  { id: 'dutiful', o: 'you', det: 'Wrath of the Rock', k: 'Wrath of the Rock', n: 'Dutiful Tenacity', s: 'Attacks on your Infantry with Strength above its Toughness get −1 to wound.', t: 'Your attacks on their Infantry with Strength above its Toughness get −1 to wound.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'dutiful', o: 'you', det: 'Wrath of the Rock', k: 'Wrath of the Rock', n: 'Dutiful Tenacity', s: 'Attacks on your Infantry and Mounted units with Strength above their Toughness get −1 to wound.', t: 'Your attacks on their Infantry and Mounted units with Strength above their Toughness get −1 to wound.', when: [['shoot', 'opp'], ['fight', 'any']] },
   { id: 'strategist', o: 'you', fac: 'sm', k: 'Army rule', n: 'Transhuman Strategist', s: 'At the start of every battle round, you gain 1 CP while your Warlord has this ability.', t: 'At the start of every battle round, they gain 1 CP while their Warlord has this ability.', when: [['cmd', 'own']], c: c => c.strategist() },
   { id: 'azMove', o: 'you', unit: ['azrael'], k: 'Azrael', n: 'Masterful Tactician', s: 'A friendly unit within 9″ gets a doctrine of your choice until your next Command phase.', t: 'A unit of theirs within 9″ gets a doctrine of their choice until their next Command phase.', when: [['move', 'own']] },
   { id: 'azSus', o: 'you', unit: ['azrael'], k: 'Azrael', n: 'Supreme Grand Master', s: 'His unit’s attacks gain Sustained Hits 1.', when: [['shoot', 'own'], ['fight', 'any']] },
@@ -1131,6 +1266,16 @@ function shootState(c, g) {
   return g.guess || g.ws.some(w => w.r !== 'Melee') ? 'shot' : 'none';
 }
 
+// ==== src/logic/detachments.js ====
+// Works out which units a detachment's main rule helps, from src/data/detachments.js.
+const isInfantry = n => !['Mounted', 'Dreadnoughts', 'Vehicles without legs', 'Monsters'].some(k => UNIT_KINDS[k].includes(n)) && n !== 'Invictor Tactical Warsuit';
+const detHelps = (det, n) => { const d = DET_INFO[det]; return !!d.all || d.who.some(k => k === n || (k === 'Infantry' ? isInfantry(n) : UNIT_KINDS[k]?.includes(n))); };
+// mine: the units of this army it helps. could: every unit this army could take that it helps, left empty when that is nearly everything.
+function detUnits(b, det) {
+  const mine = [...new Set(b.units.map(u => u.n))].filter(n => detHelps(det, n)), d = DET_INFO[det], broad = d.all || d.who.includes('Infantry');
+  return { mine, could: broad ? [] : POINTS.units.map(p => p.n).filter(n => forArmy(b, n) && (!DET_CHAPTER[det] || !PRICE[n].ch || PRICE[n].ch === DET_CHAPTER[det]) && detHelps(det, n)) };
+}
+
 // ==== src/logic/engine.js ====
 // Works out the whole game (score, CP, unit status) by replaying the log of taps: state = reduce(log).
 function turnsFor(setup) { const t = []; for (let r = 1; r <= 5; r++) { const order = setup.youFirst ? ['you', 'them'] : ['them', 'you']; order.forEach(s => t.push([r, s])); } return t; }
@@ -1575,9 +1720,9 @@ const refLinks = ref => ref ? `<span class="refs">Exact wording: core rules ${re
 const refText = ref => ref ? ` <span class="rt">Core rules ${esc(ref)}</span>` : '';
 
 // ==== src/ui/atoms/term.js ====
-// A word you can tap to see what it means. Only during a game, because that is where the panel is.
+// A word you can tap to see what it means. Only in a game and the army builder, because those screens can open its panel.
 const termLink = (id, words) => `<button type="button" class="tm ${id.startsWith('strat:') ? 'cp' : 'core'}" aria-haspopup="dialog" data-a="term" data-id="${esc(id)}">${esc(words)}</button>`;
-const linked = (text, skip) => ui.view !== 'game' ? esc(text) : findTerms(text, skip).map(x => typeof x === 'string' ? esc(x) : termLink(x.id, x.t)).join('');
+const linked = (text, skip) => !['game', 'build'].includes(ui.view) ? esc(text) : findTerms(text, skip).map(x => typeof x === 'string' ? esc(x) : termLink(x.id, x.t)).join('');
 
 // ==== src/ui/atoms/unit-size.js ====
 // How many models a unit has and what it costs, with a question mark for what a list left out.
@@ -1629,6 +1774,31 @@ function armyCard(a, side) {
 function buildButton() {
   const d = readDraft(), pts = d ? totalOf(openDraft(d).b) : 0;
   return `<button type="button" class="big" data-a="build">${d ? `Carry on building · ${pts} points` : SETUP.army?.built ? 'Change this army' : 'Build an army'}</button>`;
+}
+
+// ==== src/ui/organisms/builder-detachments.js ====
+// The Detachments step: one row for each detachment, and the panel with what it does and which units it helps.
+function detChoice(b, n) {
+  const d = POINTS.dets[n];
+  return `<div class="det">${choice({ on: b.dets.includes(n), why: b.dets.includes(n) ? '' : detWhy(b, n), multi: true, attrs: `data-a="bDet" data-k="${esc(n)}"`, title: n, right: many(d.dp, 'point'),
+    text: `<span class="good">${esc(DET_INFO[n].good)}</span>${DET_CHAPTER[n] ? DET_CHAPTER[n] + ' only' : ''}` })}<button type="button" class="more" data-a="bDetInfo" data-k="${esc(n)}" aria-haspopup="dialog" aria-label="Details of ${esc(n)}">Details</button></div>`;
+}
+function detSheet(b, n) {
+  const d = POINTS.dets[n], x = DET_INFO[n], on = b.dets.includes(n), why = on ? '' : detWhy(b, n), { mine, could } = detUnits(b, n), rest = could.filter(u => !mine.includes(u));
+  const facts = [many(d.dp, 'Detachment Point'), DET_CHAPTER[n] && DET_CHAPTER[n] + ' only'].filter(Boolean).join(' · ');
+  return `<div class="sheet imp bld" data-a="bClose"><div class="about" role="dialog" aria-modal="true" aria-label="${esc(n)}" data-a="noop"><div class="shead"><h2>${esc(n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
+   <p class="hint">${esc(facts)}</p>
+   <div class="cap">Good for</div><p class="lead">${esc(x.good)}</p>
+   <div class="cap">What it does</div><p>${linked(x.b)}</p>
+   <div class="cap">Who benefits</div><p>${linked(x.whoText)}</p>
+   ${b.units.length ? `<p class="mine"><b>In your army:</b> ${mine.length === new Set(b.units.map(u => u.n)).size ? 'every unit' : mine.length ? esc(mine.join(', ')) : 'none of your units yet'}.</p>` : ''}
+   ${rest.length ? `<p><b>${b.units.length && mine.length ? 'You could add' : 'Units you can take'}:</b> ${esc(rest.join(', '))}.</p>` : ''}
+   <div class="cap">What else it gives you</div><p>${linked(x.also)}</p>
+   <p>${d.enh.length > 1 ? 'Enhancements' : 'Enhancement'}: ${d.enh.map(([e, pts]) => `${esc(e)} (${pts} points)`).join(', ')}.</p>
+   <div class="cap">Choosing it</div><p>Force Disposition: ${esc(d.disp.join(' or '))}.</p>
+   ${d.tag ? `<p>Unique: ${esc(d.tag)}. You can’t combine it with another detachment that has the same tag.</p>` : ''}
+   <p class="hint">Summary only, from an unofficial copy of the rules. Read the exact rule in your book or the Warhammer app before you play.</p>
+   ${why ? `<p class="why">${esc(why)}.</p>` : `<button type="button" class="big${on ? ' alt' : ''}" data-a="bDet" data-k="${esc(n)}">${on ? 'Remove from your army' : `Add · ${many(d.dp, 'point')}`}</button>`}</div></div>`;
 }
 
 // ==== src/ui/organisms/builder-sheets.js ====
@@ -1917,6 +2087,7 @@ const TERM_KINDS = { core: 'Game term', cp: 'Stratagem' };
 function trailName(c) {
   const prev = ui.trail.at(-2);
   if (prev) return termInfo(prev.id)?.n;
+  if (ui.view === 'build') { const m = ui.bld; return m.det || m.info || m.b.units.find(u => u.id === m.open)?.n || ''; }
   if (!ui.sheet) return '';
   return ui.sheet === '@rule' ? rulesNow(c, ui.open.split(':')[0]).find(r => r.id === ui.open.split(':')[1])?.n : ui.sheet === '@shoot' ? shootTitle(c) : ui.sheet === '@opp' ? 'their army' : unitName(ui.sheet);
 }
@@ -1944,7 +2115,7 @@ function theirSheet(s) {
 }
 
 // ==== src/ui/pages/builder.js ====
-// The army builder. ui.bld = { b (the build), step, shut (groups opened or closed by hand), only, open, info, wipe, last, gone }. The rules it follows are in src/logic/builder-rules.js.
+// The army builder. ui.bld = { b (the build), step, det (the detachment whose details are open), shut (groups opened or closed by hand), only, open, info, wipe, last, gone }. The rules it follows are in src/logic/builder-rules.js.
 const BSTEPS = ['Army', 'Detachments', 'Units', 'Check'];
 function viewBuild() {
   const m = ui.bld, b = m.b, size = BATTLES[b.limit];
@@ -1963,11 +2134,9 @@ function viewBuild() {
     all.sort((x, y) => (DETS.includes(y) - DETS.includes(x)) || x.localeCompare(y));
     h = `<p>A detachment is your army’s way of fighting. It gives you a special rule, Stratagems and enhancements.</p>
      <p><b>${left < 0 ? 'A 3-point detachment on its own is allowed at this size.' : `${left} of ${size.dp} Detachment Points left.`}</b> You can take one detachment or combine smaller ones.</p>
-     <p class="hint">Muster has the rules for ${all.filter(n => DETS.includes(n)).join(' and ') || 'none of these yet'}. For the others, read the detachment’s rule in your book or the Warhammer app before you choose.</p>
+     <p class="hint">Tap Details to see what one does and which units it helps. During a game, Muster has the rules for ${all.filter(n => DETS.includes(n)).join(' and ') || 'none of these yet'}.</p>
      ${disps.length > 1 ? `<div class="card"><h2>Force Disposition</h2><p class="hint">Your detachments offer more than one. Pick the one you will use.</p><div class="even">${disps.map(x => btn(x, b.disp === x, `data-a="bDisp" data-k="${esc(x)}"`)).join('')}</div></div>` : ''}
-     ${all.map(n => { const d = POINTS.dets[n], on = b.dets.includes(n), why = on ? '' : detWhy(b, n);
-       return choice({ on, why, multi: true, attrs: `data-a="bDet" data-k="${esc(n)}"`, title: n, right: many(d.dp, 'point'),
-         text: `${esc(d.disp.join(' or '))}${DET_CHAPTER[n] ? ' · ' + DET_CHAPTER[n] : ''}${d.tag ? '<br>Unique: ' + esc(d.tag) : ''}${DETS.includes(n) ? '<br>Rules in Muster' : ''}${n === 'Deathwatch Support' ? '<br>Allows Deathwatch units, which this builder doesn’t have yet.' : ''}` }); }).join('')}`;
+     ${all.map(n => detChoice(b, n)).join('')}`;
   }
   if (m.step === 2) h = unitColumns(m, b, probs);
   if (m.step === 3) {
@@ -1993,7 +2162,7 @@ function viewBuild() {
    ${m.lost?.length ? `<div class="warnbox" role="alert">The official points changed since you saved this. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
    ${h}
    <div class="stick">${m.gone && m.step === 2 ? `<p class="gone" role="status"><span>Removed ${esc(m.gone.n)}</span><button type="button" class="more" data-a="bBack">Undo</button></p>` : ''}${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
-  </div>${m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
+  </div>${ui.trail.length ? termSheet({ side: 'you' }) : m.det ? detSheet(b, m.det) : m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
 }
 
 // ==== src/ui/pages/game.js ====
@@ -2214,7 +2383,7 @@ function viewSetup() {
 // Every panel that opens adds one step to the browser's history, and each press of back uses one up.
 let backSteps = history.state?.muster || 0;
 function watchBack() {
-  const open = !!document.querySelector('.sheet'), depth = open ? (ui.sheet || !ui.trail.length ? 1 : 0) + ui.trail.length : 0;
+  const open = !!document.querySelector('.sheet'), depth = open ? (ui.sheet || ui.view === 'build' || !ui.trail.length ? 1 : 0) + ui.trail.length : 0;
   document.documentElement.classList.toggle('held', open); // the page behind stays where it is
   while (backSteps < depth) history.pushState({ muster: ++backSteps }, '');
 }
@@ -2231,14 +2400,15 @@ function buildTap(a, d) {
   if (a === 'build') { startBuild(); render(); window.scrollTo(0, 0); return; }
   const m = ui.bld; if (!m) return;
   const b = m.b, u = b.units.find(x => x.id === (a === 'bDrop' && d.id || m.open)), wipe = m.wipe, gone = m.gone; let top = false; m.wipe = false; m.last = null;
-  if (!['bOpen', 'bInfo', 'bGroup', 'bOnly'].includes(a)) m.gone = null; // the Undo after a removal lasts until the next change
+  if (!['bOpen', 'bInfo', 'bDetInfo', 'bGroup', 'bOnly'].includes(a)) m.gone = null; // the Undo after a removal lasts until the next change
   const add = n => { const p = PRICE[n], id = 'u' + (Math.max(0, ...b.units.map(x => +x.id.slice(1))) + 1); b.units.push({ id, n, models: p.sizes[0][0], opts: {}, enh: '', warlord: isHero(n) && !b.units.some(x => x.warlord) }); return id; };
   switch (a) {
     case 'bArmy': b.army = d.k; break;
     case 'bSize': b.limit = +d.k; break;
     case 'bWipe': if (wipe) { ui.bld = { b: newBuild(), step: 0 }; top = true; } else m.wipe = true; break;
     case 'bStep': m.step = +d.i; m.lost = null; top = true; break;
-    case 'bDet': b.dets = b.dets.includes(d.k) ? b.dets.filter(n => n !== d.k) : [...b.dets, d.k]; if (!dispsOf(b).includes(b.disp)) b.disp = ''; break;
+    case 'bDet': b.dets = b.dets.includes(d.k) ? b.dets.filter(n => n !== d.k) : [...b.dets, d.k]; if (m.det) { m.det = null; d = { a: 'bDetInfo', k: d.k }; } if (!dispsOf(b).includes(b.disp)) b.disp = ''; break;
+    case 'bDetInfo': m.det = d.k; break;
     case 'bDisp': b.disp = d.k; break;
     case 'bOnly': m.only = !m.only; break;
     case 'bGroup': m.shut = { ...m.shut, [d.k]: !groupOpen(m, d.k) }; break;
@@ -2263,7 +2433,7 @@ function buildTap(a, d) {
     case 'bLeave': saveDraft(false); ui.bld = null; ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); return;
     case 'bUse': { const army = armyFromBuild(b, rulesFor); ui.bld = null; saveDraft(); useArmy('you', army); ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); return; }
   }
-  saveDraft(); redrawBuild(d, top || a === 'bInfo' || a === 'bOpen' || a === 'bTwin' || a === 'bFix');
+  saveDraft(); redrawBuild(d, top || a === 'bInfo' || a === 'bDetInfo' || a === 'bOpen' || a === 'bTwin' || a === 'bFix');
   if (top) window.scrollTo(0, 0);
 }
 // Redraw in the same place, with the keyboard still on the button that was tapped. A sheet that just opened gets the focus instead.
@@ -2279,7 +2449,9 @@ function redrawBuild(d, fresh) {
   (same || s?.querySelector('.ib'))?.focus({ preventScroll: true });
 }
 function closeBuildSheet() {
-  const m = ui.bld, info = m.info, id = m.open; if (info) m.info = null; else m.open = null;
+  const m = ui.bld, info = m.info, id = m.open, det = m.det; ui.trail = [];
+  if (det) { m.det = null; redrawBuild({ a: 'bDetInfo', k: det }, false); return; }
+  if (info) m.info = null; else m.open = null;
   redrawBuild(info ? { a: 'bInfo', k: info } : { a: 'bOpen', id }, false);
 }
 
@@ -2400,11 +2572,11 @@ function termBack() {
   const panel = document.querySelector('.sheet>div'); if (panel) panel.scrollTop = y;
   document.querySelector(`${panel ? '.sheet' : 'main'} [data-a=term][data-id="${id}"]`)?.focus({ preventScroll: true });
 }
-function closeSheet() { const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
+function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
 
 // ==== src/app/typing.js ====
 // Keys, choices in menus, typing and scrolling.
-window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info) closeBuildSheet(); else if (ui.sheet || ui.pick) closeSheet(); });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info || ui.bld?.det) closeBuildSheet(); else if (ui.sheet || ui.pick) closeSheet(); });
 app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
