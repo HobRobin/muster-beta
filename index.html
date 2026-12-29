@@ -6,12 +6,26 @@
 <title>Muster</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="A table companion for Warhammer 40,000 11th edition games. You set up your army and mission once, then step through each player turn phase by phase; the app shows only the rules and Stratagems that apply right now, explains keywords inline, draws your secondary missions at random, and tracks CP, victory points and unit status with a few taps. Similar to a phase-by-phase battle tracker or rules reference app.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#121316);--card:light-dark(#fff,#1b1d21);--ink:light-dark(#17181a,#eceae6);--mute:light-dark(#5b5d62,#a6a8ad);--line:light-dark(#dcdcd8,#2e3036);--you:light-dark(#1f5fbf,#7fb0ff);--youbg:light-dark(#e8f0fc,#17263d);--them:light-dark(#b35c00,#ffab5c);--thembg:light-dark(#fdf0e3,#3a2614);--core:light-dark(#5f6166,#b3b5ba);--corebg:light-dark(#efefed,#26282d);--acc:light-dark(#17181a,#eceae6);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2a6b2a,#8fd68f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Design tokens: every colour, corner and small text size has one name here, and the rest of the styles use the names.
+   docs/DESIGN.md says what each one means. The three lines are: the page, who a rule belongs to, and what a thing is for.
+   Plain values on purpose: phone browsers from before 2024 don't know light-dark() and would drop every colour. */
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4f8; --card:#ffffff; --ink:#17181a; --mute:#53565d; --line:#d5d9e1; --on:#ffffff;
+  --you:#1f5fbf; --youbg:#e6eefb; --them:#a04e00; --thembg:#fdeedd; --core:#53565d; --corebg:#e9ebef;
+  --cp:#6a3bb0; --cpbg:#f0eafb; --vp:#1b683c; --vpbg:#e3f3e8; --warn:#b3261e; --warnbg:#fdebe9;
+  --r-s:6px; --r:10px; --r-l:14px;
+  --t-label:14px; --t-body:16px; --t-lead:18px; --t-title:22px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121316; --card:#1d2025; --ink:#eceae6; --mute:#b0b3ba; --line:#363a42; --on:#121316;
+  --you:#8ab6ff; --youbg:#18283f; --them:#ffb066; --thembg:#38260f; --core:#b8bbc2; --corebg:#2a2d33;
+  --cp:#c9adff; --cpbg:#2a2042; --vp:#8bd9a4; --vpbg:#163021; --warn:#ff958c; --warnbg:#3b1d1b;
+}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -25,76 +39,91 @@ button{cursor:pointer}
 #app{max-width:720px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px 0}
-.sc{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
-.sc.on{border-color:var(--acc)}
-.sc b{font-size:26px;line-height:1}
+/* .top and .sheet carry you or them, and --side is that player's colour. */
+.you{--side:var(--you);--sidebg:var(--youbg)}.them{--side:var(--them);--sidebg:var(--thembg)}
+.sc{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;padding:6px 12px 8px;border:2px solid var(--line);border-radius:var(--r);background:var(--card)}
+.sc .who{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-label);font-weight:700;color:var(--side)}
+.sc .vp{color:var(--vp)}.sc .cp{color:var(--cp)}.sc span{font-weight:600}
+.sc.on{border-color:var(--side);background:var(--sidebg)}
+.sc b{font-size:26px;line-height:1}.sc .cp b{font-size:20px}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
 .nav h1{margin:0;font-size:18px;text-align:center}
-.nav small{display:block;text-align:center;color:var(--mute);font-size:13px}
-.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.nav small{display:block;text-align:center;color:var(--mute);font-size:var(--t-label)}
+.ib{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--mute);background:var(--card);font-size:20px}.ib:disabled{opacity:.45}
 .rail{display:flex;border-top:1px solid var(--line)}
-.rail button{flex:1 1 auto;padding:0 2px;height:44px;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--mute)}
-.rail button.on{background:var(--acc);color:var(--bg)}
-.legend{display:flex;gap:12px;justify-content:center;font-size:12px;font-weight:700;padding:4px 8px 6px;flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.rail button{flex:1 1 auto;padding:0 2px;height:44px;border:0;background:transparent;font-size:var(--t-label);font-weight:700;color:var(--mute)}
+.rail button.on{background:var(--side);color:var(--on)}
+.links{display:flex;gap:24px;justify-content:center;border-top:1px solid var(--line)}.links button{min-height:44px;padding:0 6px;font-size:15px}
+
 main{flex:1;padding-bottom:40vh}
-.sec{padding:16px 14px 20px;border-bottom:8px solid var(--line)}
-.sec h2{margin:0;font-size:20px}
-.hint{color:var(--mute);font-size:14px;margin:2px 0 0}
-.cap{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:14px 0 6px}
+.sec{padding:20px 12px 24px;border-bottom:8px solid var(--line)}
+.sec h2{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--t-title);line-height:1.2}
+.num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-s);background:var(--ink);color:var(--bg);font-size:var(--t-lead)}
+/* A block: one card per job. Purple is Command Points, green is scoring, orange is theirs, plain is about your units. */
+.blk{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card)}
+.blk>.cap:first-child{margin-top:0}.blk>:last-child{margin-bottom:0}.blk>.row:last-child{border-bottom:0;padding-bottom:0}
+.blk.cp{--k:var(--cp);--kbg:var(--cpbg)}.blk.vp{--k:var(--vp);--kbg:var(--vpbg)}.blk.them{--k:var(--them);--kbg:var(--thembg)}
+.blk.cp,.blk.vp,.blk.them{border-color:var(--k);overflow:hidden}
+.blk.cp>.cap:first-child,.blk.vp>.cap:first-child,.blk.them>.cap:first-child{margin:-12px -12px 10px;padding:8px 12px;background:var(--kbg);color:var(--k);font-size:var(--t-body)}
+.hint{color:var(--mute);font-size:var(--t-body);margin:2px 0 0}
+.cap{font-size:var(--t-label);font-weight:700;color:var(--mute);margin:14px 0 6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
-.row>b{font-size:15px}
-.seg{display:flex;gap:4px;flex-wrap:wrap}
-.seg button,.chip{min-height:40px;padding:0 12px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
-.seg button.on,.chip.on{background:var(--ink);color:var(--bg)}
+.row>b,.row>.lnk{font-size:var(--t-body);text-align:left}.row>.lnk{min-height:44px;margin:-6px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.chip{min-height:44px;padding:4px 11px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
+.seg button.on,.chip.on{background:var(--you);border-color:var(--you);color:var(--on)}
 .seg button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
-.auto{font-size:12px;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:4px;padding:0 5px;margin-right:6px}
-.note{font-size:13px;color:var(--mute);width:100%}
+.auto{font-size:13px;font-weight:700;color:var(--mute);border:1px solid var(--mute);border-radius:var(--r-s);padding:1px 6px;margin-right:6px}
+.note{font-size:15px;color:var(--mute);width:100%}
 .note.w{color:var(--warn);font-weight:600}
-.rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.rc{min-height:38px;padding:4px 10px;border-radius:8px;border:1.5px solid;font-size:13px;font-weight:600;text-align:left;background:var(--card)}
-.rc i{font-style:normal;font-size:11px;font-weight:800;margin-right:4px}
-.rc.you{border-color:var(--you);background:var(--youbg);color:var(--you)}
-.rc.them{border-color:var(--them);background:var(--thembg);color:var(--them)}
-.rc.core{border-color:var(--core);background:var(--corebg);color:var(--core)}
-.rc.open{outline:3px solid currentColor;outline-offset:1px}
-.rd{margin-top:8px;padding:10px 12px;border-left:4px solid;border-radius:0 8px 8px 0;background:var(--card);font-size:15px}
-.rd.you{border-color:var(--you)}.rd.them{border-color:var(--them)}.rd.core{border-color:var(--core)}
-.rd small{display:block;font-size:12px;font-weight:800;color:var(--mute)}
-.st{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:8px 12px;border:1px dashed var(--ink);border-radius:8px;background:var(--card);text-align:left}
-.more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:600}
-.intro{margin-top:8px;padding:10px 12px 0;border-radius:10px;background:var(--corebg)}.intro p{margin:0}
+.rg{margin-top:14px}.rg h3{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--t-label);font-weight:600;color:var(--mute)}
+.rg h3 b{padding:1px 8px;border-radius:var(--r-s);background:var(--k);color:var(--on);font-size:13px;letter-spacing:.04em}
+.rg.you{--k:var(--you);--kbg:var(--youbg)}.rg.them{--k:var(--them);--kbg:var(--thembg)}.rg.core{--k:var(--core);--kbg:var(--corebg)}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rc{min-height:44px;padding:4px 12px;border:1px solid var(--k);border-radius:var(--r);background:var(--kbg);color:var(--k);font-size:15px;font-weight:600;text-align:left}
+.rc.open{background:var(--k);color:var(--on)}
+.rd{margin-top:8px;padding:12px 14px;border:1px solid var(--k);border-left-width:5px;border-radius:var(--r);background:var(--card);font-size:var(--t-body)}
+.rd small{display:block;margin-bottom:2px;font-size:var(--t-label);font-weight:700;color:var(--k)}
+/* A Stratagem: the name, what it does, and its price as a filled label. The whole top row is the button. */
+.sg{margin-top:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.sg .ex{margin:0;padding:0 12px 10px}.sg .refs{margin-top:-8px;padding:0 12px}
+.st{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 8px 8px 12px;border:0;background:none;text-align:left}
+.st b{font-size:var(--t-lead);line-height:1.25}
+.more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:var(--t-body);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
+.intro{margin-top:10px}.intro p{margin:0}
 .ex{margin:6px 0 0}
-.refs{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;min-height:44px;font-size:14px;color:var(--mute)}
+.refs{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;min-height:44px;font-size:var(--t-label);color:var(--mute)}
 .refs a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}
-.rt{white-space:nowrap;font-size:13px;color:var(--mute)}
+.rt{white-space:nowrap;font-size:var(--t-label);color:var(--mute)}
 .nums summary{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .nums dl{margin:0}.nums dl div{display:flex;gap:10px;padding:4px 0}.nums dt{flex:0 0 64px;font-weight:700}.nums dd{margin:0}
 .seg.lv button{min-height:44px;font-size:16px}
-.full .rd,.full .kw{font-size:16px}
-.st.used{opacity:.6}
-.st.them{border-color:var(--them);color:var(--them);cursor:default}
-.st>span:last-child{flex:none;font-weight:700;white-space:nowrap}
-.sum{margin-top:14px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.st.used>span:last-child{background:none;color:var(--k,var(--cp));box-shadow:inset 0 0 0 2px var(--k,var(--cp))}
+.st>span:last-child{flex:none;padding:6px 10px;border-radius:var(--r-s);background:var(--k,var(--cp));color:var(--on);font-size:15px;font-weight:700;white-space:nowrap}
+.st[aria-disabled]{cursor:not-allowed}.st[aria-disabled]>span:last-child{background:var(--corebg);color:var(--core)}
+.sum{margin-top:0}
 .sum div{display:flex;justify-content:space-between}
-.sum div:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700}
-.big{width:100%;height:54px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
-.big.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.sum div:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:var(--t-lead);font-weight:700;color:var(--vp)}
+.big{width:100%;min-height:54px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r);background:var(--you);color:var(--on);font-weight:700;font-size:var(--t-lead)}.big:disabled{background:var(--corebg);color:var(--core);cursor:not-allowed}
+.big.alt{background:var(--card);color:var(--you);box-shadow:inset 0 0 0 2px var(--you)}
 input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.warnbox{margin:10px 0;padding:10px 12px;border:1px solid var(--warn);border-radius:8px;color:var(--warn);font-size:14px}
+.warnbox{margin:10px 0;padding:10px 12px;border:1px solid var(--warn);border-radius:var(--r);background:var(--warnbg);color:var(--warn);font-size:var(--t-body)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:100%;max-width:720px;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:16px 14px 28px}
 .stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
-.stats div{border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;background:var(--card)}
-.stats small{display:block;font-size:11px;font-weight:700;color:var(--mute)}
+.stats div{border:1px solid var(--line);border-radius:var(--r-s);text-align:center;padding:4px 0;background:var(--card)}
+.stats small{display:block;font-size:13px;font-weight:700;color:var(--mute)}
 .stats b{font-size:18px}
-.wp{padding:10px 0;border-bottom:1px dashed var(--line)}
-.wp code{font:14px/1.4 ui-monospace,Menlo,monospace}
-.kw{display:block;font-size:14px;margin-top:3px}
-.kw b{color:var(--you)}
-.badge{font-size:12px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:1px 6px}
+.wp{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}.wp>b{font-size:var(--t-lead)}
+/* A weapon's numbers, each under its own label. */
+.prof{display:grid;grid-template-columns:1.5fr repeat(5,1fr);margin:8px 0;border-radius:var(--r-s);background:var(--corebg);text-align:center}
+.prof span{padding:4px 2px;font-weight:700}.prof small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.kw{display:block;font-size:var(--t-body);margin-top:8px}
+.kw b{padding:1px 7px;border-radius:var(--r-s);background:var(--corebg)}
+.ab{margin:10px 0 0}.ab b{color:var(--side,var(--you))}
+.badge{font-size:13px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:var(--r-s);padding:1px 6px}
 .setup{padding:16px 14px 60px}
 .hint.gap{font-size:16px;margin-top:8px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -115,21 +144,21 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px;align-items:start;width:100%;min-height:48px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
 .opt b{font-size:18px;line-height:1.25}.opt .hint{display:block;margin-top:2px}.opt .cost{font-variant-numeric:tabular-nums;white-space:nowrap}
 .opt i{display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--mute);border-radius:50%;font:800 14px/1 system-ui}.opt.multi i{border-radius:5px}
-.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.opt.on i{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.opt.on{border-color:var(--you);background:var(--youbg);box-shadow:inset 0 0 0 1px var(--you)}.opt.on i{border-color:var(--you);background:var(--you);color:var(--on)}
 .opt.no{border-style:dashed;color:var(--mute);cursor:not-allowed}
-.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--ink);color:var(--bg)}
+.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--you);border-color:var(--you);color:var(--on)}
 .why{display:block;margin-top:2px;font-size:16px;font-weight:600;color:var(--warn)}
 .no .why{color:inherit;font-weight:400}.setup.bld h1{font-size:24px}
-.badge.ok{color:var(--ok);border-color:var(--ok);white-space:nowrap}
+.badge.ok{color:var(--vp);border-color:var(--vp);white-space:nowrap}
 .bsteps{display:flex;gap:4px;margin:8px 0 12px}
 .bsteps button{flex:1 1 auto;min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid var(--line);background:none;font-size:14px;font-weight:600;color:var(--mute)}
-.bsteps button[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
+.bsteps button[aria-current]{border-color:var(--you);color:var(--you);font-weight:800}
 .pbar{padding:8px 0 0;border-top:1px solid var(--line)}.pbar p{margin:0 0 6px;font-size:18px}.pbar.over p{color:var(--warn)}
-.ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ptrack i{display:block;height:100%;background:var(--ink)}.over .ptrack i{background:var(--warn)}
+.ptrack{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ptrack i{display:block;height:100%;background:var(--you)}.over .ptrack i{background:var(--warn)}
 .bld .stick .big{margin-top:10px}.bld .ur{gap:12px}.bld .ur b{font-size:16px}
 .bld .shead h1{margin:0}.bld .shead .more{margin:0;flex:none}
-.fill{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding-bottom:0}.fill .stick{position:static}
-.only{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.only input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.fill{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:560px;padding-bottom:0}.fill .stick{position:static}
+.only{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.only input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--you)}
 .cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cols section{display:flex;flex-direction:column;min-width:0;min-height:0}.cols h2{display:flex;justify-content:space-between;margin:0 0 6px;font-size:16px}
 .col{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:8px}.col::-webkit-scrollbar{display:none}
@@ -137,7 +166,7 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .grp{margin-bottom:6px}.grp h3{position:sticky;top:0;z-index:1;margin:0;padding-bottom:6px;background:var(--bg)}
 .grp h3 button{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:var(--corebg);font-size:16px;font-weight:700;line-height:1.2;text-align:left}
 .grp h3 span{font-weight:400;font-variant-numeric:tabular-nums}.grp h3 i{width:9px;height:9px;margin:0 auto;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg)}.grp h3 [aria-expanded=true] i{transform:rotate(45deg)}
-.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:12px}.tile.new{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.tile.no{border-style:dashed;color:var(--mute)}
+.tile{margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.tile.in{margin-left:12px}.tile.new{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}.tile.no{border-style:dashed;color:var(--mute)}
 .tile .name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 10px 4px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.tile .why{margin:0}
 .foot2{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px 6px 10px;font-size:16px;font-variant-numeric:tabular-nums}
 .pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--card)}
@@ -147,24 +176,21 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 .bld .step{flex:none;display:grid;grid-template-columns:44px 36px 44px;align-items:center;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.bld .field .hint{display:block}
 .card.bad{border-color:var(--warn)}
 .setup h1{font-size:30px;margin:6px 0 2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
-.card h2{margin:0 0 6px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:16px;margin-top:14px}
+.card h2{margin:0 0 6px;font-size:20px;line-height:1.25}
 .field{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
 .field input[type=number]{width:80px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg)}
 .field input[type=text]{flex:1;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
 .unitline{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
-.sec-c{display:flex;margin-top:8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden}
+.sec-c{display:flex;margin-top:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
 .sec-c>div{flex:1;padding:8px 12px}
-.sec-c>button{flex:none;width:44px;border:0;border-left:1px solid var(--ink);background:transparent;font-size:16px}
+.sec-c>button{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:var(--vpbg);color:var(--vp);font-size:18px}
 .pk{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:left}
-.pk.go{border:2px solid var(--ink)}
+.pk.go{border:2px solid var(--you);background:var(--youbg)}
 /* The stop between their Movement and Shooting phases */
-.stop{border-left:6px solid var(--you);background:var(--youbg)}
-.stop .st{min-height:56px;font-size:18px}
-.stop .st .hint{font-size:16px}
+.stop{background:var(--youbg)}
 .stop p{font-size:16px}
-.st.off{opacity:.75;cursor:not-allowed}
-.foot{font-size:12px;color:var(--mute);padding:20px 14px}
+.foot{font-size:var(--t-label);color:var(--mute);padding:20px 2px}
 </style>
 <div id="app"><div class="setup"><h1>Muster</h1><p class="hint">Loading…</p></div></div>
 <script>
@@ -1057,7 +1083,7 @@ function say(x, them) {
 const RULES_SITE = 'https://40k-rules.warhammer-community.com/en/core-rules';
 const refLinks = ref => ref ? `<span class="refs">Exact wording: core rules ${ref.split(', ').map(r => `<a href="${RULES_SITE}#${r}" target="_blank" rel="noopener noreferrer" aria-label="Core rules ${r}, opens the official site">${r}</a>`).join(' ')}</span>` : '';
 const refText = ref => ref ? ` <span class="rt">Core rules ${esc(ref)}</span>` : '';
-const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
+const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title.replace(/^(\d) · /, '<span class="num">$1</span> ')}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
   (FULL ? `<div class="intro"><p>${esc(INTRO[ph][c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(INTRO[ph].ref)}</div>` : '');
 
 function rulesStrip(c, ph) {
@@ -1066,13 +1092,17 @@ function rulesStrip(c, ph) {
   const now = (r, o) => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === ((o === 'core' ? 'you' : o) === c.side)));
   const list = RULES.filter(r => now(r, r.o) && (!r.full || FULL) && (r.o === 'core' || iHave(r, c)) && (!r.c || r.c(c)))
     .concat(RULES.filter(r => r.o === 'you' && now(r, 'them') && theyHave(r, c)).map(r => ({ ...r, id: 'opp.' + r.id, o: 'them', n: r.tn || r.n })));
-  list.sort((a, b) => ({ them: 0, you: 1, core: 2 }[a.o] - { them: 0, you: 1, core: 2 }[b.o]));
-  const who = { you: 'YOU', them: 'THEM', core: 'CORE' };
-  let h = '<div class="rules">' + list.map(r => { const key = ph + ':' + r.id, open = ui.open === key; return `<button type="button" class="rc ${r.o}${open ? ' open' : ''}" aria-expanded="${open}" data-a="open" data-k="${key}"><i>${who[r.o]}</i>${esc(r.n)}</button>`; }).join('') + '</div>';
-  const o = list.find(r => ui.open === ph + ':' + r.id);
-  if (o) h += `<div class="rd ${o.o}"><small>${esc(o.k)} · ${o.o === 'core' ? 'both players' : o.o === c.side ? 'on its owner’s turn' : 'during the other player’s turn'}${o.unverified ? ' · check wording' : ''}</small>${esc(say(o, o.o === 'them'))}${refLinks(o.ref)}</div>`;
-  return h;
+  // One group per owner, theirs first, with the open rule's text right under its own group.
+  const label = { you: ['YOU', 'Your rules'], them: ['THEM', SETUP.opponent + '’s rules'], core: ['CORE', 'For both players'] };
+  return ['them', 'you', 'core'].map(o => {
+    const mine = list.filter(r => r.o === o), shown = mine.find(r => ui.open === ph + ':' + r.id);
+    if (!mine.length) return '';
+    return `<div class="rg ${o}"><h3><b>${label[o][0]}</b>${esc(label[o][1])}</h3><div class="rules">` +
+      mine.map(r => { const key = ph + ':' + r.id, open = r === shown; return `<button type="button" class="rc${open ? ' open' : ''}" aria-expanded="${open}" data-a="open" data-k="${key}">${esc(r.n)}</button>`; }).join('') + '</div>' +
+      (shown ? `<div class="rd"><small>${esc(shown.k)} · ${o === 'core' ? 'both players' : o === c.side ? 'on its owner’s turn' : 'during the other player’s turn'}${shown.unverified ? ' · check wording' : ''}</small>${esc(say(shown, o === 'them'))}${refLinks(shown.ref)}</div>` : '') + '</div>';
+  }).join('');
 }
+const whole = n => esc(n).replace(/-/g, '\u2011'); // a hyphen that keeps "Re-roll" on one line
 function stratBtns(c, s, ph) {
   const t = c.t;
   const ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
@@ -1088,12 +1118,12 @@ function stratBtns(c, s, ph) {
   };
   // Full: the explanation sits under the button, so reading it can't spend CP by accident. Short: one line inside the button.
   const draw = (x, them, cls, attrs, cost) => FULL
-    ? `<button type="button" class="st ${cls}" ${attrs}><b>${esc(x.n)}</b><span>${cost}</span></button><p class="ex">${esc(say(x, them))}</p>${refLinks(x.ref)}`
-    : `<button type="button" class="st ${cls}" ${attrs}><span><b>${esc(x.n)}</b> <span class="hint" style="display:inline">${esc(say(x, them))}${refText(x.ref)}</span></span><span>${cost}</span></button>`;
+    ? `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><b>${whole(x.n)}</b><span>${cost}</span></button><p class="ex">${esc(say(x, them))}</p>${refLinks(x.ref)}</div>`
+    : `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><span><b>${whole(x.n)}</b><span class="hint" style="display:block">${esc(say(x, them))}${refText(x.ref)}</span></span><span>${cost}</span></button></div>`;
   let h = '';
   const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
-  if (mine.length || gap(MINE)) h += '<div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your');
-  if (theirs.length || gap(THEIRS)) h += `<div class="cap" style="color:var(--them)">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them', need = !used && s.cp.them < x.cp; return draw(x, true, 'them', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their');
+  if (mine.length || gap(MINE)) h += '<div class="blk cp"><div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your') + '</div>';
+  if (theirs.length || gap(THEIRS)) h += `<div class="blk them"><div class="cap">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them', need = !used && s.cp.them < x.cp; return draw(x, true, used ? 'used' : '', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their') + '</div>';
   return h;
 }
 // The stop at the end of the opponent's Movement phase. Every Stratagem marked stop: true is always listed here,
@@ -1106,7 +1136,7 @@ function stopWhyNot(x, s, c) {
   return s.cp.you < x.cp ? `Need ${x.cp} CP` : '';
 }
 function stopSection(s, c) {
-  const line = (x, used, why, attrs, cost) => `<button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:36%;text-align:right">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${esc(say(x))}</p>${refLinks(x.ref)}` : ''}`;
+  const line = (x, used, why, attrs, cost) => `<div class="sg"><button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:40%;text-align:center">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${esc(say(x))}</p>${refLinks(x.ref)}` : ''}</div>`;
   const ingressUsed = c.t.strat.ingress === 'you' || homerUnits().some(id => c.A['homerIn:' + id]);
   return `<section class="sec stop" id="p-stop" data-ph="stop"><h2>Stop · before they shoot</h2>
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
@@ -1322,7 +1352,7 @@ function armyCard(a, side) {
 // Their whole list, one tap from any phase.
 function theirSheet(s) {
   const lead = Object.entries(THEIRS.attach || {});
-  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(SETUP.opponent)}’s army" data-a="noop">
+  return `<div class="sheet them" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(SETUP.opponent)}’s army" data-a="noop">
    <div class="shead"><h2>${esc(SETUP.opponent)}’s army</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
    <p class="hint gap">${[THEIRS.faction, THEIRS.det.raw].filter(Boolean).map(esc).join(' · ')} · ${THEIRS.pts} pts</p>${THEIRS.units.some(known) ? '<p class="hint gap">On these datasheets, “your” means the player who owns the unit.</p>' : ''}
    ${THEIRS.units.map(u => { const d = THEIRS.sheet[u.id], open = ui.oppOpen === u.id, led = lead.filter(([, b]) => b === u.id).map(([l]) => THEIRS.units.find(x => x.id === l)?.label).filter(Boolean);
@@ -1336,9 +1366,9 @@ function unitBody(d, on = () => false) {
   const list = l => `<dl>${l.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   return `${d.st ? `<div class="stats">${['M', 'T', 'Sv', 'Inv', 'W', 'Ld', 'OC'].map((k, i) => `<div><small>${k}</small><b>${esc(d.st[i])}</b></div>`).join('')}</div>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
      ${FULL && d.st ? `<details class="nums"><summary>What the numbers mean</summary>${list(STATS)}<p>Then, for each weapon after its range:</p>${list(WSTATS)}${refLinks('02.02, 02.04')}</details>` : ''}
-     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><br><code>${esc(w.r)} · A${esc(w.a)} · ${w.r === 'Melee' ? 'WS' : 'BS'} ${esc(w.sk)} · S${esc(w.s)} · AP${esc(w.ap)} · D${esc(w.d)}</code>${w.ab.map(kwLine).join('')}</div>`).join('')}
+     ${d.w.map(w => `<div class="wp"><b>${esc(w.n)}</b><div class="prof">${[['Range', w.r], ['A', w.a], [w.r === 'Melee' ? 'WS' : 'BS', w.sk], ['S', w.s], ['AP', w.ap], ['D', w.d]].map(([k, v]) => `<span><small>${k}</small>${esc(v)}</span>`).join('')}</div>${w.ab.map(kwLine).join('')}</div>`).join('')}
      ${d.extra.length ? `<p class="hint gap">${d.unknown ? 'On the list' : 'Also on the list, no details in Muster'}: ${esc(d.extra.join(', '))}.</p>` : ''}
-     ${d.ab.map(([n, t]) => `<p style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
+     ${d.ab.map(([n, t]) => `<p class="ab"><b>${esc(n)}:</b> ${esc(t)}</p>`).join('')}`;
 }
 // The offer to install Muster, shown before a game to someone using it in a phone's browser. Chrome hands over an install
 // event only when it is ready, which can take a while, so until then the card says where to find it in Chrome's menu.
@@ -1375,7 +1405,7 @@ function viewSetup() {
     ${THEIRS ? armyCard(THEIRS, 'them') : ''}`;
   if (step === 1) body = `
     <div class="card"><h2>Leaders</h2><p class="hint">Which character starts attached to which unit.</p>
-    ${chars.map(id => `<div class="field"><b style="font-size:15px">${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(b => canLead(id, b) || SETUP.attach[id] === b).map(bid => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}${!PRICE[ds(id).name] && (ds(id).unknown || ds(bid).unknown) ? ' (check)' : ''}</option>`).join('')}</select></div>`).join('')}
+    ${chars.map(id => `<div class="field"><b>${esc(unitName(id))}</b><select data-a="attach" data-id="${id}" aria-label="${esc(unitName(id))} leads" style="height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:60%"><option value="">On their own</option>${bodies.filter(b => canLead(id, b) || SETUP.attach[id] === b).map(bid => `<option value="${bid}"${SETUP.attach[id] === bid ? ' selected' : ''}>${esc(unitName(bid))}${!PRICE[ds(id).name] && (ds(id).unknown || ds(bid).unknown) ? ' (check)' : ''}</option>`).join('')}</select></div>`).join('')}
     ${chars.some(id => !PRICE[ds(id).name] && (ds(id).unknown || bodies.some(b => ds(b).unknown))) ? '<p class="hint gap">“Check” means Muster doesn’t have one of the datasheets, so confirm that the leader can join that unit.</p>' : ''}</div>
     <div class="card"><h2>Reserves</h2><p class="hint">Units that start off the table and arrive by Deep Strike. Leaders go with their unit.</p>
     <div class="seg" style="margin-top:8px">${dsUnits.map(id => btn(unitName(id), !!SETUP.reserve[id], `data-a="reserve" data-id="${id}"`)).join('')}</div>
@@ -1401,10 +1431,10 @@ function viewSetup() {
     <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p>` : '<p class="hint gap">Muster has nothing to set for your units.</p>'}
     ${all.some(id => ds(id).unknown) ? `<p class="hint gap">Check these datasheets for anything done before the battle: ${esc(all.filter(id => ds(id).unknown).map(unitName).join(', '))}.</p>` : ''}</div>
     <div class="card"><h2>Ready check</h2>
-    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--ok' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
+    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--vp' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
-  <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--ink)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--ink)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
+  <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--you)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--you)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
   ${body}
   <div style="display:flex;gap:8px">${step > 0 ? '<button type="button" class="big alt" style="flex:1" data-a="step" data-i="' + (step - 1) + '">‹ Back</button>' : ''}${step < last ? '<button type="button" class="big" style="flex:2" data-a="step" data-i="' + (step + 1) + '">Next: ' + STEPS[step + 1] + ' ›</button>' : `<button type="button" class="big" style="flex:2" data-a="startGame">${LOG.length ? 'Back to the game' : 'Start round 1'} ›</button>`}</div>
   ${LOG.length ? '<button type="button" class="big alt" data-a="newGame">Start a new game (clears this one)</button>' : ''}
@@ -1428,44 +1458,44 @@ function viewGame() {
   const secondary = you ? mySec : (A.their || 0);
   const elapsed = s.startedAt ? Math.round((Date.now() - s.startedAt) / 60000) : 0;
   const G = c.groups;
-  let h = `<div class="top">
-   <div class="board">${['you', 'them'].map(k => `<div class="sc${k === c.side ? ' on' : ''}"><span><b>${tot(k)}</b> VP</span><span>${k === 'you' ? 'You' : esc(SETUP.opponent)} · <b style="font-size:18px">${s.cp[k]}</b> CP</span></div>`).join('')}</div>
+  let h = `<div class="top ${c.side}">
+   <div class="board">${['you', 'them'].map(k => `<div class="sc ${k}${k === c.side ? ' on' : ''}"><span class="who">${k === 'you' ? 'You' : esc(SETUP.opponent)}</span><span class="vp"><b>${tot(k)}</b> VP</span><span class="cp"><b>${s.cp[k]}</b> CP</span></div>`).join('')}</div>
    <div class="nav"><button type="button" class="ib" aria-label="Previous turn" data-a="go" data-d="-1"${s.idx === 0 ? ' disabled' : ''}>‹</button>
      <div><h1>Round ${c.round} · ${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</h1><small>${many(c.t.taps || 0, 'tap')} this turn · ${elapsed} min played${banked ? ' · banked' : ''}</small></div>
      <button type="button" class="ib" aria-label="Next turn" data-a="go" data-d="1"${s.idx === TURNS.length - 1 ? ' disabled' : ''}>›</button></div>
    <div class="rail" role="navigation" aria-label="Phases">${(you ? PH : PH.flatMap(p => p[0] === 'move' ? [p, ['stop', 'Stop']] : [p])).map(([id, l]) => `<button type="button" data-a="jump" data-k="${id}" class="${ui.ph === id ? 'on' : ''}">${l}</button>`).join('')}</div>
-   <div class="legend"><span><i style="background:var(--you)"></i>YOU</span><span><i style="background:var(--them)"></i>THEM</span><span><i style="background:var(--core)"></i>CORE</span><button type="button" class="lnk" style="font-size:12px" data-a="undo">Undo</button><button type="button" class="lnk" style="font-size:12px" data-a="toSetup">Setup</button>${THEIRS ? `<button type="button" class="lnk" style="font-size:12px" data-a="sheet" data-id="@opp">Their army</button>` : ''}</div>
+   <div class="links"><button type="button" class="lnk" data-a="undo">Undo</button><button type="button" class="lnk" data-a="toSetup">Setup</button>${THEIRS ? `<button type="button" class="lnk" data-a="sheet" data-id="@opp">Their army</button>` : ''}</div>
   </div><main id="main">`;
 
   // ---- COMMAND
   h += `<section class="sec" id="p-cmd" data-ph="cmd">${phaseHead('1 · Command', 'cmd', c)}${rulesStrip(c, 'cmd')}
-   <p style="margin:10px 0 0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>${cpFix(s)}`;
+   <div class="blk cp"><div class="cap">Command Points</div><p style="margin:0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>${cpFix(s)}</div>`;
   if (you) {
     h += secDraw(s, c, cards);
     const used = doctrineUses(s, c.key);
-    h += `${MINE.fac === 'sm' ? `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
+    h += `<div class="blk">${MINE.fac === 'sm' ? `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
      ${A.doc ? `<p class="note">${esc(DOCTRINES.find(d => d[0] === A.doc)[2])}</p>` : ''}
 ` : ''}${MINE.det.known.includes('Inner Circle Task Force') ? `<div class="cap">Vowed objective</div><div class="seg">${btn('None', !A.vow, ans('vow', null))}${[1, 2, 3, 4, 5].map(n => btn('O' + n, A.vow === n, ans('vow', n))).join('')}</div>` : ''}
      <div class="cap">At or below half-strength? (carries over)</div><div class="seg">${G.map(g => { const hp = s.units[g.id].hp; return btn(g.short + (hp === 'half' ? ' · ½' : ''), hp === 'half', `data-a="hp" data-id="${g.id}"`); }).join('')}</div>
-     ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}`;
+     ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}</div>`;
   }
-  h += `<label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
-   <div style="display:flex;align-items:center;gap:12px"><input id="held" type="range" min="0" max="5" value="${held}" data-a="held"><span style="white-space:nowrap;flex:none"><b style="font-size:22px">${held}</b> → <b>+${primary} VP</b></span></div>
-   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p>
+  h += `<div class="blk vp"><label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
+   <div style="display:flex;align-items:center;gap:12px"><input id="held" type="range" min="0" max="5" value="${held}" data-a="held"><span style="white-space:nowrap;flex:none"><b style="font-size:22px">${held}</b> → <b style="color:var(--vp)">+${primary} VP</b></span></div>
+   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p></div>
    ${stratBtns(c, s, 'cmd')}</section>`;
 
   // ---- MOVEMENT
   h += `<section class="sec" id="p-move" data-ph="move">${phaseHead('2 · Movement', 'move', c)}${rulesStrip(c, 'move')}`;
   if (you) {
-    h += `<p class="hint" style="margin-top:8px">Everyone is set to <b>Moved</b>. Tap only units that did something else.</p>` + G.map(g => {
+    h += `<div class="blk"><p class="hint">Everyone is set to <b>Moved</b>. Tap only units that did something else.</p>` + G.map(g => {
       const m = c.mv(g);
       if (g.reserve) return `<div class="row">${unitLink(g)}<div class="seg">${c.round < 2 ? btn('In Reserves', true, '', true) : btn('Stay off', true, '') + btn('Arrive now', false, `data-a="arrive" data-id="${g.id}"`)}</div></div>`;
       return `<div class="row">${unitLink(g)}<div class="seg">${[['move', 'Moved'], ['still', 'Still'], ['adv', 'Advanced'], ['fb', 'Fell back']].map(([v, l]) => btn(l, m === v, ans('mv:' + g.id, v))).join('')}</div></div>`;
-    }).join('');
+    }).join('') + '</div>';
   } else h += '<p class="hint" style="margin-top:8px">Nothing to enter. Use a reaction only if you need one.</p>';
   const hm = homerUnits().filter(id => s.units[id].homer && s.units[id].hp !== 'dead');
   if (hm.length) {
-    h += `<div class="cap">Teleport Homer tokens</div>` + hm.map(id => { const u = s.units[id], st = u.homer;
+    h += `<div class="blk"><div class="cap">Teleport Homer tokens</div>` + hm.map(id => { const u = s.units[id], st = u.homer;
       const label = st === 'placed' ? 'On the table' : st === 'used' ? 'Used' : 'Removed';
       let row = `<div class="row"><b>${esc(unitName(id))} token · ${label}</b><div class="seg">`;
       if (st === 'placed') row += btn('Enemy ended within 1″ · remove', false, `data-a="homer" data-id="${id}" data-v="removed"`);
@@ -1473,7 +1503,7 @@ function viewGame() {
       row += '</div>';
       if (st === 'placed' && !u.reserve) row += `<span class="note">The Knights are on the table, so the token only matters if they go back into Reserves.</span>`;
       if (A['homerIn:' + id]) row += `<span class="note">${esc(unitName(id))} arrived at the homer this turn.</span>`;
-      return row + '</div>'; }).join('');
+      return row + '</div>'; }).join('') + '</div>';
   }
   h += stratBtns(c, s, 'move') + '</section>';
   if (!you) h += stopSection(s, c);
@@ -1481,7 +1511,7 @@ function viewGame() {
   // ---- SHOOTING
   h += `<section class="sec" id="p-shoot" data-ph="shoot">${phaseHead('3 · Shooting', 'shoot', c)}${rulesStrip(c, 'shoot')}`;
   if (you) {
-    h += `<p class="hint" style="margin-top:8px">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && (g.guess || g.ws.some(w => w.r !== 'Melee'))).map(g => {
+    h += `<div class="blk"><p class="hint">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && (g.guess || g.ws.some(w => w.r !== 'Melee'))).map(g => {
       const m = c.mv(g), st = shootState(c, g), notes = [];
       if (m === 'fb' && c.doc !== 'tactical') notes.push([g.sure ? 'Fell back: can’t shoot' : 'Fell back: can’t shoot, unless one of your rules allows it', 1]);
       if (m === 'fb' && c.doc === 'tactical') notes.push(['Tactical Doctrine: can shoot after Falling Back', 0]);
@@ -1491,7 +1521,7 @@ function viewGame() {
       if (g.guess) notes.push(['Not all of its weapons are in Muster. Check the datasheet.', 0]);
       const blocked = m === 'fb' && c.doc !== 'tactical' && g.sure;
       return `<div class="row">${unitLink(g)}<div class="seg">${blocked ? '' : btn('Shot', st === 'shot', ans('sh:' + g.id, 'shot')) + btn('Didn’t', st === 'none', ans('sh:' + g.id, 'none'))}</div>${notes.map(([n, w]) => `<span class="note${w ? ' w' : ''}">${esc(n)}</span>`).join('')}</div>`;
-    }).join('');
+    }).join('') + '</div>';
   } else h += '<p class="hint" style="margin-top:8px">Your units being shot: check the defensive rules above.</p>';
   if (you) cards.filter(x => SEC[x.id].act).forEach(x => { h += `<p class="note" style="margin:10px 0 0"><b>${esc(SEC[x.id].n)}:</b> ${esc(SEC[x.id].act)}</p>`; });
   h += stratBtns(c, s, 'shoot') + '</section>';
@@ -1506,10 +1536,10 @@ function viewGame() {
       else if (m === 'fb' && c.doc !== 'tactical') g.sure ? cant.push(g.short + ' (fell back)') : (normally.push(g.short + ' (fell back)'), can.push(g));
       else if (arrived && c.t.strat.teleport) cant.push(g.short + ' (Relic Teleportarium)');
       else can.push(g); });
-    h += `<p class="hint" style="margin-top:8px">Tap who charged. Units that can’t are left out.</p><div class="seg" style="margin-top:6px">${can.map(g => btn(g.short, !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
+    h += `<div class="blk"><p class="hint">Tap who charged. Units that can’t are left out.</p><div class="seg" style="margin-top:6px">${can.map(g => btn(g.short, !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
      ${normally.length ? `<p class="note">Normally can’t charge: ${esc(normally.join(', '))}. Tap one only if a rule of yours allows it.</p>` : ''}
      ${cant.length ? `<p class="note">Can’t charge: ${esc(cant.join(', '))}</p>` : ''}
-     ${can.filter(g => A['ch:' + g.id] && g.members.some(m => ['chaplain', 'chaplainJP'].includes(unitOf(m).key))).map(g => `<p class="note">${esc(g.short)}: +1 to wound in melee this turn (Chaplain).</p>`).join('')}`;
+     ${can.filter(g => A['ch:' + g.id] && g.members.some(m => ['chaplain', 'chaplainJP'].includes(unitOf(m).key))).map(g => `<p class="note">${esc(g.short)}: +1 to wound in melee this turn (Chaplain).</p>`).join('')}</div>`;
   } else h += '<p class="hint" style="margin-top:8px">They declare charges. Reactions below.</p>';
   h += stratBtns(c, s, 'charge') + '</section>';
 
@@ -1520,12 +1550,12 @@ function viewGame() {
 
   // ---- END
   h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0">${phaseHead('6 · End of turn', 'end', c)}${FULL ? rulesStrip(c, 'end') : ''}`;
-  h += secScore(s, c, cards);
+  h += '<div class="blk vp">' + secScore(s, c, cards);
   if (!you) h += `<div class="row" style="display:block"><b>${esc(SETUP.opponent)}’s secondaries this turn</b><div class="seg" style="margin-top:6px">${[0, 2, 3, 4, 5, 6, 8, 10].map(v => btn(v ? '+' + v : '0', (A.their || 0) === v, ans('their', v || null))).join('')}</div></div>`;
-  h += `<div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
+  h += `</div><div class="blk"><div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
    ${THEIRS ? `<div class="cap">Their units · tap when destroyed</div><div class="seg">${THEIRS.units.map(u => btn(u.label + (s.opp[u.id] ? ' · ✕' : ''), !!s.opp[u.id], `data-a="opp" data-id="${u.id}"`)).join('')}</div>` : ''}
-   <div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
-   ${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
+   </div><div class="blk vp"><div class="cap">Points this turn</div><div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
+   </div>${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
    <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn ›' : you ? `Bank +${primary + secondary} VP · next turn ›` : 'Bank scores · next turn ›'}</button></section>`;
   h += '</main>';
   if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : sheet(s, ui.sheet);
@@ -1535,21 +1565,21 @@ function viewGame() {
 const secWhen = x => ({ own: 'end of your turn', opp: 'end of their turn', any: 'end of any turn' })[x.at];
 const secText = x => isFixed() ? x.fs : x.s;
 function secDraw(s, c, cards) {
-  if (isFixed()) return `<div class="cap">Your fixed secondaries</div>${cards.map(({ id }) => `<div class="sec-c"><div><b>${esc(SEC[id].n)}</b> <span class="hint">· ${secWhen(SEC[id])}</span><br><span class="hint">${esc(secText(SEC[id]))}</span></div></div>`).join('')}`;
-  let h = '<div class="cap">Your secondaries</div>' + cards.map(({ id, from }) => {
+  if (isFixed()) return `<div class="blk vp"><div class="cap">Your fixed secondaries</div>${cards.map(({ id }) => `<div class="sec-c"><div><b>${esc(SEC[id].n)}</b> <span class="hint">· ${secWhen(SEC[id])}</span><br><span class="hint">${esc(secText(SEC[id]))}</span></div></div>`).join('')}</div>`;
+  let h = '<div class="blk vp"><div class="cap">Your secondaries</div>' + cards.map(({ id, from }) => {
     const x = SEC[id], fresh = from === s.idx, free = fresh && freeSwap(x, s, s.idx);
     return `<div class="sec-c"><div><b>${esc(x.n)}</b> <span class="hint">· ${secWhen(x)}${fresh ? '' : ' · kept'}</span><br><span class="hint">${esc(x.s)}</span>
      ${x.drawn && (fresh || id === 'burden') ? `<span class="note" style="display:block;color:var(--you);font-weight:600">${esc(x.drawn)}</span>` : ''}
      ${free ? `<button type="button" class="chip" style="margin-top:6px" data-a="secSwap" data-id="${id}" data-how="${x.swap === 'none' ? 'bin' : 'back'}">${esc(free)} · redraw free</button>` : ''}</div>
      <button type="button" data-a="pick" data-id="${id}" aria-haspopup="dialog" aria-label="Change ${esc(x.n)}">▾</button></div>`; }).join('');
   if (!c.t.drawn) h += '<button type="button" class="big alt" data-a="draw">Draw 2 at random</button>';
-  return h;
+  return h + '</div>';
 }
 function secScore(s, c, cards) {
   const you = c.side === 'you', now = cards.filter(x => scoresNow(SEC[x.id], s.idx) && !(x.id === 'stronghold' && c.round < 2)), later = cards.filter(x => !now.includes(x));
   const gained = TURNS.some(([r, sd]) => r === c.round && s.turns[r + '-' + sd]?.a.tsCp);
   const drop = id => { if (!you || isFixed() || c.A['sec:' + id]) return '';
-    const b = (l, cp) => `<button type="button" class="lnk" style="font-size:14px;min-height:40px;margin-right:16px" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
+    const b = (l, cp) => `<button type="button" class="lnk" style="min-height:44px;margin-right:16px" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
     return `<div>${c.A.dropCp ? b('Discard · no more CP this turn', 0) : b('Discard for +1 CP', 1) + (gained ? b('Discard, no CP', 0) : '')}</div>`; };
   let h = `<div class="cap">Your secondaries</div>` + (cards.length ? '' : `<p class="hint">${you ? 'No active cards.' : 'No active cards to score.'}</p>`);
   h += now.map(({ id }) => { const x = SEC[id], v = c.A['sec:' + id] || 0; return `<div class="row" style="display:block"><b>${esc(x.n)}</b><p class="hint">${esc(secText(x))}</p><div class="seg" style="margin-top:4px">${scoreOrder(secOpts(x, c.side)).map(o => btn('+' + o, v === o, ans('sec:' + id, o))).join('')}${btn('No', !v, ans('sec:' + id, null))}</div>${drop(id)}</div>`; }).join('');
