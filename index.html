@@ -371,7 +371,7 @@ const STRATS = [
   { id: 'heroicFray', ref: '15.11', b: 'The 2 CP version. The unit can charge any enemy within 6″, even one that didn’t charge this phase. A charge roll above 6 counts as 6. The unit can’t already be engaged, and Vehicles must be Walkers or Characters.', side: 'any', src: 'Core', uses: 16, n: 'Heroic Intervention · Into the Fray', cp: 2, alt: 'heroic', s: 'As above, but charge any enemy within 6″. A charge roll above 6 counts as 6.', when: [['charge', 'opp']] },
   { id: 'epic', ref: '15.03, 24.28', b: 'Use this when a unit with a Character in it is picked to fight. One Character’s melee weapons gain Precision, so they can damage an enemy Character directly instead of the models around them.', side: 'any', src: 'Core', uses: 5, more: true, n: 'Epic Challenge', cp: 1, s: 'When a Character’s unit is picked to fight: one Character’s melee weapons get Precision this phase.', when: [['fight', 'any']], c: c => c.anyCharacter() },
   { id: 'counter', ref: '15.12', b: 'After an enemy unit has fought, one of your units fights next, ahead of their other units. Use it to get attacks in with a unit that might be destroyed while it waits.', bt: 'After one of your units has fought, they can make one of theirs fight next, ahead of your other units. If you have two important fights, start with the one you can’t afford to have interrupted.', side: 'any', src: 'Core', uses: 20, n: 'Counteroffensive', cp: 2, s: 'After an enemy unit fights: one of your units gets Fights First and must fight next.', when: [['fight', 'opp']] },
-  { id: 'reroll', ref: '15.02', b: 'Roll one die again after seeing the result, for almost any roll your unit makes. It covers hit, wound, damage, save, Advance and hazard rolls, and rolls for number of attacks. For a charge, roll both dice again. The new result stands.', side: 'any', src: 'Core', uses: 30, n: 'Command Re-roll', cp: 1, s: 'Re-roll one hit, wound, damage, save, Advance, charge, hazard or number-of-attacks roll. One die only, except charges.', when: [['move', 'any'], ['shoot', 'any'], ['charge', 'any'], ['fight', 'any']] }
+  { id: 'reroll', ref: '15.02', b: 'Roll one die again after seeing the result, for almost any roll your unit makes. It covers hit, wound, damage, save, Advance and hazard rolls, and rolls for number of attacks. For a charge, roll both dice again. The new result stands.', bt: 'Works the same as yours, for a roll made for one of their units. Mark it here to keep their CP right.', side: 'any', src: 'Core', uses: 30, n: 'Command Re-roll', cp: 1, s: 'Re-roll one hit, wound, damage, save, Advance, charge, hazard or number-of-attacks roll. One die only, except charges.', when: [['move', 'any'], ['shoot', 'any'], ['charge', 'any'], ['fight', 'any']] }
 ];
 // A Stratagem is once per phase, so one that spans several phases is tracked per phase.
 // uses: how often it came up in the 21 logged games in the research doc, both players together. Update the number and the order follows.
@@ -1077,7 +1077,7 @@ function stratBtns(c, s, ph) {
   const t = c.t;
   const ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
   const mine = STRATS.filter(x => !(x.stop && c.side === 'them') && (!x.det || iHave(x, c)) && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'you'))) && (!x.c || x.c(c)) && ok(x, 'you'));
-  const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && x.id !== 'reroll' && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))))
+  const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))))
     // Where both players can use a Stratagem in the same phase, theirs needs its own id. Older saves have it under the shared one.
     .map(x => !x.det && x.when.some(([, w]) => w === 'any') && t.strat[stratKey(x, ph)] !== 'them' ? { ...x, id: 'opp.' + x.id } : x);
   // Common ones first; rare ones wait behind More unless they have already been used this phase.
@@ -1308,11 +1308,12 @@ function buildButton() {
 }
 // Both armies on the first setup step.
 function armyCard(a, side) {
-  const mine = side === 'you', open = ui.list === side, no = a.units.filter(u => !known(u)), locked = mine && LOG.length;
-  return `<div class="card"><h2>${mine ? 'Your' : 'Their'} army${a.name ? ' · ' + esc(a.name) : ''}</h2>
+  const mine = side === 'you', open = ui.list === side, no = a.units.filter(u => !known(u)), locked = mine && LOG.length, sample = mine && !SETUP.army && !LOG.length;
+  return `<div class="card"><h2>${sample ? 'Sample' : mine ? 'Your' : 'Their'} army${a.name ? ' · ' + esc(a.name) : ''}</h2>
+   ${sample ? '<p style="margin:6px 0 0">Muster starts with this army so you can look around. Build or import your own before you play.</p>' : ''}
    <p class="hint">${[a.faction, a.det.raw].filter(Boolean).map(esc).join(' · ') || 'Faction not given'}</p>
    <p>${many(a.units.length, 'unit')} · ${a.pts} pts${no.length ? ` · <b>${no.length} without rules in Muster</b>` : ''}</p>
-   ${mine && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. ${a.built ? 'Change the army to bring it down.' : 'Trim the list in your army builder.'}</div>` : ''}
+   ${mine && !sample && a.pts > (a.limit || 2000) ? `<div class="warnbox">${a.pts} points: ${a.pts - (a.limit || 2000)} over the ${a.limit || 2000} limit. ${a.built ? 'Change the army to bring it down.' : 'Trim the list in your army builder.'}</div>` : ''}
    <button type="button" class="more" aria-expanded="${open}" data-a="showList" data-k="${side}">${open ? 'Hide the units' : 'Show the units'}</button>
    ${open ? a.units.map(u => `<div class="unitline"><span>${esc(u.label)} ${known(u) ? '' : '<span class="badge">no rules yet</span>'}</span><span class="hint">${u.pts ?? '?'}</span></div>`).join('') : ''}
    ${locked ? '<p class="hint">Your army is fixed while a game is running.</p>' : !mine && LOG.length ? '<p class="hint">Their list is fixed while a game is running.</p>' : `${mine ? buildButton() : ''}<button type="button" class="big alt" data-a="import" data-k="${side}">${mine ? (SETUP.army && !SETUP.army.built ? 'Change or replace your list' : 'Import a list instead') : 'Change or replace their list'}</button>
