@@ -240,7 +240,7 @@ main{flex:1;padding-bottom:40vh}
 /* A detachment's row. Its Details button sits under the price, so it adds no height to the list. */
 .det{position:relative}.det .opt{min-height:88px}.det .cost{min-width:62px;text-align:right}
 .det>.more{position:absolute;right:0;bottom:0;min-width:86px;margin:0;padding:0 13px;text-align:right;font-size:16px}
-.det .good{display:block;color:var(--ink)}.det .opt.no .good{color:inherit}
+.opt .good{display:block;color:var(--ink)}.opt.no .good{color:inherit}
 .lead{font-size:var(--t-lead);font-weight:700}
 .mine b{color:var(--you)}
 .about p{margin:8px 0 0}.about .cap{margin:16px 0 0}.about .cap+p{margin-top:2px}
@@ -353,7 +353,8 @@ const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 // What each detachment rewards and which units it helps, in our own words. The builder's Detachments step shows it.
 // good: the short line in the list. b: what its main rule does. also: what its Stratagems and enhancements add.
 // who: the kinds of unit its main rule helps, from UNIT_KINDS below, or single units by name. whoText: the same in words. all: it helps every unit.
-// Unverified: all of it comes from a community copy of the rules, read on 29 December 2026. docs/RULES.md says which parts an official source supports.
+// Inner Circle Task Force and Wrath of the Rock were checked in the official app on 30 December 2026.
+// Unverified: the rest comes from a community copy of the rules, read on 29 December 2026. docs/RULES.md says which parts an official source supports.
 const DET_INFO = {
   'Assault Brethren': { all: true, good: 'Getting a whole army into melee quickly.',
     b: 'Combat Doctrines are bonuses for your whole army that last until your next Command phase. Each normally works once per battle. This gives you the Assault doctrine one extra time. While it is active, your units can Advance and still charge.',
@@ -475,6 +476,19 @@ const UNIT_KINDS = {
   'Vehicles without legs': ['Astraeus', 'Firestrike Servo-Turrets', 'Gladiator Lancer', 'Gladiator Reaper', 'Gladiator Valiant', 'Invader ATVs', 'Nephilim Jetfighter', 'Ravenwing Dark Talon', ...SPEEDERS, ...TRANSPORTS]
 };
 
+// ==== src/data/enhancements.js ====
+// What an enhancement does and who can take it, in our own words. The builder shows it, and greys out units that can't take it.
+// s: what it does. who: who can take it. kind: the same as a list in UNIT_KINDS (src/data/detachments.js). Leave kind out when any Character can.
+// Only the two detachments Muster has rules for. Checked in the official app on 30 December 2026, from Robin's screenshots.
+const ENH_INFO = {
+  'Ancient Weapons': { s: 'Their melee attacks get +2 Strength, and take 1 more off the enemy’s saves (AP).', who: 'Any Character' },
+  'Champion of the Deathwing': { s: 'Their unit’s attacks have Sustained Hits 1 against enemies in range of the objective you picked with Vowed Target.', who: 'Deathwing Characters', kind: 'Deathwing on foot' },
+  'Deathwing Assault': { s: 'Their unit can arrive by Deep Strike in your first turn, instead of from round 2.', who: 'Deathwing Characters with Deep Strike', kind: 'Terminators' },
+  'Lord of the Ravenwing': { s: 'Their unit can re-roll its charge rolls.', who: 'Ravenwing Characters', kind: 'Mounted' },
+  'Singular Will': { s: 'Their unit can move up to D3+3″ when it consolidates, instead of 3″.', who: 'Deathwing Characters', kind: 'Deathwing on foot' },
+  'Tempered in Battle (Aura)': { s: 'Your units within 6″ of them can re-roll Leadership rolls, which includes Battle-shock.', who: 'Any Character' }
+};
+
 // ==== src/data/examples.js ====
 // Cases that look wrong at the table but are the rule. Each has a drawing of the same name in src/ui/atoms/pictures.js.
 // v: the answer in a word or two. cap: a heading, when the case isn't one that looks wrong. t: what the picture shows and why. {S} is the shooting unit and {T} the target.
@@ -487,7 +501,7 @@ const EXAMPLES = {
   consolidate: { v: 'Towards the enemy', t: 'The unit isn’t engaged, and an objective is close. But an enemy is within 3″, so if the unit consolidates, it has to go for the enemy.', ref: '12.08' },
   next: { v: 'They pick next', t: 'It is your turn and you charged with two units. After the second one has fought, your opponent picks the next unit. On their turn it is the other way round.', ref: '12.04' },
   charge: { v: 'Can’t charge it', t: 'You rolled 7. Moving 7″ would end within 2″ of the target, but the target is 8″ away. The roll has to cover the whole distance, so you need an 8.', ref: '11.02.01, 11.04' },
-  arrive: { cap: 'How the two work together', v: 'Never both on one arrival', t: 'The Homer is for Rapid Ingress, as the enemy’s Movement phase ends. The unit lands more than 8″ away and can charge on its own next turn. Relic Teleportarium is for Deep Strike in the unit’s own Movement phase. It can land 6″ away but can’t charge that turn. Muster’s wording of both isn’t official, so check your cards.', ref: '15.07, 20.04' },
+  arrive: { cap: 'How the two work together', v: 'Never both on one arrival', t: 'The Homer is for Rapid Ingress, as the enemy’s Movement phase ends. The unit lands more than 8″ away and can charge on its own next turn. Relic Teleportarium is for Deep Strike in the unit’s own Movement phase. It can land just over 6″ away but can’t charge that turn.', ref: '15.07, 20.04' },
   lone: { v: 'Not seen', t: 'A Lone Operative stands in the open with nothing in between. The shooter is 13″ away, and has to be within 12″ to see it.', ref: '24.24' },
   melee: { v: 'Can be shot', t: 'The Vehicle is in melee with a friend of {S}. It can still be shot at, with −1 to hit. If it were Infantry, it couldn’t.', ref: '17.03' }
 };
@@ -759,7 +773,7 @@ const RULES = [
   { id: 'dwIgnore', o: 'you', unit: ['dwterm'], k: 'Deathwing Terminators', n: 'Deathwing', s: 'Their attacks ignore hit and BS/WS modifiers, including cover.', when: [['shoot', 'own'], ['fight', 'any']] },
   { id: 'braziers', o: 'you', unit: ['companions'], k: 'Companions', n: 'Braziers of Judgement', s: 'Stealth; enemy melee attacks against them get −1 to hit.', when: [['shoot', 'opp'], ['fight', 'any']] },
   { id: 'enmity', o: 'you', unit: ['companions'], k: 'Companions', n: 'Enmity for the Unworthy', s: '+1 to hit against Characters.', when: [['fight', 'any']] },
-  { id: 'watcher', o: 'you', unit: ['azrael', 'knights', 'dwterm'], k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle per unit, after a mortal wound: Feel No Pain 4+ against mortal wounds.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'watcher', o: 'you', unit: ['azrael', 'knights', 'dwterm'], k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle for each unit that has one, after a mortal wound: Feel No Pain 4+ against mortal wounds for the rest of the phase.', when: [['shoot', 'opp'], ['charge', 'opp'], ['fight', 'any']] },
   { id: 'heavy', ref: '24.16', b: 'A unit of yours stayed still, so its Heavy weapons get +1 to hit: a 4+ becomes a 3+. It only counts if no model moved more than 3″ and the unit isn’t engaged (within 2″ of an enemy).', bt: 'Their Heavy weapons are more accurate if the unit stayed still. They get +1 to hit when no model moved more than 3″ this turn and the unit isn’t engaged (within 2″ of an enemy).', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy is on', tn: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
   { id: 'hazard', ref: '24.15, 06.03', b: 'Supercharged plasma can hurt the unit firing it. After it shoots, roll a D6 for each supercharged gun. Hellblasters add 1 to that roll, so only a 1 costs them a mortal wound, which skips the save.', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hellblasters') },
   { id: 'acumen', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Strategic Acumen', s: 'Pick a doctrine for his unit until your next Command phase.', t: 'They pick a doctrine for his unit until their next Command phase.', when: [['cmd', 'own']] },
@@ -878,15 +892,16 @@ const WSTATS = [['A', 'Attacks. How many dice to roll.'], ['BS or WS', 'The roll
 // Detachment Stratagems are side: 'you' because the summaries were written for the sample army. They show for whoever has the detachment (det).
 // needs: a trait from matchup.js. Theirs is left out when their army certainly has no unit that could use it. Yours is checked by c.
 const STRATS = [
-  { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn.', when: [['cmd', 'own']] },
+  { id: 'lionsWill', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Lion’s Will', cp: 1, s: 'A unit in range of an objective gets +1 OC until end of turn. Works in either player’s Command phase.', when: [['cmd', 'any']] },
   { id: 'tacMastery', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Tactical Mastery', s: 'A Deathwing or Ravenwing unit gets a doctrine of your choice until your next Command phase.', t: 'A Deathwing or Ravenwing unit gets a doctrine of their choice until their next Command phase.', cp: 1, when: [['cmd', 'own']] },
   { id: 'bravery', ref: '15.04', b: 'Use this just before a Battle-shock test you can’t afford to fail, such as for a unit holding an objective. The test passes without rolling. It works once per battle, and not on a unit that is already Battle-shocked.', side: 'you', src: 'Core', uses: 13, n: 'Insane Bravery', cp: 1, s: 'Once per battle, before you roll: one Battle-shock test passes automatically.', when: [['cmd', 'own']], c: c => c.anyHalf() && !c.usedBefore('bravery') },
-  { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike in its own Movement phase can set up 6″ away instead of 8″. It can’t charge this turn. Doesn’t combine with the Teleport Homer.', when: [['move', 'own']], c: c => c.anyReserve() },
-  { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
-  { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing charge: roll a D6 per engaged model, each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
+  { id: 'teleport', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Relic Teleportarium', cp: 1, s: 'A Deathwing unit arriving by Deep Strike in its own Movement phase can set up more than 6″ from enemies instead of more than 8″. It can’t charge this turn. Doesn’t combine with the Teleport Homer.', when: [['move', 'own']], c: c => c.anyReserve() },
+  { id: 'relics', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Relics of the Dark Age', cp: 1, s: 'An Infantry or Mounted unit’s ranged attacks get +2 Strength this phase.', when: [['shoot', 'own']] },
+  { id: 'wrathLion', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Wrath of the Lion', cp: 1, s: 'After a Deathwing unit charges, pick one enemy unit engaged with it. Roll a D6 for each of your models engaged with that enemy: each 3+ is a mortal wound (max 6).', t: 'After a Deathwing unit charges, they pick one of your units engaged with it and roll a D6 for each of their models engaged with yours: each 3+ is a mortal wound (max 6).', when: [['charge', 'own']] },
   { id: 'justice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Inescapable Justice', cp: 1, s: 'A unit selected to fight gets Precision on its melee attacks.', when: [['fight', 'any']] },
   { id: 'duty', side: 'you', det: 'Inner Circle Task Force', src: 'Inner Circle TF', n: 'Duty Unto Death', cp: 1, s: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with an enemy in range of your vowed objective.', t: 'Deathwing targeted in melee: a model that dies before fighting stays to fight on a 4+. Add 1 to the roll if the unit is engaged with one of your units in range of their vowed objective.', when: [['fight', 'any']] },
-  { id: 'sacrifice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'In Sacrifice, Victory', cp: 1, s: 'A Deathwing unit destroyed on an objective: that objective stays secured for you.', t: 'A Deathwing unit destroyed on an objective: that objective stays secured for them.', when: [['shoot', 'opp'], ['fight', 'any']] },
+  { id: 'sacrifice', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'In Sacrifice, Victory', cp: 1, s: 'Any phase: a Deathwing or Ravenwing unit destroyed in range of an objective secures it for you, if that unit controlled it at the end of the last phase and no enemy is in range.', t: 'Any phase: a Deathwing or Ravenwing unit destroyed in range of an objective secures it for them, if that unit controlled it at the end of the last phase and none of yours are in range.', when: [['shoot', 'any'], ['charge', 'any'], ['fight', 'any']] },
+  { id: 'knightsIron', side: 'you', det: 'Wrath of the Rock', src: 'Wrath of the Rock', n: 'Knights of Iron', cp: 1, s: 'A Ravenwing unit about to move or charge can go straight through dense terrain, such as walls.', when: [['move', 'own'], ['charge', 'own']], c: c => c.anyWith('RAVENWING') },
   // The ten core Stratagems (Insane Bravery is above). from: first battle round it can be used. alt: same Stratagem, other mode.
   { id: 'explosives', needs: 'explosives', ref: '15.06', b: 'Throw grenades at an enemy within 8″ that the thrower can see. Roll six dice: each 4+ is a mortal wound. Those skip the save, so this works on tough targets. Neither unit can be engaged, and the throwing unit can’t have Advanced.', side: 'any', src: 'Core', uses: 18, n: 'Explosives', cp: 1, s: 'An unengaged unit with Explosives that didn’t Advance picks a visible, unengaged enemy within 8″: roll six D6, each 4+ is a mortal wound.', when: [['shoot', 'own']], c: c => c.anyExplosives() },
   { id: 'crushing', needs: 'big', ref: '15.05', b: 'A Monster or Vehicle that has just charged rams an enemy it reached. Roll a D6 for each point of its Toughness (T). Each 5 or 6 is a mortal wound on that enemy, and each 1 is a mortal wound on the rammer. Neither can take more than 6.', side: 'any', src: 'Core', uses: 2, more: true, n: 'Crushing Impact', cp: 1, s: 'After a Monster or Vehicle charges: roll a D6 per point of its Toughness. Each 5+ is a mortal wound on the enemy, each 1 is one on itself (max 6 each).', when: [['charge', 'own']], c: c => c.chargedWith('VEHICLE', 'MONSTER') },
@@ -965,10 +980,11 @@ const CAT_HINT = {
 // ==== src/data/units.js ====
 // Datasheets: every unit Muster has rules for.
 // Weapon: [name, range, A, skill, S, AP, D, [abilities]]
+// w: the weapons a unit starts with. alt: weapons it can take instead, shown only when the player's list has them.
 const W = (n, r, a, sk, s, ap, d, ab) => ({ n, r, a, sk, s, ap, d, ab: ab || [] });
 // has: abilities other rules look for, by the names used in matchup.js, shoot-check.js and their logic.
 const UNITS = {
-  azrael: { name: 'Azrael', pts: 150, models: 1, kw: ['INFANTRY', 'CHARACTER', 'EPIC HERO', 'DEATHWING'], ok: true, strategist: true,
+  azrael: { name: 'Azrael', pts: 150, models: 1, kw: ['INFANTRY', 'CHARACTER', 'EPIC HERO', 'DEATHWING', 'EXPLOSIVES'], ok: true, strategist: true,
     st: ['6″', '5', '2+', '4+', '6', '6+', '1'],
     w: [W('Lion’s Wrath', '24″', '2', '2+', '8', '-3', '2', ['Rapid Fire 1', 'Devastating Wounds', 'Anti-Infantry 4+']), W('The Sword of Secrets', 'Melee', '6', '2+', '6', '-4', '2', ['Devastating Wounds'])],
     ab: [['Supreme Grand Master', 'His unit’s attacks gain Sustained Hits 1.', 'passive'], ['Masterful Tactician', 'Your Movement phase: a visible friendly unit within 9″ gets a Combat Doctrine of your choice until your next Command phase.', 'move'], ['Watcher in the Dark', 'Once per battle, after his unit takes a mortal wound: Feel No Pain 4+ against mortal wounds.', 'any'], ['The Lion Helm', 'His whole unit has a 4+ invulnerable save.', 'passive']],
@@ -1001,10 +1017,12 @@ const UNITS = {
   knights: { name: 'Deathwing Knights', pts: 255, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true, homer: true,
     st: ['5″', '6', '2+', '4+', '4', '6+', '1'],
     w: [W('Great weapon of the Unforgiven (Knight Master)', 'Melee', '5', '2+', '6', '-2', '2', ['Devastating Wounds', 'Sustained Hits 1']), W('Mace of absolution', 'Melee', '4', '2+', '6', '-2', '2', ['Anti-Monster 4+', 'Anti-Vehicle 4+'])],
-    ab: [['Inner Circle', 'Attacks against this unit get −1 Damage.', 'defence'], ['Teleport Homer', 'Once per battle: Rapid Ingress costs 1 CP less to arrive near the homer.', 'any'], ['Watcher in the Dark', 'Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
+    alt: [W('Relic weapon (Knight Master)', 'Melee', '6', '2+', '7', '-2', '2', ['Lethal Hits']), W('Power weapon', 'Melee', '5', '2+', '6', '-2', '2')],
+    ab: [['Inner Circle', 'Attacks against this unit get −1 Damage.', 'defence'], ['Teleport Homer', 'Once per battle: Rapid Ingress costs 1 CP less to arrive near the homer.', 'any'], ['Watcher in the Dark', 'An option the unit can take. Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
   dwterm: { name: 'Deathwing Terminator Squad', has: ['Ignores hit penalties'], pts: 190, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true,
     st: ['5″', '6', '2+', '4+', '3', '6+', '1'],
     w: [W('Storm bolter', '24″', '2', '3+', '5', '-1', '1', ['Rapid Fire 2']), W('Power fist', 'Melee', '3', '3+', '8', '-2', '2')],
+    alt: [W('Assault cannon', '24″', '6', '3+', '6', '-2', '1', ['Sustained Hits 1']), W('Cyclone missile launcher · frag', '36″', '8', '3+', '4', '-1', '1', ['Blast 2']), W('Cyclone missile launcher · krak', '36″', '2', '3+', '10', '-2', 'D3+3'), W('Heavy flamer', '12″', '3', '—', '5', '-1', '1', ['Blast 2', 'Torrent']), W('Plasma cannon · standard', '36″', '3', '3+', '7', '-2', '2', ['Blast 1']), W('Plasma cannon · supercharge', '36″', '3', '3+', '8', '-3', '3', ['Blast 1', 'Hazardous'])],
     ab: [['Deathwing', 'Its attacks ignore modifiers to hit rolls and to BS/WS, including cover.', 'passive'], ['Watcher in the Dark', 'Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
   hellblasters: { name: 'Hellblaster Squad', pts: 115, models: 5, kw: ['INFANTRY', 'EXPLOSIVES'], ok: true,
     st: ['6″', '5', '3+', '–', '2', '6+', '1'],
@@ -1038,10 +1056,10 @@ const byName = new Map(Object.entries(UNITS).map(([key, d]) => [plain(d.name), k
 const weaponName = w => plain(w.n.split(' · ')[0].replace(/\(.*\)/, ''));
 // One unit's datasheet as this list has it: only the weapons it was given, and anything without data named in extra.
 function sheetOf(u) {
-  const d = u.key && UNITS[u.key], gear = u.gear || [], names = gear.map(g => plain(g.n));
-  if (!d) return { name: u.name, pts: u.pts, models: u.models, kw: u.char ? ['CHARACTER'] : [], st: null, w: [], ab: [], extra: [...gear, ...(u.opts || [])].map(g => g.n), unknown: true, ok: true };
-  const has = new Set([...d.w.map(weaponName), ...d.ab.map(a => plain(a[0]))]);
-  return { ...d, pts: u.pts ?? d.pts, models: u.models ?? d.models, w: gear.length ? d.w.filter(w => names.includes(weaponName(w))) : d.w, extra: [...gear, ...(u.opts || [])].filter(g => !has.has(plain(g.n))).map(g => g.n) };
+  const d = u.key && UNITS[u.key], gear = u.gear || [], taken = [...gear, ...(u.opts || [])], names = taken.map(g => plain(g.n)), listed = w => names.includes(weaponName(w));
+  if (!d) return { name: u.name, pts: u.pts, models: u.models, kw: u.char ? ['CHARACTER'] : [], st: null, w: [], ab: [], extra: taken.map(g => g.n), unknown: true, ok: true };
+  const has = new Set([...d.w, ...(d.alt || [])].map(weaponName).concat(d.ab.map(a => plain(a[0]))));
+  return { ...d, pts: u.pts ?? d.pts, models: u.models ?? d.models, w: [...(gear.length ? d.w.filter(listed) : d.w), ...(d.alt || []).filter(listed)], extra: taken.filter(g => !has.has(plain(g.n))).map(g => g.n) };
 }
 function detInfo(raw) {
   const known = DETS.filter(d => plain(raw).includes(plain(d)));
@@ -1173,6 +1191,8 @@ function addWhy(b, n) {
 function enhWhy(b, u, e) {
   if (KIND[u.n] === 'epic') return 'Named characters can’t have one';
   if (!e.up && !isHero(u.n)) return 'Characters only';
+  const { kind, who } = ENH_INFO[e.n] || {};
+  if (kind && !UNIT_KINDS[kind].includes(u.n)) return `Only for ${who}`;
   const others = b.units.filter(x => x !== u && x.enh), same = others.filter(x => x.enh === e.n);
   if (same.length >= (e.up ? 3 : 1)) return e.up ? 'Already on three units' : 'Already on ' + same[0].n;
   if (!same.length && new Set(others.map(x => x.enh)).size >= BATTLES[b.limit].enh) return `Your army has ${BATTLES[b.limit].enh}, the most allowed`;
@@ -1794,7 +1814,8 @@ function detSheet(b, n) {
    ${b.units.length ? `<p class="mine"><b>In your army:</b> ${mine.length === new Set(b.units.map(u => u.n)).size ? 'every unit' : mine.length ? esc(mine.join(', ')) : 'none of your units yet'}.</p>` : ''}
    ${rest.length ? `<p><b>${b.units.length && mine.length ? 'You could add' : 'Units you can take'}:</b> ${esc(rest.join(', '))}.</p>` : ''}
    <div class="cap">What else it gives you</div><p>${linked(x.also)}</p>
-   <p>${d.enh.length > 1 ? 'Enhancements' : 'Enhancement'}: ${d.enh.map(([e, pts]) => `${esc(e)} (${pts} points)`).join(', ')}.</p>
+   ${d.enh.every(([e]) => ENH_INFO[e]) ? `<div class="cap">Enhancements</div>${d.enh.map(([e, pts]) => `<p><b>${esc(e)}</b> · ${pts} points. ${esc(ENH_INFO[e].who)}. ${linked(ENH_INFO[e].s)}</p>`).join('')}`
+     : `<p>${d.enh.length > 1 ? 'Enhancements' : 'Enhancement'}: ${d.enh.map(([e, pts]) => `${esc(e)} (${pts} points)`).join(', ')}.</p>`}
    <div class="cap">Choosing it</div><p>Force Disposition: ${esc(d.disp.join(' or '))}.</p>
    ${d.tag ? `<p>Unique: ${esc(d.tag)}. You can’t combine it with another detachment that has the same tag.</p>` : ''}
    <p class="hint">Summary only, from an unofficial copy of the rules. Read the exact rule in your book or the Warhammer app before you play.</p>
@@ -1822,12 +1843,12 @@ function buildSheet(u, b) {
    <div class="shead"><h2>${esc(u.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
    <p role="status"><b>${costOf(b, u)} points</b>${extra ? ` · includes +${extra}, because it is number ${nth} of these in your army` : ''}</p>
    ${problemsIn(b).filter(x => x.id === u.id).map(x => `<p class="why">${esc(x.text)}</p>`).join('')}
-   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="even">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : ''}
+   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="even">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : hero ? '' : `<div class="cap">Size</div><p>${many(p.sizes[0][0], 'model')}. This unit has only one size.</p>`}
+   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint">${pts} points each</span></span><span class="step">${pm(false, `data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"`, c ? '' : 'disabled')}<b>${c}</b>${pm(true, `data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"`, c < u.models ? '' : 'disabled')}</span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
+   ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">${enhs.every(e => ENH_INFO[e.n]) ? 'Extras from your detachments. This unit can have one, and each can be used once.' : 'Extras from your detachments. This unit can have one. For any without a description here, read who can take it first.'}</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, e.pts + ' pts', ENH_INFO[e.n] ? `<span class="good">${esc(ENH_INFO[e.n].s)}</span>` : esc(e.det) + (e.up ? ' · Upgrade' : ''))).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
    ${hero ? `<div class="cap">Warlord</div><p class="hint">Your army’s commander. If they carry the Transhuman Strategist rule, you gain an extra Command Point each battle round.</p>${pick(!!u.warlord, '', 'data-a="bLord"', u.warlord ? 'This is your Warlord' : 'Make this your Warlord')}` : ''}
    ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
      ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, numbered(b, j.u), many(j.u.models, 'model'))).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
-   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint">${pts} points each</span></span><span class="step">${pm(false, `data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"`, c ? '' : 'disabled')}<b>${c}</b>${pm(true, `data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"`, c < u.models ? '' : 'disabled')}</span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
-   ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">A one-off extra from your detachments. Read who can take it before you choose.</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, e.pts + ' pts', esc(e.det) + (e.up ? ' · Upgrade' : ''))).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
    ${rulesFor(u.n) ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(u.n)}">Datasheet</button>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
    <div class="two"><button type="button" class="big alt" data-a="bDrop">Remove</button><button type="button" class="big alt" data-a="bTwin"${more ? ' disabled' : ''}>Add another</button></div>
    <button type="button" class="big" data-a="bClose">Done</button>
@@ -1842,8 +1863,9 @@ const groupOpen = (m, key) => m.shut?.[key] ?? (key.startsWith('army:') || key =
 function unitColumns(m, b, probs) {
   const left = b.limit - totalOf(b), free = b.units.filter(u => !b.attach[u.id]);
   const group = (key, label, n, body) => { const open = groupOpen(m, key); return `<div class="grp"><h3><button type="button" aria-expanded="${open}" data-a="bGroup" data-k="${key}">${label}<span>${n}</span><i aria-hidden="true"></i></button></h3>${open ? body() : ''}</div>`; };
-  const mine = u => { const p = PRICE[u.n], body = b.units.find(x => x.id === b.attach[u.id]), info = [p.sizes.length > 1 ? many(u.models, 'model') : '', body ? 'Joined' : '', u.enh].filter(Boolean).join(' · ');
-    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
+  const mine = u => { const p = PRICE[u.n], body = b.units.find(x => x.id === b.attach[u.id]), open = isHero(u.n) && KIND[u.n] !== 'epic' && enhList(b).some(e => !enhWhy(b, u, e)),
+    info = [isHero(u.n) && u.models === 1 ? '' : many(u.models, 'model'), ...Object.entries(u.opts).filter(([, c]) => c).map(([n, c]) => `${c}× ${n}`), body ? 'Joined' : '', u.enh || (open ? 'No enhancement' : '')].filter(Boolean).join(' · ');
+    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}<span class="lnk">${p.sizes.length > 1 || p.opts || isHero(u.n) ? 'Change' : 'Details'}</span>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
      <div class="foot2"><span>${costOf(b, u)} pts</span>${pm(false, `data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}"`)}</div></div>`; };
   const have = p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), info = [roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : roles[0] ? 'Support' : '', n && !why ? n + ' in army' : ''].filter(Boolean).join(' · ');
     return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${info ? `<span class="hint">${info}</span>` : ''}${why ? `<span>${esc(why)}</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
@@ -2146,7 +2168,7 @@ function viewBuild() {
     const loose = b.units.filter(u => PRICE[u.n].lead && !b.attach[u.id]); if (loose.length) look.push(`On their own: ${loose.map(u => u.n).join(', ')}. That is allowed, but Characters are safer inside a unit.`);
     if (rides.length) look.push(`${rides.map(u => u.n).join(', ')}: each must start the game with a unit inside.`);
     if (b.units.some(u => KIND[u.n] === 'epic' && !u.warlord)) look.push('Some named characters must be the Warlord if you bring them. Check their datasheets.');
-    if (b.units.some(u => u.enh)) look.push('Each enhancement says who can take it. Muster doesn’t have those limits, so check yours.');
+    const unread = [...new Set(b.units.map(u => u.enh).filter(e => e && !ENH_INFO[e]))]; if (unread.length) look.push(`Check who can take ${unread.join(' and ')}. Muster doesn’t know.`);
     if (b.dets.some(n => !DETS.includes(n))) look.push('Some detachments list units you must or can’t include. Check ' + b.dets.filter(n => !DETS.includes(n)).join(' and ') + '.');
     if (b.units.some(u => (PRICE[u.n].opts || []).length)) look.push('Check on the datasheet how many of each paid weapon a unit can take.');
     h = `${probs.length ? `<div class="card bad"><h2>To fix · ${probs.length}</h2>${probs.map(p => `<button type="button" class="ur" data-a="bFix" data-i="${p.step}" data-id="${p.id || ''}"><span>${esc(p.text)}</span><span class="lnk">Fix</span></button>`).join('')}</div>`
@@ -2237,7 +2259,7 @@ function viewGame() {
       if (m === 'fb' && c.doc === 'tactical') notes.push(['Tactical Doctrine: can shoot after Falling Back', 0]);
       if (m === 'adv') notes.push([c.doc === 'devastator' ? 'Devastator Doctrine: all ranged weapons count as Assault' : 'Advanced: Assault weapons only', 0]);
       if (m === 'still' && g.ws.some(w => w.ab.includes('Heavy'))) notes.push(['Heavy: +1 to hit', 0]);
-      if (st === 'shot' && g.ws.some(w => w.ab.includes('Hazardous'))) notes.push(['Supercharge? Roll Hazardous after (only a 1 hurts)', 0]);
+      if (st === 'shot' && g.ws.some(w => w.ab.includes('Hazardous'))) notes.push([`Supercharge? Roll Hazardous after (${g.members.some(m => unitOf(m).key === 'hellblasters') ? 'only a 1 hurts' : 'a 1 or 2 hurts'})`, 0]);
       if (g.guess) notes.push(['Not all of its weapons are in Muster. Check the datasheet.', 0]);
       const blocked = m === 'fb' && c.doc !== 'tactical' && g.sure;
       return `<div class="row">${unitLink(g)}<div class="seg">${blocked ? '' : btn('Shot', st === 'shot', ans('sh:' + g.id, 'shot')) + btn('Didn’t', st === 'none', ans('sh:' + g.id, 'none'))}</div>${notes.map(([n, w]) => `<span class="note${w ? ' w' : ''}">${esc(n)}</span>`).join('')}</div>`;
