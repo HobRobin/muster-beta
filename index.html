@@ -273,6 +273,25 @@ main{flex:1;padding-bottom:40vh}
 .kw b{padding:1px 7px;border-radius:var(--r-s);background:var(--corebg)}
 .ab{margin:10px 0 0}.ab b{color:var(--side,var(--you))}
 
+/* ==== src/ui/organisms/how-it-works.css ==== */
+/* "How the game works": a tall panel whose pages sit side by side in a strip. The page snaps into place after a swipe. */
+.sheet>.how{display:flex;flex-direction:column;height:94vh;height:94dvh;max-height:none;padding:12px 0 16px;overflow:hidden}
+.how .shead{flex:none;padding:0 14px}
+/* Quiet on purpose: the dots say there is more to the side, so people swipe, and the buttons are there for those who don't. */
+.turn{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 14px 0;border-top:1px solid var(--line)}
+.turn button{justify-self:start;min-width:72px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font-size:var(--t-lead);font-weight:600;text-align:left}.turn button:disabled{visibility:hidden}
+.turn .on[data-a]{justify-self:end;padding:0 20px;border-radius:22px;background:var(--youbg);color:var(--you);text-align:center}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--off);transition:width .2s}.dots i.on{width:24px;background:var(--you)}
+/* The way in, on the first setup step: a row that opens something, not one more big button. */
+.start{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);text-align:left}
+.start>span{flex:1}.start b{display:block;font-size:var(--t-lead)}.start svg{flex:none;width:48px}
+.start .sh{fill:var(--you);stroke:var(--you)}.start .arm{stroke-width:4;stroke-linecap:round}
+.chev{flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
+.track>section{flex:0 0 100%;overflow-y:auto;padding:4px 14px 12px;scroll-snap-align:start;scroll-snap-stop:always}
+.track h2{margin:0}.track p{margin:6px 0 0}.track .pic{margin-top:10px}
+.track ol,.track ul{margin:14px 0 0;padding-left:24px}.track li+li{margin-top:10px}.track li::marker{font-weight:700}
+
 /* ==== src/ui/organisms/matchup-card.css ==== */
 /* One kind of unit on the matchup card. */
 .trait{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
@@ -506,6 +525,52 @@ const EXAMPLES = {
   lone: { v: 'Not seen', t: 'A Lone Operative stands in the open with nothing in between. The shooter is 13″ away, and has to be within 12″ to see it.', ref: '24.24' },
   melee: { v: 'Can be shot', t: 'The Vehicle is in melee with a friend of {S}. It can still be shot at, with −1 to hit. If it were Infantry, it couldn’t.', ref: '17.03' }
 };
+
+// ==== src/data/how-it-works.js ====
+// The short rundown behind "How the game works" on the first setup step, for someone who has never played. Each entry is one page.
+// Mechanics only, no lore, in our own words. Pictures first, and one subject to a page.
+// pic: a drawing in src/ui/atoms/pictures.js. list: steps in order, as [name, text]. facts: the same without an order. rows: a drawing with a caption each, as [drawing, name, text]. after: a last line.
+const HOW = [
+  { n: 'The aim', pic: 'table', ref: '14.02',
+    t: 'After five rounds, the player with the most Victory Points (VP) wins. Your missions say what scores them. Often it is holding objectives, which are marked places on the table.',
+    after: 'To hold an objective, have more there than your opponent. Each model counts for a number, its Objective Control (OC), and the higher total holds it. Destroying enemies helps, but you can lose most of your army and still win.' },
+  { n: 'Your army', pic: 'units', ref: '01.02, 02.02',
+    t: 'Models move and fight in groups called units. Some units are a single model. Each unit has a datasheet, which lists its weapons and the numbers below.',
+    facts: [
+      ['Move (M)', 'How many inches it can go.'],
+      ['Toughness (T)', 'How hard it is to wound.'],
+      ['Save (Sv)', 'The roll its armour needs to stop a wound. Lower is better.'],
+      ['Wounds (W)', 'How much damage each model takes before it is destroyed.']
+    ] },
+  { n: 'A turn', ref: '07.02', t: 'Each round, both players take one turn. A turn has five phases:',
+    list: [
+      ['Command', 'Both players gain a Command Point, to spend on boosts called Stratagems.'],
+      ['Movement', 'Move your units. You can measure at any time.'],
+      ['Shooting', 'Shoot at enemies you can see and reach.'],
+      ['Charge', 'Send units into melee. Two dice decide how far they can go.'],
+      ['Fight', 'Everyone in melee attacks, on both sides.']
+    ],
+    after: 'You both stay busy. In your turn, your opponent rolls to save their models, fights back in melee and can use some Stratagems of their own.' },
+  { n: 'An attack', pic: 'dice', ref: '05', t: 'You roll ordinary six-sided dice, one for each attack. “3+” means 3 or more. On average, 12 shots might go like this:',
+    list: [
+      ['Hit', 'You need 3+, so 8 of the 12 hit.'],
+      ['Wound', 'Strength against Toughness. You need 4+, so 4 of the 8 wound.'],
+      ['Save', 'Your opponent rolls for armour. They need 4+ and stop 2 of the 4.'],
+      ['Damage', 'The other 2 get through. A model with no wounds left is removed.']
+    ] },
+  { n: 'Terrain: moving', ref: '13.03, 13.04, 13.05, 13.06', t: 'There are three kinds of terrain.',
+    rows: [
+      ['exposed', 'Exposed', 'Craters, debris, razorwire. Everyone can move through it.'],
+      ['light', 'Light', 'Barricades, low walls, statues. Everyone can move through it.'],
+      ['dense', 'Dense', 'Ruins, containers, woods. Infantry go through, even through walls. Tanks and Monsters go around, or climb parts over 2″ high.']
+    ] },
+  { n: 'Terrain: being seen', ref: '13.08, 13.09, 13.10', t: 'The marked ground around scenery counts too.',
+    rows: [
+      ['inCover', 'In cover', 'All of the unit is Infantry on that ground, or partly behind scenery. A 3+ to hit becomes a 4+.'],
+      ['blocked', 'Out of sight', 'Nobody can see across ground with walls, ruins or woods on it.'],
+      ['far', 'Hidden', 'Infantry on that same ground can’t be seen from more than 15″ away, unless they shot this turn or the turn before.']
+    ] }
+];
 
 // ==== src/data/keywords.js ====
 // Weapon abilities and other keywords, explained in our own words.
@@ -1840,7 +1905,7 @@ function say(x, them) {
 }
 
 // ==== src/ui/atoms/pictures.js ====
-// Small drawings for the examples in src/data/examples.js. They are made of shapes in code, so they add almost nothing to the download and work offline.
+// Small drawings for the examples in src/data/examples.js and the rundown in src/data/how-it-works.js. They are made of shapes in code, so they add almost nothing to the download and work offline.
 // Blue and orange follow whose turn it is. A drawing that covers both turns uses black and grey instead. The caption beside each one says everything the drawing shows.
 const PIC = (() => {
   const man = (x, who, extra = '') => `<g class="${who}" transform="translate(${x} 100)"><ellipse rx="14" ry="4"/><path d="M-8-2-9-26Q0-34 9-26L8-2Z"/><circle cy="-37" r="7"/>${extra}</g>`;
@@ -1848,7 +1913,24 @@ const PIC = (() => {
   const line = (x1, y1, x2, y2) => `<path class="see" d="M${x1} ${y1}L${x2} ${y2}"/>`, stop = (x, y) => `<path class="stop" d="M${x - 7} ${y - 7}l14 14m0-14l-14 14"/>`;
   const word = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`, ground = '<path class="edge" d="M8 104H312"/>';
   const names = (a, b, y = 122) => word(a, y, 'Shooter') + word(b, y, 'Target');
+  const tank = x => `<g class="sh" transform="translate(${x} 100)"><path d="M-20 0H20L26-8 20-16H-20L-26-8ZM-16-18H16V-26H-16ZM-9-28H9V-37H-9Z"/><path class="arm" d="M9-32H24"/></g>`;
+  const arrow = (x1, x2, y) => line(x1, y, x2, y) + `<path class="stop thin" d="M${x2 - 7} ${y - 6}l8 6-8 6"/>`;
+  // Moving through terrain: Infantry on the left, a tank on the right, each with the same scenery in its way. s draws the scenery around x.
+  const pass = (s, no) => ground + man(20, 'sh') + s(88) + arrow(36, 142, 62) + tank(192) + s(266) + (no ? line(224, 62, 238, 62) + stop(247, 62) : arrow(222, 310, 62));
+  const mat = (x, w) => `<rect class="area" x="${x}" y="98" width="${w}" height="8"/>`, ruin = x => `<path class="wall" d="M${x - 14} 104V44H${x - 4}V52H${x + 4}V70H${x + 14}V104H${x + 8}V84H${x - 4}V104Z"/>`;
+  // Small dots in rows of three, filled from the top, with a number and a word below.
+  const pile = (x, n, t) => Array.from({ length: n }, (_, i) => `<circle class="sh" cx="${x - 16 + i % 3 * 16}" cy="${14 + Math.floor(i / 3) * 16}" r="6"/>`).join('') + word(x, 96, n) + word(x, 114, t);
   return {
+    table: '<rect class="edge" x="8" y="6" width="304" height="98" rx="4"/>' + [[104, 32], [160, 55], [216, 78]].map(([x, y]) => `<circle class="area" cx="${x}" cy="${y}" r="19"/>`).join('') + [[30, 28], [30, 55], [30, 82], [104, 32]].map(([x, y]) => dot(x, y, 'sh')).join('') + [[290, 28], [290, 55], [290, 82], [216, 78]].map(([x, y]) => dot(x, y, 'ta')).join('') + word(36, 122, 'You') + word(160, 122, 'Objectives') + word(276, 122, 'Opponent'),
+    tank: tank(26), // on the button that opens the rundown
+    units: ground + [40, 72, 104, 136].map(x => man(x, 'sh', gun)).join('') + tank(256) + word(88, 122, 'One unit') + word(256, 122, 'Also one unit'),
+    exposed: pass(x => `<path class="wall" d="M${x - 28} 104Q${x - 20} 92 ${x - 14} 98Q${x} 106 ${x + 14} 98Q${x + 20} 92 ${x + 28} 104Z"/>`),
+    light: pass(x => `<path class="wall" d="M${x - 20} 104V82H${x - 8}V87H${x + 8}V82H${x + 20}V104Z"/>`),
+    dense: pass(ruin, true),
+    inCover: ground + mat(206, 100) + man(40, 'sh', gun) + '<path class="wall" d="M222 104V84H242V104Z"/>' + man(262, 'ta') + line(70, 74, 244, 74) + word(150, 62, '3+ becomes 4+'),
+    blocked: ground + mat(104, 100) + ruin(136) + man(40, 'sh', gun) + man(275, 'ta') + line(70, 74, 98, 74) + stop(108, 74),
+    far: ground + mat(206, 100) + '<path class="wall" d="M276 104V50H286V104Z"/>' + man(40, 'sh', gun) + man(248, 'ta') + line(70, 74, 188, 74) + stop(198, 74) + word(132, 62, 'over 15″'),
+    dice: pile(40, 12, 'shots') + pile(120, 8, 'hit') + pile(200, 4, 'wound') + pile(280, 2, 'get through'),
     tip: ground + man(45, 'sh', gun) + man(245, 'ta', '<path class="arm" d="M12-4V-80"/>') + '<rect class="wall" x="215" y="40" width="70" height="64"/>' + line(53, 62, 255, 23) + names(45, 250),
     window: ground + man(45, 'sh', gun) + man(265, 'ta') + '<path class="wall" d="M150 104V78H166V104ZM150 54V14H166V54Z"/>' + line(75, 66, 146, 66) + stop(158, 66) + '<path class="edge" d="M184 104V40M179 104h10M179 40h10"/>' + word(202, 76, '3″') + names(45, 265),
     area: '<rect class="area" x="100" y="12" width="120" height="92" rx="6"/><path class="wall" d="M120 22H170V32H130V52H120Z"/>' + dot(40, 78, 'sh') + dot(280, 78, 'ta') + line(52, 78, 92, 78) + stop(100, 78) + word(163, 82, 'bare ground') + names(40, 280, 108),
@@ -2060,6 +2142,54 @@ function sheet(s, gid) {
      ${unitBody(d, a => (a === 'Heavy' && still) || (a === 'Lance' && ch), a => idleAnti(a, 'you', c))}</div>`; }).join('')}
   </div></div>`;
 }
+
+// ==== src/ui/organisms/how-it-works.js ====
+// "How the game works": the button on the first setup step, and the panel it opens. The words are in src/data/how-it-works.js.
+// The pages sit side by side in a strip that scrolls sideways, so the phone itself does the swiping. HOW_AT = the page being read, kept so closing the panel or the app doesn't lose it.
+const LS_HOW = 'muster.how.v1';
+let HOW_AT = 0;
+try { HOW_AT = Math.min(HOW.length - 1, Math.max(0, parseInt(localStorage.getItem(LS_HOW), 10) || 0)); } catch (e) {}
+const howCount = () => `${HOW_AT + 1} of ${HOW.length}`;
+const howButton = () => `<button type="button" class="start" data-a="how" aria-haspopup="dialog"><svg viewBox="-4 58 60 46" aria-hidden="true">${PIC.tank}</svg>
+  <span><b>${HOW_AT ? 'How the game works' : 'New to Warhammer?'}</b><span class="hint">${HOW_AT ? `Carry on from page ${howCount()}` : 'See how the game works'}</span></span><i class="chev" aria-hidden="true"></i></button>`;
+function howSheet() {
+  const draw = (id, box, cap = '') => `<figure class="pic"><svg viewBox="${box}" aria-hidden="true">${PIC[id]}</svg>${cap && `<figcaption>${cap}</figcaption>`}</figure>`;
+  const named = ([n, t]) => `<b>${esc(n)}.</b> ${esc(t)}`;
+  const page = x => `<section><h2 class="ask" tabindex="-1">${esc(x.n)}</h2><p>${esc(x.t)}</p>
+   ${x.pic ? draw(x.pic, '0 0 320 128') : ''}${x.list ? `<ol>${x.list.map(r => `<li>${named(r)}</li>`).join('')}</ol>` : ''}${x.facts ? `<ul>${x.facts.map(r => `<li>${named(r)}</li>`).join('')}</ul>` : ''}
+   ${(x.rows || []).map(([id, ...r]) => draw(id, '0 36 320 72', named(r))).join('')}${x.after ? `<p>${esc(x.after)}</p>` : ''}
+   ${refLinks(x.ref)}</section>`;
+  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="How the game works" data-a="noop" class="how">
+   <div class="shead"><span class="hint">How the game works</span><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
+   <div class="track">${HOW.map(page).join('')}</div>
+   <div class="turn"><button type="button" data-a="howBack">Back</button><div class="dots" role="img">${HOW.map(() => '<i></i>').join('')}</div><button type="button" class="on" data-a="howNext"></button></div></div></div>`;
+}
+// Brings the count, the buttons and what can be reached into line with the page being read. The pages to the side are inert: out of reach for a keyboard or screen reader.
+function howMark() {
+  const track = document.querySelector('.how .track'); if (!track) return;
+  const dots = document.querySelector('.dots'); dots.setAttribute('aria-label', 'Page ' + howCount());
+  [...dots.children].forEach((x, i) => x.classList.toggle('on', i === HOW_AT));
+  [...track.children].forEach((x, i) => { x.inert = i !== HOW_AT; });
+  document.querySelector('[data-a=howBack]').disabled = !HOW_AT;
+  document.querySelector('[data-a=howNext]').textContent = HOW_AT === HOW.length - 1 ? 'Done' : 'Next';
+  try { localStorage.setItem(LS_HOW, HOW_AT); } catch (e) {}
+}
+// After a redraw the strip is back at the first page, so put it on the right one.
+function howPlace() { const track = document.querySelector('.how .track'); if (track) { howMark(); track.scrollTo({ left: HOW_AT * track.clientWidth, behavior: 'instant' }); } }
+// Next and Back slide to the page and move the focus to its heading, as a swipe can't for a keyboard.
+function howTurn(d) {
+  if (HOW_AT + d >= HOW.length) { HOW_AT = 0; howMark(); return closeSheet(); } // read to the end, so start over next time
+  HOW_AT = Math.max(0, HOW_AT + d); howMark();
+  const track = document.querySelector('.how .track'), to = track.children[HOW_AT];
+  to.scrollTop = 0; to.querySelector('.ask').focus({ preventScroll: true }); track.scrollTo({ left: HOW_AT * track.clientWidth });
+}
+// A swipe has come to rest: see which page it stopped on. Waiting for the rest keeps the buttons from flickering on the way.
+let howRest = null;
+app.addEventListener('scroll', e => {
+  if (!e.target.classList?.contains('track')) return;
+  clearTimeout(howRest);
+  howRest = setTimeout(() => { const at = Math.round(e.target.scrollLeft / e.target.clientWidth); if (e.target.isConnected && at !== HOW_AT) { HOW_AT = at; howMark(); } }, 120);
+}, true);
 
 // ==== src/ui/organisms/import-unit.js ====
 // The sheet for correcting one unit in an imported list.
@@ -2535,7 +2665,7 @@ function viewSetup() {
   const canLead = (l, b) => PRICE[ds(l).name] ? canJoin(ds(l).name, ds(b).name).length > 0 : ds(l).unknown || ds(b).unknown || (ds(l).leads || []).includes(unitOf(b).key);
   const strategists = MINE.fac ? chars.filter(id => ds(id).strategist).map(unitName) : [], bonus = MINE.fac && SETUP.warlord && ds(SETUP.warlord)?.strategist;
   let body = '';
-  if (step === 0) body = `${installCard()}
+  if (step === 0) body = `${howButton()}${installCard()}
     <div class="card"><h2>How much should Muster explain?</h2>
     <div class="seg lv">${btn('Explain in full', FULL, 'data-a="level" data-v="1"')}${btn('Short reminders', !FULL, 'data-a="level" data-v=""')}</div>
     <p style="margin:8px 0 0">${FULL ? 'Each phase says what happens and why, and core rules are written for someone new to the game.' : 'One line per rule, for players who know the game.'} You can switch at any point in a game without losing anything.</p></div>
@@ -2580,7 +2710,7 @@ function viewSetup() {
   <div style="display:flex;gap:8px">${step > 0 ? '<button type="button" class="big alt" style="flex:1" data-a="step" data-i="' + (step - 1) + '">‹ Back</button>' : ''}${step < last ? '<button type="button" class="big" style="flex:2" data-a="step" data-i="' + (step + 1) + '">Next: ' + STEPS[step + 1] + ' ›</button>' : `<button type="button" class="big" style="flex:2" data-a="startGame">${LOG.length ? 'Back to the game' : 'Start round 1'} ›</button>`}</div>
   ${LOG.length ? '<button type="button" class="big alt" data-a="newGame">Start a new game (clears this one)</button>' : ''}
   <p class="foot">Rule summaries are short, in my own words, from the 11th edition faction pack and datasheets as of December 2026, checked against community rules references. If your own datasheet or app says something different, trust that.</p>
-  </div>`;
+  ${ui.sheet === '@how' ? howSheet() : ''}</div>`;
 }
 
 // ==== src/app/back-button.js ====
@@ -2689,6 +2819,7 @@ function render() {
   app.classList.toggle('full', FULL);
   app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'build' && ui.bld ? viewBuild() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
   if (main) window.scrollTo(0, y);
+  howPlace();
   watchBack();
 }
 // Redraw without losing the place in an open sheet, or the button that was tapped.
@@ -2719,6 +2850,9 @@ app.addEventListener('click', e => {
     }
     case 'more': ui.more = ui.more === d.k ? null : d.k; render(); break;
     case 'sheet': ui.sheet = d.id; render(); break;
+    case 'how': ui.sheet = '@how'; render(); document.querySelector('.sheet .ib')?.focus(); break;
+    case 'howBack': howTurn(-1); break;
+    case 'howNext': howTurn(1); break;
     case 'term': openTerm(d.id); break;
     case 'termBack': termBack(); break;
     case 'shootOpen': ui.sheet = '@shoot'; ui.shoot = []; showShoot(); break;
@@ -2779,7 +2913,7 @@ function termBack() {
   const panel = document.querySelector('.sheet>div'); if (panel) panel.scrollTop = y;
   document.querySelector(`${panel ? '.sheet' : 'main'} [data-a=term][data-id="${id}"]`)?.focus({ preventScroll: true });
 }
-function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
+function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@how': '[data-a=how]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
 
 // ==== src/app/typing.js ====
 // Keys, choices in menus, typing and scrolling.
