@@ -156,6 +156,7 @@ main{flex:1;padding-bottom:40vh}
 .field input[type=number]{width:80px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg)}
 .field input[type=text]{flex:1;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
 .bld .step{flex:none;display:grid;grid-template-columns:44px 36px 44px;align-items:center;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.bld .field .hint{display:block}
+.bld .count{flex:none;width:124px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 
 /* ==== src/ui/molecules/phase-head.css ==== */
 /* The number beside a phase's name, and the introduction under it. */
@@ -568,6 +569,33 @@ function kwMeaning(a, full) {
   if (anti) t = full ? t.replace('ANTI', anti[1]).replace('ROLL', anti[2]) : `Wound rolls of ${anti[2]} are critical against ${anti[1]}.`;
   return lim ? t + ` (${lim[1][0].toUpperCase() + lim[1].slice(1)}.)` : t;
 }
+
+// ==== src/data/loadouts.js ====
+// The weapons a squad can swap in the builder, one entry for each group of models that chooses together.
+// who: whose weapon it is, for one model and for several. count: how many models choose: a number, 'rest' (everyone but the leader), 'all', or { per: 5 } (one for every five models).
+// base: the standard weapon. swap: what can replace it. keeps: a weapon that is added to the standard one instead of replacing it. note: anything else the player should know.
+// A group with nothing to swap isn't shown in the builder. It is there so the game knows the whole squad's weapons.
+// not: models of a { per: 5 } group that never carry its standard weapon, because another group covers them.
+// Weapon names match the ones in points.js, so that swaps that cost points are priced from there, and in units.js, for their numbers.
+// Deathwing: from Robin's screenshots of the official app, 30 December 2026. Intercessors: unverified, from Wahapedia, read the same day. Units that aren't here can't swap weapons in Muster yet.
+const LOADOUTS = {
+  'Deathwing Knights': [
+    { id: 'master', who: ['Knight Master'], count: 1, base: 'Great Weapon of the Unforgiven', swap: ['Relic Weapon'] },
+    { id: 'knights', who: ['Knight', 'Knights'], count: 'rest', base: 'Mace of Absolution', swap: ['Power Weapon'] }
+  ],
+  'Deathwing Terminator Squad': [
+    { id: 'sergeant', who: ['Sergeant'], count: 1, base: 'Power Fist', swap: ['Power Weapon', 'Chainfist'], note: 'The Sergeant also has a Storm Bolter.' },
+    { id: 'melee', who: ['Terminator', 'Terminators'], count: 'rest', base: 'Power Fist', swap: ['Chainfist'], note: 'Their weapon for melee. Each also has a gun, chosen below.' },
+    { id: 'heavy', who: ['One Terminator’s gun', 'heavy weapons for Terminators'], count: { per: 5 }, base: 'Storm Bolter', swap: ['Plasma Cannon', 'Assault Cannon', 'Heavy Flamer', 'Cyclone Missile Launcher'], keeps: 'Cyclone Missile Launcher', note: 'One Terminator in every five models can carry a heavy weapon. The rest have Storm Bolters. A Cyclone Missile Launcher comes with a Storm Bolter.' }
+  ],
+  'Intercessor Squad': [
+    { id: 'gun', who: ['Sergeant’s gun'], count: 1, base: 'Bolt Rifle', swap: ['Plasma Pistol', 'Hand Flamer', 'Chainsword', 'Power Weapon'], note: 'The Sergeant can also give up the gun for a melee weapon, and always has a Bolt Pistol.' },
+    { id: 'melee', who: ['Sergeant’s melee weapon'], count: 1, base: 'Knives and Fists', swap: ['Chainsword', 'Power Weapon', 'Power Fist', 'Thunder Hammer'] },
+    { id: 'launcher', who: ['One Intercessor’s gun', 'Grenade Launchers for Intercessors'], count: { per: 5 }, not: 1, base: 'Bolt Rifle', swap: ['Grenade Launcher'], keeps: 'Grenade Launcher', note: 'One Intercessor in every five models can add a Grenade Launcher, and keeps their Bolt Rifle. The Sergeant can’t.' },
+    { id: 'others', who: ['Intercessor', 'Intercessors'], count: 'rest', base: 'Knives and Fists', swap: [] },
+    { id: 'pistols', who: ['model', 'models'], count: 'all', base: 'Bolt Pistol', swap: [] }
+  ]
+};
 
 // ==== src/data/matchup.js ====
 // What a rule can depend on: kinds of unit, and abilities. A rule names one with needs, and Muster leaves the rule out when nobody has it.
@@ -1009,6 +1037,7 @@ const UNITS = {
   intercessors: { name: 'Intercessor Squad', pts: 80, models: 5, kw: ['INFANTRY', 'BATTLELINE', 'EXPLOSIVES'], ok: true,
     st: ['6″', '5', '3+', '–', '2', '6+', '2'],
     w: [W('Bolt rifle · focused fire', '24″', '1', '3+', '6', '-1', '2', ['Rapid Fire 1', 'Heavy']), W('Bolt rifle · saturation', '24″', '2', '3+', '5', '-1', '1', ['Assault', 'Rapid Fire 1']), W('Bolt pistol', '12″', '1', '3+', '5', '-1', '1', ['Close-Quarters']), W('Knives and fists', 'Melee', '3', '3+', '5', '0', '1')],
+    alt: [W('Grenade launcher · frag', '24″', '4', '3+', '4', '-1', '1', ['Blast 1']), W('Grenade launcher · krak', '24″', '1', '3+', '10', '-2', '3', ['Rapid Fire 1']), W('Plasma pistol (Sergeant) · standard', '12″', '1', '3+', '7', '-2', '1', ['Close-Quarters']), W('Plasma pistol (Sergeant) · supercharge', '12″', '1', '3+', '8', '-3', '2', ['Close-Quarters', 'Hazardous']), W('Hand flamer (Sergeant)', '9″', '3', '—', '4', '0', '1', ['Close-Quarters', 'Torrent']), W('Chainsword (Sergeant)', 'Melee', '5', '3+', '5', '-1', '1'), W('Power weapon (Sergeant)', 'Melee', '4', '3+', '5', '-2', '1'), W('Power fist (Sergeant)', 'Melee', '3', '3+', '8', '-2', '2'), W('Thunder hammer (Sergeant)', 'Melee', '3', '4+', '8', '-2', '3', ['Devastating Wounds'])],
     ab: [['Bolter Discipline', 'Your Shooting phase: +1 to hit if this unit, or its target, is in range of an objective.', 'shoot'], ['Tactical Mainstay', 'Can start an action while engaged or Battle-shocked, and can still shoot after starting one.', 'any']] },
   bladeguard: { name: 'Bladeguard Veteran Squad', pts: 95, models: 3, kw: ['INFANTRY', 'DEATHWING', 'EXPLOSIVES'], ok: true,
     st: ['6″', '5', '3+', '4+', '3', '6+', '1'],
@@ -1022,7 +1051,7 @@ const UNITS = {
   dwterm: { name: 'Deathwing Terminator Squad', has: ['Ignores hit penalties'], pts: 190, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true,
     st: ['5″', '6', '2+', '4+', '3', '6+', '1'],
     w: [W('Storm bolter', '24″', '2', '3+', '5', '-1', '1', ['Rapid Fire 2']), W('Power fist', 'Melee', '3', '3+', '8', '-2', '2')],
-    alt: [W('Assault cannon', '24″', '6', '3+', '6', '-2', '1', ['Sustained Hits 1']), W('Cyclone missile launcher · frag', '36″', '8', '3+', '4', '-1', '1', ['Blast 2']), W('Cyclone missile launcher · krak', '36″', '2', '3+', '10', '-2', 'D3+3'), W('Heavy flamer', '12″', '3', '—', '5', '-1', '1', ['Blast 2', 'Torrent']), W('Plasma cannon · standard', '36″', '3', '3+', '7', '-2', '2', ['Blast 1']), W('Plasma cannon · supercharge', '36″', '3', '3+', '8', '-3', '3', ['Blast 1', 'Hazardous'])],
+    alt: [W('Assault cannon', '24″', '6', '3+', '6', '-2', '1', ['Sustained Hits 1']), W('Cyclone missile launcher · frag', '36″', '8', '3+', '4', '-1', '1', ['Blast 2']), W('Cyclone missile launcher · krak', '36″', '2', '3+', '10', '-2', 'D3+3'), W('Heavy flamer', '12″', '3', '—', '5', '-1', '1', ['Blast 2', 'Torrent']), W('Plasma cannon · standard', '36″', '3', '3+', '7', '-2', '2', ['Blast 1']), W('Plasma cannon · supercharge', '36″', '3', '3+', '8', '-3', '3', ['Blast 1', 'Hazardous']), W('Power weapon', 'Melee', '5', '3+', '5', '-2', '1'), W('Chainfist · any target', 'Melee', '2', '4+', '8', '-2', '2'), W('Chainfist · Monsters and Vehicles only', 'Melee', '3', '3+', '12', '-2', '3', ['Hunter (Monster or Vehicle)'])],
     ab: [['Deathwing', 'Its attacks ignore modifiers to hit rolls and to BS/WS, including cover.', 'passive'], ['Watcher in the Dark', 'Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
   hellblasters: { name: 'Hellblaster Squad', pts: 115, models: 5, kw: ['INFANTRY', 'EXPLOSIVES'], ok: true,
     st: ['6″', '5', '3+', '–', '2', '6+', '1'],
@@ -1107,7 +1136,7 @@ function openDraft(d) {
   const b = Object.assign(newBuild(), d.b), lost = [];
   b.dets = b.dets.filter(n => POINTS.dets[n] || (lost.push(n), false));
   b.units = b.units.filter(u => PRICE[u.n] || (lost.push(u.n), false));
-  b.units.forEach(u => { const p = PRICE[u.n]; if (!p.sizes.some(s => s[0] === u.models)) { lost.push(u.n + ' at ' + many(u.models, 'model')); u.models = p.sizes[0][0]; } });
+  b.units.forEach(u => { const p = PRICE[u.n]; if (!p.sizes.some(s => s[0] === u.models)) { lost.push(u.n + ' at ' + many(u.models, 'model')); u.models = p.sizes[0][0]; } if (LOADOUTS[u.n]) lost.push(...openSwaps(u)); });
   Object.keys(b.attach).forEach(l => { if (![l, b.attach[l]].every(id => b.units.some(u => u.id === id))) delete b.attach[l]; });
   return { b, step: Math.min(3, d.step || 0), lost };
 }
@@ -1227,7 +1256,7 @@ const dispsOf = b => [...new Set(b.dets.flatMap(n => POINTS.dets[n].disp))];
 // The finished build → the same shape an imported list has, so the rest of the app needs no second version of anything.
 // built keeps the choices, so the army can be opened in the builder again.
 function armyFromBuild(b, keyFor) {
-  const units = b.units.map(u => ({ id: u.id, key: keyFor(u.n), name: u.n, pts: costOf(b, u), models: u.models, char: isHero(u.n), warlord: !!u.warlord, enh: u.enh || '', gear: [], opts: Object.entries(u.opts).filter(([, c]) => c).map(([n, c]) => ({ n, c })) }));
+  const units = b.units.map(u => ({ id: u.id, key: keyFor(u.n), name: u.n, pts: costOf(b, u), models: u.models, char: isHero(u.n), warlord: !!u.warlord, enh: u.enh || '', gear: gearOf(u), opts: Object.entries(u.opts).filter(([, c]) => c).map(([n, c]) => ({ n, c })) }));
   const total = totalOf(b), det = b.dets.length > 1 ? b.dets.slice(0, -1).join(', ') + ' and ' + b.dets[b.dets.length - 1] : b.dets[0] || '';
   return { name: b.name || '', faction: ARMY_TYPES[b.army].faction, det, disp: b.disp || (dispsOf(b).length === 1 ? dispsOf(b)[0] : ''), limit: b.limit, total, units, attach: { ...b.attach }, unread: [], notes: [], built: structuredClone(b) };
 }
@@ -1496,6 +1525,63 @@ function readItems(u, flat, newStyle) {
     else addGear(u, x.text);
   });
   if (u.models == null) u.models = models || (unsure || (flat && !u.char && !it.length) ? null : u.char || it.length ? 1 : null);
+}
+
+// ==== src/logic/loadouts.js ====
+// Weapon swaps in the builder. A unit keeps only what differs from standard: u.swaps = { group id: { weapon: how many } }.
+// Every group has a set number of models, so choosing one weapon always takes another away and an impossible loadout can't be made.
+const slotSize = (g, u) => g.count === 'all' ? u.models : g.count === 'rest' ? u.models - 1 : g.count.per ? Math.floor(u.models / g.count.per) : g.count;
+const swapsIn = (u, g) => u.swaps?.[g.id] || {};
+const swapped = (u, g) => Object.values(swapsIn(u, g)).reduce((t, c) => t + c, 0);
+// Sets how many models in a group carry a weapon. In a group of one, the new weapon replaces the old one.
+function setSwap(u, id, weapon, count) {
+  const g = LOADOUTS[u.n].find(x => x.id === id), max = slotSize(g, u), now = max === 1 ? {} : { ...swapsIn(u, g) };
+  delete now[weapon]; const free = max - Object.values(now).reduce((t, c) => t + c, 0), n = Math.max(0, Math.min(free, count));
+  if (n && g.swap.includes(weapon)) now[weapon] = n;
+  u.swaps = { ...u.swaps, [id]: now }; priceSwaps(u);
+}
+// After a change of size, or in a saved army: nothing over the limit, and the weapons that cost points counted again.
+function fitSwaps(u) {
+  for (const g of LOADOUTS[u.n]) {
+    let left = slotSize(g, u); const now = {};
+    for (const w of g.swap) { const n = Math.min(left, Math.max(0, Math.floor(+swapsIn(u, g)[w]) || 0)); if (n) { now[w] = n; left -= n; } }
+    u.swaps = { ...u.swaps, [g.id]: now };
+  }
+  priceSwaps(u);
+}
+// u.opts holds the weapons that cost points, for units with and without swaps, so the price is worked out one way.
+function priceSwaps(u) {
+  u.opts = {};
+  for (const [n] of PRICE[u.n].opts || []) { const c = LOADOUTS[u.n].reduce((t, g) => t + (swapsIn(u, g)[n] || 0), 0); if (c) u.opts[n] = c; }
+}
+// An army saved before there were swaps has only the paid weapons. They go to the ordinary models first, then the leader.
+// Returns the names of any that no longer fit.
+function openSwaps(u) {
+  if (u.swaps) { fitSwaps(u); return []; }
+  const paid = Object.entries(u.opts || {}), lost = []; u.swaps = {};
+  for (const [n, c] of paid) {
+    let left = c;
+    for (const g of [...LOADOUTS[u.n]].reverse()) if (left && g.swap.includes(n)) { const n0 = Math.min(left, slotSize(g, u) - swapped(u, g)); if (n0 > 0) { u.swaps[g.id] = { ...swapsIn(u, g), [n]: n0 }; left -= n0; } }
+    if (left) lost.push(`${left}× ${n} on ${u.n}`);
+  }
+  priceSwaps(u); return lost;
+}
+// Every weapon in the unit with its count, as an imported list has it, so the game shows the right ones.
+function gearOf(u) {
+  if (!LOADOUTS[u.n]) return [];
+  const all = {}, add = (n, c) => { if (c) all[n] = (all[n] || 0) + c; };
+  for (const g of LOADOUTS[u.n]) {
+    // A heavy weapon replaces one gun in the whole squad. For the other groups, base is what is left in the group.
+    const whole = g.count.per ? u.models - (g.not || 0) : slotSize(g, u), kept = g.keeps ? swapsIn(u, g)[g.keeps] || 0 : 0;
+    add(g.base, whole - swapped(u, g) + kept); Object.entries(swapsIn(u, g)).forEach(([n, c]) => add(n, c));
+  }
+  return Object.entries(all).map(([n, c]) => ({ n, c }));
+}
+// What the unit has that isn't standard, for its tile: the swaps, or the paid weapons for a unit without swaps.
+function extrasOf(u) {
+  if (!LOADOUTS[u.n]) return Object.entries(u.opts).filter(([, c]) => c);
+  const all = {}; LOADOUTS[u.n].forEach(g => Object.entries(swapsIn(u, g)).forEach(([n, c]) => { all[n] = (all[n] || 0) + c; }));
+  return Object.entries(all);
 }
 
 // ==== src/logic/matchup.js ====
@@ -1822,6 +1908,26 @@ function detSheet(b, n) {
    ${why ? `<p class="why">${esc(why)}.</p>` : `<button type="button" class="big${on ? ' alt' : ''}" data-a="bDet" data-k="${esc(n)}">${on ? 'Remove from your army' : `Add · ${many(d.dp, 'point')}`}</button>`}</div></div>`;
 }
 
+// ==== src/ui/organisms/builder-loadout.js ====
+// The weapons part of a unit's panel in the builder: one block for each group of models, saying whose weapon it is.
+// The weapon's own numbers, from its datasheet, so two choices can be compared without looking them up.
+function weaponLine(unit, weapon) {
+  const d = UNITS[rulesFor(unit)], ws = [...d.w, ...(d.alt || [])].filter(w => weaponName(w) === plain(weapon));
+  return ws.map(w => `<span class="hint">${w.n.includes(' · ') ? esc(w.n.split(' · ')[1].replace(/^./, c => c.toUpperCase())) + ': ' : ''}${esc([w.r === 'Melee' ? '' : w.r, `A ${w.a}`, `S ${w.s}`, `AP ${w.ap}`, `D ${w.d}`].filter(Boolean).map(x => x.replace(' ', '\u00a0').replace('-', '\u2011')).join(' · '))}${w.ab.length ? ` · ${esc(w.ab.join(', '))}` : ''}</span>`).join('');
+}
+function loadoutBlocks(u) {
+  const paid = Object.fromEntries(PRICE[u.n].opts || []);
+  return LOADOUTS[u.n].filter(g => g.swap.length).map(g => {
+    const max = slotSize(g, u), used = swapped(u, g), have = swapsIn(u, g), tap = (n, d) => `data-a="bSwap" data-k="${g.id}" data-id="${esc(n)}" data-d="${d}"`;
+    const head = `<div class="cap">${max === 1 ? g.who[0] : (g.count.per ? 'Up to ' : '') + `${max} ${g.who[1]}`}</div>${g.note ? `<p class="hint">${esc(g.note)}</p>` : ''}`;
+    const cost = n => paid[n] ? `+${paid[n]} pts` : '';
+    if (max === 1) return head + [g.base, ...g.swap].map(n => choice({ on: n === g.base ? !used : !!have[n], attrs: tap(n, 1), title: n, right: cost(n), text: weaponLine(u.n, n) })).join('');
+    return head + (g.count.per ? '' : `<div class="field"><span><b>${esc(g.base)}</b>${weaponLine(u.n, g.base)}</span><span class="count"><b>${max - used}</b></span></div>`)
+      + g.swap.map(n => `<div class="field"><span><b>${esc(n)}</b>${cost(n) ? `<span class="hint">${cost(n)} each</span>` : ''}${weaponLine(u.n, n)}${!g.count.per && (have[n] || 0) < max ? `<button type="button" class="more" ${tap(n, 'all')}>All ${max}</button>` : ''}</span>
+        <span class="step">${pm(false, `${tap(n, -1)} aria-label="One fewer ${esc(n)}"`, have[n] ? '' : 'disabled')}<b>${have[n] || 0}</b>${pm(true, `${tap(n, 1)} aria-label="One more ${esc(n)}"`, used < max ? '' : 'disabled')}</span></div>`).join('');
+  }).join('') + (LOADOUTS[u.n].some(g => swapped(u, g)) ? '<div><button type="button" class="more" data-a="bStandard">Back to standard weapons</button></div>' : '');
+}
+
 // ==== src/ui/organisms/builder-sheets.js ====
 // The sheets that open over the builder: a unit you could add, and a unit you have.
 // Details of a unit you haven't added yet.
@@ -1843,8 +1949,9 @@ function buildSheet(u, b) {
    <div class="shead"><h2>${esc(u.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="bClose">✕</button></div>
    <p role="status"><b>${costOf(b, u)} points</b>${extra ? ` · includes +${extra}, because it is number ${nth} of these in your army` : ''}</p>
    ${problemsIn(b).filter(x => x.id === u.id).map(x => `<p class="why">${esc(x.text)}</p>`).join('')}
-   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="even">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : hero ? '' : `<div class="cap">Size</div><p>${many(p.sizes[0][0], 'model')}. This unit has only one size.</p>`}
-   ${p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint">${pts} points each</span></span><span class="step">${pm(false, `data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"`, c ? '' : 'disabled')}<b>${c}</b>${pm(true, `data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"`, c < u.models ? '' : 'disabled')}</span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
+   ${p.sizes.length > 1 ? `<div class="cap">Size</div><div class="even">${p.sizes.map(([s, pts]) => btn(`${many(s, 'model')} · ${pts + extra}`, u.models === s, `data-a="bModels" data-k="${s}"`)).join('')}</div>` : hero ? '' : `<div class="cap">Size</div><p class="hint">${many(p.sizes[0][0], 'model')}. This unit has only one size.</p>`}
+   ${LOADOUTS[u.n] ? loadoutBlocks(u) : p.opts ? `<div class="cap">Weapons and gear that cost points</div>${p.opts.map(([n, pts]) => { const c = u.opts[n] || 0; return `<div class="field"><span><b>${esc(n)}</b><span class="hint">${pts} points each</span></span><span class="step">${pm(false, `data-a="bOpt" data-k="${esc(n)}" data-d="-1" aria-label="One fewer ${esc(n)}"`, c ? '' : 'disabled')}<b>${c}</b>${pm(true, `data-a="bOpt" data-k="${esc(n)}" data-d="1" aria-label="One more ${esc(n)}"`, c < u.models ? '' : 'disabled')}</span></div>`; }).join('')}<p class="hint">Everything else on its datasheet is included in the price.</p>` : ''}
+   ${LOADOUTS[u.n] || KIND[u.n] === 'epic' ? '' : `<p class="hint gap">Weapon swaps are only in Muster for ${Object.keys(LOADOUTS).join(', ').replace(/, ([^,]*)$/, ' and $1')} so far.</p>`}
    ${enhs.length ? `<div class="cap">Enhancement</div><p class="hint">${enhs.every(e => ENH_INFO[e.n]) ? 'Extras from your detachments. This unit can have one, and each can be used once.' : 'Extras from your detachments. This unit can have one. For any without a description here, read who can take it first.'}</p>${pick(!u.enh, '', 'data-a="bEnh" data-k=""', 'None')}${enhs.map(e => pick(u.enh === e.n, enhWhy(b, u, e), `data-a="bEnh" data-k="${esc(e.n)}"`, e.n, e.pts + ' pts', ENH_INFO[e.n] ? `<span class="good">${esc(ENH_INFO[e.n].s)}</span>` : esc(e.det) + (e.up ? ' · Upgrade' : ''))).join('')}` : hero && KIND[u.n] !== 'epic' && !b.dets.length ? '<p class="hint gap">Enhancements appear here once you pick a detachment.</p>' : ''}
    ${hero ? `<div class="cap">Warlord</div><p class="hint">Your army’s commander. If they carry the Transhuman Strategist rule, you gain an extra Command Point each battle round.</p>${pick(!!u.warlord, '', 'data-a="bLord"', u.warlord ? 'This is your Warlord' : 'Make this your Warlord')}` : ''}
    ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
@@ -1864,8 +1971,8 @@ function unitColumns(m, b, probs) {
   const left = b.limit - totalOf(b), free = b.units.filter(u => !b.attach[u.id]);
   const group = (key, label, n, body) => { const open = groupOpen(m, key); return `<div class="grp"><h3><button type="button" aria-expanded="${open}" data-a="bGroup" data-k="${key}">${label}<span>${n}</span><i aria-hidden="true"></i></button></h3>${open ? body() : ''}</div>`; };
   const mine = u => { const p = PRICE[u.n], body = b.units.find(x => x.id === b.attach[u.id]), open = isHero(u.n) && KIND[u.n] !== 'epic' && enhList(b).some(e => !enhWhy(b, u, e)),
-    info = [isHero(u.n) && u.models === 1 ? '' : many(u.models, 'model'), ...Object.entries(u.opts).filter(([, c]) => c).map(([n, c]) => `${c}× ${n}`), body ? 'Joined' : '', u.enh || (open ? 'No enhancement' : '')].filter(Boolean).join(' · ');
-    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}<span class="lnk">${p.sizes.length > 1 || p.opts || isHero(u.n) ? 'Change' : 'Details'}</span>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
+    info = [isHero(u.n) && u.models === 1 ? '' : many(u.models, 'model'), ...extrasOf(u).map(([n, c]) => `${c}× ${n}`), body ? 'Joined' : '', u.enh || (open ? 'No enhancement' : '')].filter(Boolean).join(' · ');
+    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}<span class="lnk">${p.sizes.length > 1 || p.opts || LOADOUTS[u.n] || isHero(u.n) ? 'Change' : 'Details'}</span>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
      <div class="foot2"><span>${costOf(b, u)} pts</span>${pm(false, `data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}"`)}</div></div>`; };
   const have = p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), info = [roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : roles[0] ? 'Support' : '', n && !why ? n + ' in army' : ''].filter(Boolean).join(' · ');
     return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${info ? `<span class="hint">${info}</span>` : ''}${why ? `<span>${esc(why)}</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
@@ -2170,7 +2277,7 @@ function viewBuild() {
     if (b.units.some(u => KIND[u.n] === 'epic' && !u.warlord)) look.push('Some named characters must be the Warlord if you bring them. Check their datasheets.');
     const unread = [...new Set(b.units.map(u => u.enh).filter(e => e && !ENH_INFO[e]))]; if (unread.length) look.push(`Check who can take ${unread.join(' and ')}. Muster doesn’t know.`);
     if (b.dets.some(n => !DETS.includes(n))) look.push('Some detachments list units you must or can’t include. Check ' + b.dets.filter(n => !DETS.includes(n)).join(' and ') + '.');
-    if (b.units.some(u => (PRICE[u.n].opts || []).length)) look.push('Check on the datasheet how many of each paid weapon a unit can take.');
+    const paid = [...new Set(b.units.filter(u => !LOADOUTS[u.n] && Object.values(u.opts).some(Boolean)).map(u => u.n))]; if (paid.length) look.push(`Check on the datasheet how many paid weapons these can take: ${paid.join(', ')}.`);
     h = `${probs.length ? `<div class="card bad"><h2>To fix · ${probs.length}</h2>${probs.map(p => `<button type="button" class="ur" data-a="bFix" data-i="${p.step}" data-id="${p.id || ''}"><span>${esc(p.text)}</span><span class="lnk">Fix</span></button>`).join('')}</div>`
       : `<div class="card"><h2>✓ Follows the army-building rules Muster knows</h2><p class="hint">Checked against official points and core rules, version ${POINTS.version}.</p></div>`}
      ${look.length ? `<div class="card"><h2>Worth a look</h2><ul>${look.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
@@ -2181,7 +2288,7 @@ function viewBuild() {
   const next = m.step < 3 ? `<button type="button" class="big" data-a="bStep" data-i="${m.step + 1}">Next: ${BSTEPS[m.step + 1]} ›</button>` : `<button type="button" class="big" data-a="bUse"${b.units.length ? '' : ' disabled'}>${probs.length ? 'Use it anyway ›' : 'Use this army ›'}</button>`;
   return `<div class="setup imp bld${m.step === 2 ? ' fill' : ''}"><div class="shead"><h1>Build your army</h1><button type="button" class="more" data-a="bLeave">Save and leave</button></div>
    <nav aria-label="Builder steps" class="bsteps">${BSTEPS.map((n, i) => `<button type="button" data-a="bStep" data-i="${i}"${i === m.step ? ' aria-current="step"' : ''}>${i + 1}. ${n}</button>`).join('')}</nav>
-   ${m.lost?.length ? `<div class="warnbox" role="alert">The official points changed since you saved this. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
+   ${m.lost?.length ? `<div class="warnbox" role="alert">The points or rules in Muster changed since you saved this army. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
    ${h}
    <div class="stick">${m.gone && m.step === 2 ? `<p class="gone" role="status"><span>Removed ${esc(m.gone.n)}</span><button type="button" class="more" data-a="bBack">Undo</button></p>` : ''}${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
   </div>${ui.trail.length ? termSheet({ side: 'you' }) : m.det ? detSheet(b, m.det) : m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
@@ -2438,10 +2545,12 @@ function buildTap(a, d) {
     case 'bInfo': m.info = d.k; break;
     case 'bOpen': m.open = d.id; break;
     case 'bClose': closeBuildSheet(); return;
-    case 'bModels': u.models = +d.k; Object.keys(u.opts).forEach(n => { u.opts[n] = Math.min(u.opts[n], u.models); }); break;
+    case 'bModels': u.models = +d.k; if (LOADOUTS[u.n]) fitSwaps(u); else Object.keys(u.opts).forEach(n => { u.opts[n] = Math.min(u.opts[n], u.models); }); break;
     case 'bLord': b.units.forEach(x => { x.warlord = x === u; }); break;
     case 'bJoin': if (d.k) b.attach[u.id] = d.k; else delete b.attach[u.id]; break;
     case 'bOpt': u.opts[d.k] = Math.max(0, Math.min(u.models, (u.opts[d.k] || 0) + +d.d)); break;
+    case 'bSwap': setSwap(u, d.k, d.id, d.d === 'all' ? u.models : d.d === '1' && slotSize(LOADOUTS[u.n].find(g => g.id === d.k), u) === 1 ? 1 : (u.swaps?.[d.k]?.[d.id] || 0) + +d.d); break;
+    case 'bStandard': u.swaps = {}; fitSwaps(u); break;
     case 'bEnh': u.enh = d.k; break;
     case 'bTwin': m.open = m.last = add(u.n); break;
     case 'bBack': ui.bld.b = gone.b; m.last = gone.id; break;
@@ -2598,7 +2707,7 @@ function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const
 
 // ==== src/app/typing.js ====
 // Keys, choices in menus, typing and scrolling.
-window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info || ui.bld?.det) closeBuildSheet(); else if (ui.sheet || ui.pick) closeSheet(); });
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info || ui.bld?.det) closeBuildSheet(); else if (ui.sheet || ui.pick || ui.trail.length) closeSheet(); });
 app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.a === 'held') act({ t: 'ans', k: 'held', v: +el.value });
