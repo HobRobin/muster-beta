@@ -105,7 +105,7 @@ main{flex:1;padding-bottom:40vh}
 .note{font-size:15px;color:var(--mute);width:100%}
 .note.w{color:var(--warn);font-weight:600}
 .ex{margin:6px 0 0}
-.warnbox{margin:10px 0;padding:10px 12px;border:1px solid var(--warn);border-radius:var(--r);background:var(--warnbg);color:var(--warn);font-size:var(--t-body)}
+.warnbox{margin:10px 0;padding:10px 12px;border:1px solid var(--warn);border-radius:var(--r);background:var(--warnbg);color:var(--warn);font-size:var(--t-body)}.warnbox a{color:inherit}
 .hint.gap{font-size:16px;margin-top:8px}
 /* The builder's text is larger. This stays above the molecules, so a part with its own size keeps it. */
 .bld p{font-size:16px}.bld .cap{font-size:14px}
@@ -577,7 +577,7 @@ function kwMeaning(a, full) {
 // A group with nothing to swap isn't shown in the builder. It is there so the game knows the whole squad's weapons.
 // not: models of a { per: 5 } group that never carry its standard weapon, because another group covers them.
 // Weapon names match the ones in points.js, so that swaps that cost points are priced from there, and in units.js, for their numbers.
-// Deathwing: from Robin's screenshots of the official app, 30 December 2026. Intercessors: unverified, from Wahapedia, read the same day. Units that aren't here can't swap weapons in Muster yet.
+// Deathwing: from Robin's screenshots of the official app, 30 December 2026. Intercessors: unverified, from Wahapedia, read the same day. Redemptor: unverified, from Wahapedia, page read on 30 December 2026. Units that aren't here can't swap weapons in Muster yet.
 const LOADOUTS = {
   'Deathwing Knights': [
     { id: 'master', who: ['Knight Master'], count: 1, base: 'Great Weapon of the Unforgiven', swap: ['Relic Weapon'] },
@@ -594,6 +594,12 @@ const LOADOUTS = {
     { id: 'launcher', who: ['One Intercessor’s gun', 'Grenade Launchers for Intercessors'], count: { per: 5 }, not: 1, base: 'Bolt Rifle', swap: ['Grenade Launcher'], keeps: 'Grenade Launcher', note: 'One Intercessor in every five models can add a Grenade Launcher, and keeps their Bolt Rifle. The Sergeant can’t.' },
     { id: 'others', who: ['Intercessor', 'Intercessors'], count: 'rest', base: 'Knives and Fists', swap: [] },
     { id: 'pistols', who: ['model', 'models'], count: 'all', base: 'Bolt Pistol', swap: [] }
+  ],
+  'Redemptor Dreadnought': [
+    { id: 'arm', who: ['Main gun'], count: 1, base: 'Heavy Onslaught Gatling Cannon', swap: ['Macro plasma incinerator'] },
+    { id: 'hand', who: ['Gun beside the fist'], count: 1, base: 'Heavy Flamer', swap: ['Onslaught Gatling Cannon'] },
+    { id: 'body', who: ['Guns on the body'], count: 1, base: 'Fragstorm Grenade Launchers', swap: ['Storm Bolters'] },
+    { id: 'top', who: ['Extra gun on top'], count: 1, base: 'Redemptor Fist', swap: ['Icarus Rocket Pod'], keeps: 'Icarus Rocket Pod', note: 'It always has its fist. The Icarus Rocket Pod is added to it and replaces nothing.' }
   ]
 };
 
@@ -610,6 +616,22 @@ const TRAITS = {
   explosives: { n: 'Units with Explosives', kw: ['EXPLOSIVES'] },
   smoke: { n: 'Units with Smoke', kw: ['SMOKE'] }
 };
+
+// ==== src/data/missions.js ====
+// Primary missions. pair: the two Force Dispositions that lead to it, one from each army.
+// score: each way to earn points. k = its name in a saved game, so never change one. at: when it scores (cmd = end of the Command phase, end = end of the turn).
+// late: in round 5 it scores at the end of the turn instead. from: the first round it scores. max: how many times it can count in one turn. keep: starts on last turn's answer.
+// s = the summary, q = the question on your turn, tq = the same question on the opponent's turn (THEY becomes their name). src: where it was read. sure: true once it is checked against the real card.
+const MISSIONS = [
+  { id: 'sabotage', n: 'Sabotage', pair: ['Priority Assets', 'Priority Assets'], sure: false, src: 'https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27',
+    score: [
+      { k: 'hold', at: 'cmd', late: true, from: 2, vp: 4, max: 1, keep: true, n: 'Holding an objective', s: 'Any but your home objective. End of your Command phase from round 2. End of turn in round 5.', q: 'Do you control an objective other than your home one?', tq: 'Does THEY control an objective other than their home one?' },
+      { k: 'far', at: 'end', from: 1, vp: 5, max: 3, n: 'Each sabotage in their territory', s: 'Per unit that finished the action. End of your turn, any round.', q: 'Units that finished sabotage in their territory', tq: 'Units that finished sabotage in your territory' },
+      { k: 'near', at: 'end', from: 1, vp: 3, max: 5, n: 'Each sabotage anywhere else', s: 'Per unit that finished the action. End of your turn, any round.', q: 'Units that finished sabotage anywhere else', tq: 'Units that finished sabotage anywhere else' }
+    ],
+    act: 'Pick a unit in range of an objective, but not your home one. It can’t shoot or charge this turn. If you control that objective at the end of the turn, it scores. Several units can do this, each at a different objective.' }
+];
+const PRIMARY_ROUND = 15, PRIMARY_GAME = 45; // the most a primary mission can give
 
 // ==== src/data/phases.js ====
 // The phases, what each one is for, and the combat doctrines chosen in the Command phase.
@@ -1064,6 +1086,7 @@ const UNITS = {
   redemptor: { name: 'Redemptor Dreadnought', pts: 180, models: 1, kw: ['VEHICLE', 'WALKER', 'DREADNOUGHT', 'DEATHWING'], ok: true,
     st: ['8″', '10', '2+', '–', '12', '6+', '4'],
     w: [W('Heavy onslaught gatling cannon', '24″', '12', '3+', '6', '-1', '1', ['Devastating Wounds (not against Monsters or Vehicles)', 'Sustained Hits 2 (not against Monsters or Vehicles)']), W('Heavy flamer', '12″', '3', '—', '5', '-1', '1', ['Blast 2', 'Torrent']), W('Fragstorm grenade launchers', '18″', '6', '3+', '4', '-1', '1', ['Blast 2']), W('Redemptor fist', 'Melee', '5', '3+', '12', '-3', 'D3+3')],
+    alt: [W('Macro plasma incinerator · standard', '36″', 'D3+3', '3+', '9', '-3', '2', ['Blast 1']), W('Macro plasma incinerator · supercharge', '36″', 'D3+3', '3+', '10', '-4', '3', ['Blast 1', 'Hazardous']), W('Icarus rocket pod', '24″', '3', '3+', '6', '-1', '2', ['Anti-Fly 2+']), W('Onslaught gatling cannon', '24″', '8', '3+', '5', '-1', '1', ['Devastating Wounds (not against Monsters or Vehicles)']), W('Storm bolters', '24″', '4', '3+', '5', '-1', '1', ['Rapid Fire 4'])],
     ab: [['Duty Eternal', 'Attacks with Strength above its Toughness get −1 to wound it.', 'defence'], ['Damaged 4', 'At 4 wounds or fewer: −1 to its hit rolls.', 'passive'], ['Deadly Demise D3', 'When destroyed, roll a D6: on a 6, every unit within 6″ takes D3 mortal wounds.', 'any']] },
   vanguard: { name: 'Vanguard Veteran Squad with Jump Packs', pts: 100, models: 5, kw: ['INFANTRY', 'FLY', 'DEATHWING', 'EXPLOSIVES'], ok: true, ds: true,
     st: ['12″', '5', '3+', '–', '2', '6+', '1'],
@@ -1372,7 +1395,6 @@ function reduce(s, a) {
   }
   return s;
 }
-function lastHeld(s, side) { for (let i = s.idx - 1; i >= 0; i--) { const [r, sd] = TURNS[i]; if (sd !== side) continue; const t = s.turns[r + '-' + sd]; if (t && t.a.held != null) return t.a.held; } return 0; }
 function doctrineUses(s, curKey) { const u = {}; Object.entries(s.turns).forEach(([k, t]) => { if (k !== curKey && t.a.doc) u[t.a.doc] = k.split('-')[0]; }); return u; }
 
 // ==== src/logic/import-draft.js ====
@@ -1645,6 +1667,27 @@ function idleAnti(a, side, c) {
   return m && sideHasKw(other(side), [m[1].toUpperCase()], c) === 'no' ? m[1] : '';
 }
 
+// ==== src/logic/missions.js ====
+// Which primary mission is being played, and what it scores this turn.
+const missionFor = (a, b) => MISSIONS.find(m => a && b && [a, b].sort().join() === [...m.pair].sort().join());
+// SETUP.mission: a mission's id, 'other' for numbers set by hand, or empty to go by the two armies.
+const missionId = () => SETUP.mission || missionFor(MINE.disp, THEIRS?.disp)?.id || 'other';
+const mission = () => MISSIONS.find(m => m.id === missionId());
+// The points can be corrected in setup, in case the player's card says something else.
+const vpKey = (m, x) => `vp:${m.id}:${x.k}`;
+const vpOf = (m, x) => SETUP[vpKey(m, x)] ?? x.vp;
+const scoresAt = (x, round) => (x.late && round === 5 ? 'end' : x.at);
+const lastAnswer = (s, side, k) => { for (let i = s.idx - 1; i >= 0; i--) { const [r, sd] = TURNS[i], v = s.turns[r + '-' + sd]?.a[k]; if (sd === side && v != null) return v; } return 0; };
+const countOf = (s, x) => { const [r, sd] = TURNS[s.idx], v = s.turns[r + '-' + sd]?.a['pm:' + x.k]; return r < x.from ? 0 : v ?? (x.keep ? lastAnswer(s, sd, 'pm:' + x.k) : 0); };
+// Primary VP for the turn being shown: raw is what was earned, vp is what counts after the limits.
+function primaryVP(s) {
+  const [round, side] = TURNS[s.idx], m = mission();
+  if (!m) { const raw = round < SETUP.primaryFrom ? 0 : (s.turns[round + '-' + side]?.a.held ?? lastAnswer(s, side, 'held')) * SETUP.primaryPer; return { raw, vp: Math.min(SETUP.primaryCap, raw) }; }
+  const raw = m.score.reduce((t, x) => t + countOf(s, x) * vpOf(m, x), 0);
+  const before = TURNS.slice(0, s.idx).reduce((t, [r, sd]) => t + (sd === side && s.banked[r + '-' + sd]?.p || 0), 0);
+  return { raw, vp: Math.max(0, Math.min(raw, PRIMARY_ROUND, PRIMARY_GAME - before)) };
+}
+
 // ==== src/logic/secondaries.js ====
 // Your secondary mission cards during a game: drawing and scoring. A card in s.cards is { id, from, out }: turn index drawn, turn index discarded.
 const keyAt = i => TURNS[i][0] + '-' + TURNS[i][1];
@@ -1678,6 +1721,7 @@ function secVP(s, idx) {
 // What a new game starts with.
 const defaultSetup = () => ({
   opponent: 'Opponent', youFirst: true, startCp: 0, primaryPer: 5, primaryCap: 15, primaryFrom: 2,
+  mission: '', // empty: Muster goes by the two armies. Fixed when the game starts, see logic/missions.js
   warlord: 'azrael',
   attach: { azrael: 'icc1', belial: 'kn1', capTA: 'kn2', chap: 'icc2', chapJP: 'van' },
   reserve: { dwt: true },
@@ -1742,7 +1786,7 @@ function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (db && uid) db.doc('data/users/' + uid + '/games/current').set(doc).catch(() => {}); }, 600);
 }
-function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; syncArmies(); TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
+function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; if (LOG.length && !SETUP.mission) SETUP.mission = 'other'; /* a game from before Muster knew missions */ syncArmies(); TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
 function act(a) { a.at = Date.now(); LOG.push(a); persist(); render(); }
 
 // ==== src/logic/terms.js ====
@@ -2065,6 +2109,38 @@ function matchupCard() {
   return `<div class="card"><h2>Rules for this matchup</h2><p class="hint">Muster leaves out rules that neither army can use.${unsure ? ' Where it can’t tell from the list, it keeps the rule until you say there are none.' : ''}</p>${asks.map(row).join('')}</div>`;
 }
 
+// ==== src/ui/organisms/primary.js ====
+// The primary mission: choosing it in setup, and scoring it during a turn.
+const missionNote = m => m.sure ? '' : `<div class="warnbox">These points come from a <a href="${m.src}" target="_blank" rel="noopener noreferrer">fan site</a>, not the official card. Compare them with your ${esc(m.n)} card and change any that differ.</div>`;
+function missionSetup() {
+  const m = mission(), auto = missionFor(MINE.disp, THEIRS?.disp), known = MINE.disp && THEIRS?.disp;
+  const why = auto ? `Your army and theirs both use ${auto.pair[0]}, so your mission is ${auto.n}.`
+    : known ? `Your army uses ${MINE.disp} and theirs uses ${THEIRS.disp}. Muster doesn’t have that mission yet, so set it from your card.`
+    : `Your mission depends on both armies’ Force Dispositions. Muster has one so far: ${MISSIONS.map(x => `${x.n}, when both use ${x.pair[0]}`).join(', ')}.`;
+  return `<p class="hint">${esc(why)}</p><div class="seg" style="margin-top:8px">${MISSIONS.map(x => btn(x.n, m === x, `data-a="set" data-k="mission" data-v="${x.id}"`)).join('')}${btn('Another mission', !m, 'data-a="set" data-k="mission" data-v="other"')}</div>
+   ${m ? m.score.map(x => `<div class="field"><label for="vp-${x.k}"><b>${esc(x.n)}</b><br><span class="hint">${esc(x.s)}</span></label><span style="flex:none"><input id="vp-${x.k}" type="number" min="0" max="20" value="${vpOf(m, x)}" data-a="setNum" data-k="${vpKey(m, x)}"> VP</span></div>`).join('') + `<p class="hint gap">You each score up to ${PRIMARY_ROUND} VP a round and ${PRIMARY_GAME} VP a game from this mission. The Deployment card marks each player’s territory and home objective.</p>${missionNote(m)}`
+    : `<p class="hint gap">Set these from your mission card. The defaults are placeholders.</p>
+    <div class="field"><label for="pp">VP per objective held</label><input id="pp" type="number" min="0" max="20" value="${SETUP.primaryPer}" data-a="setNum" data-k="primaryPer"></div>
+    <div class="field"><label for="pc">Max primary VP per turn</label><input id="pc" type="number" min="0" max="50" value="${SETUP.primaryCap}" data-a="setNum" data-k="primaryCap"></div>
+    <div class="field"><label for="pf">Primary scoring starts in round</label><input id="pf" type="number" min="1" max="5" value="${SETUP.primaryFrom}" data-a="setNum" data-k="primaryFrom"></div>`}`;
+}
+// The questions a mission asks in one part of the turn (cmd or end).
+function primaryAsk(s, c, part) {
+  const m = mission(); if (!m) return '';
+  return m.score.filter(x => c.round >= x.from && scoresAt(x, c.round) === part).map(x => {
+    const n = countOf(s, x), vp = vpOf(m, x), k = 'pm:' + x.k, carried = x.keep && c.A[k] == null && c.round > x.from;
+    const opts = x.max === 1 ? [[1, 'Yes · +' + vp], [0, 'No']] : Array.from({ length: x.max + 1 }, (_, i) => [i, String(i)]);
+    return `<div class="row" style="display:block"><b>${esc((c.side === 'you' ? x.q : x.tq).replace('THEY', SETUP.opponent))}</b>
+     <p class="hint">${carried ? 'Set to last turn’s answer. Tap only if it changed.' : x.max === 1 ? '' : vp + ' VP each.'}</p>
+     <div class="seg" style="margin-top:4px" role="group" aria-label="${esc(x.n)}">${opts.map(([v, l]) => btn(l, n === v, ans(k, v))).join('')}</div></div>`;
+  }).join('');
+}
+// The Command phase block when the mission is one Muster knows.
+function primaryCommand(s, c) {
+  const m = mission(), asked = primaryAsk(s, c, 'cmd');
+  return `<div class="blk vp"><div class="cap">Primary mission · ${esc(m.n)}</div>${asked || `<p class="hint">${c.round === 5 ? 'In round 5, this mission scores only at the end of the turn.' : 'Nothing to score yet. In round 1, this mission scores only at the end of the turn.'}</p>`}</div>`;
+}
+
 // ==== src/ui/organisms/rules-strip.js ====
 // The rules that apply in this phase, as chips. A tap opens one in a panel from the bottom, so nothing is left open on the page.
 function rulesNow(c, ph) {
@@ -2300,8 +2376,8 @@ function viewGame() {
   const s = state(), c = ctx(s), you = c.side === 'you', A = c.A;
   const tot = k => TURNS.reduce((t, [r, sd], i) => { const b = s.banked[r + '-' + sd]; return !b ? t : t + (sd === k ? b.p : 0) + (k === 'you' ? secVP(s, i) : sd === k ? b.s : 0); }, 0);
   const banked = s.banked[c.key];
-  const held = A.held ?? lastHeld(s, c.side);
-  const primary = c.round < SETUP.primaryFrom ? 0 : Math.min(SETUP.primaryCap, held * SETUP.primaryPer);
+  const held = A.held ?? lastAnswer(s, c.side, 'held');
+  const { vp: primary, raw: rawPrimary } = primaryVP(s);
   const cards = cardsAt(s, s.idx), mySec = secVP(s, s.idx);
   const rawSec = cards.reduce((t, x) => t + (A['sec:' + x.id] || 0), 0);
   const secondary = you ? mySec : (A.their || 0);
@@ -2328,10 +2404,9 @@ function viewGame() {
      <div class="cap">At or below half-strength? (carries over)</div><div class="seg">${G.map(g => { const hp = s.units[g.id].hp; return btn(g.short + (hp === 'half' ? ' · ½' : ''), hp === 'half', `data-a="hp" data-id="${g.id}"`); }).join('')}</div>
      ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}</div>`;
   }
-  h += `<div class="blk vp"><label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
+  h += (mission() ? primaryCommand(s, c) : `<div class="blk vp"><label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
    <div style="display:flex;align-items:center;gap:12px"><input id="held" type="range" min="0" max="5" value="${held}" data-a="held"><span style="white-space:nowrap;flex:none"><b style="font-size:22px">${held}</b> → <b style="color:var(--vp)">+${primary} VP</b></span></div>
-   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p></div>
-   ${stratBtns(c, s, 'cmd')}</section>`;
+   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p></div>`) + `${stratBtns(c, s, 'cmd')}</section>`;
 
   // ---- MOVEMENT
   h += `<section class="sec" id="p-move" data-ph="move">${phaseHead('2 · Movement', 'move', c)}${rulesStrip(c, 'move')}`;
@@ -2372,6 +2447,7 @@ function viewGame() {
       return `<div class="row">${unitLink(g)}<div class="seg">${blocked ? '' : btn('Shot', st === 'shot', ans('sh:' + g.id, 'shot')) + btn('Didn’t', st === 'none', ans('sh:' + g.id, 'none'))}</div>${notes.map(([n, w]) => `<span class="note${w ? ' w' : ''}">${esc(n)}</span>`).join('')}</div>`;
     }).join('') + '</div>';
   } else h += '<p class="hint" style="margin-top:8px">Your units being shot: check the defensive rules above.</p>';
+  if (you && mission()?.act) h += `<p class="note" style="margin:10px 0 0"><b>${esc(mission().n)}, your primary mission:</b> ${esc(mission().act)}</p>`;
   if (you) cards.filter(x => SEC[x.id].act).forEach(x => { h += `<p class="note" style="margin:10px 0 0"><b>${esc(SEC[x.id].n)}:</b> ${esc(SEC[x.id].act)}</p>`; });
   h += stratBtns(c, s, 'shoot') + '</section>';
 
@@ -2399,12 +2475,14 @@ function viewGame() {
 
   // ---- END
   h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0">${phaseHead('6 · End of turn', 'end', c)}${FULL ? rulesStrip(c, 'end') : ''}`;
+  if (mission()) h += `<div class="blk vp"><div class="cap">Primary mission · ${esc(mission().n)}</div>${primaryAsk(s, c, 'end')}</div>`;
   h += '<div class="blk vp">' + secScore(s, c, cards);
   if (!you) h += `<div class="row" style="display:block"><b>${esc(SETUP.opponent)}’s secondaries this turn</b><div class="seg" style="margin-top:6px">${[0, 2, 3, 4, 5, 6, 8, 10].map(v => btn(v ? '+' + v : '0', (A.their || 0) === v, ans('their', v || null))).join('')}</div></div>`;
   h += `</div><div class="blk"><div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
    ${THEIRS ? `<div class="cap">Their units · tap when destroyed</div><div class="seg">${THEIRS.units.map(u => btn(u.label + (s.opp[u.id] ? ' · ✕' : ''), !!s.opp[u.id], `data-a="opp" data-id="${u.id}"`)).join('')}</div>` : ''}
    </div><div class="blk vp"><div class="cap">Points this turn</div><div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
    </div>${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
+   ${mission() && primary < rawPrimary ? `<p class="note">Primary is capped at ${PRIMARY_ROUND} VP a round and ${PRIMARY_GAME} a game.</p>` : ''}
    <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn ›' : you ? `Bank +${primary + secondary} VP · next turn ›` : 'Bank scores · next turn ›'}</button></section>`;
   h += '</main>';
   if (ui.trail.length) h += termSheet(c);
@@ -2478,10 +2556,8 @@ function viewSetup() {
     <p class="hint" style="margin-top:8px">${resUnits.length} unit${resUnits.length === 1 ? '' : 's'} · ${resPts} pts in Reserves. They can’t arrive in round 1, and any still off the table at the end of round 3 are destroyed.</p>
     ${resPts > pts / 2 ? '<div class="warnbox">More than half your points are in Reserves. Mission rules usually cap this at half: check yours.</div>' : ''}</div>`;
   if (step === 2) body = `
-    <div class="card"><h2>Primary mission</h2><p class="hint">Set these from your mission card. The defaults are placeholders.</p>
-    <div class="field"><label for="pp">VP per objective held</label><input id="pp" type="number" min="0" max="20" value="${SETUP.primaryPer}" data-a="setNum" data-k="primaryPer"></div>
-    <div class="field"><label for="pc">Max primary VP per turn</label><input id="pc" type="number" min="0" max="50" value="${SETUP.primaryCap}" data-a="setNum" data-k="primaryCap"></div>
-    <div class="field"><label for="pf">Primary scoring starts in round</label><input id="pf" type="number" min="1" max="5" value="${SETUP.primaryFrom}" data-a="setNum" data-k="primaryFrom"></div>
+    <div class="card"><h2>Primary mission</h2>${missionSetup()}</div>
+    <div class="card"><h2>Command Points</h2>
     <div class="field"><label for="sc">Starting CP each</label><input id="sc" type="number" min="0" max="20" value="${SETUP.startCp}" data-a="setNum" data-k="startCp"></div></div>
     <div class="card"><h2>Your secondaries</h2>
     <div class="seg" style="margin-top:8px">${btn('Tactical · 2 random each turn', !isFixed(), 'data-a="set" data-k="secMode" data-v="tactical"')}${btn('Fixed · same 2 all game', isFixed(), 'data-a="set" data-k="secMode" data-v="fixed"')}</div>
@@ -2496,7 +2572,7 @@ function viewSetup() {
     <p class="hint" style="margin-top:6px">Later it lets Rapid Ingress cost 1 CP less for those Knights, arriving within 3″ of it. An enemy ending a move within 1″ removes it.</p>` : '<p class="hint gap">Muster has nothing to set for your units.</p>'}
     ${all.some(id => ds(id).unknown) ? `<p class="hint gap">Check these datasheets for anything done before the battle: ${esc(all.filter(id => ds(id).unknown).map(unitName).join(', '))}.</p>` : ''}</div>
     <div class="card"><h2>Ready check</h2>
-    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--vp' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
+    ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [true, 'Mission: ' + (mission()?.n || 'set by hand')], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--vp' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--you)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--you)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
@@ -2664,7 +2740,7 @@ app.addEventListener('click', e => {
     case 'homerSet': SETUP.homers = SETUP.homers || {}; SETUP.homers[d.id] = !SETUP.homers[d.id]; persist(); render(); break;
     case 'homer': act({ t: 'homer', id: d.id, v: d.v === 'null' ? null : d.v }); break;
     case 'homerIngress': act({ t: 'homerIngress', id: d.id }); break;
-    case 'startGame': if (!LOG.length) { TURNS = turnsFor(SETUP); act({ t: 'start', ...drawFor(state(), 0) }); } ui.view = 'game'; ui.ph = 'cmd'; render(); window.scrollTo(0, 0); break;
+    case 'startGame': if (!LOG.length) { SETUP.mission = missionId(); TURNS = turnsFor(SETUP); act({ t: 'start', ...drawFor(state(), 0) }); } ui.view = 'game'; ui.ph = 'cmd'; render(); window.scrollTo(0, 0); break;
     case 'opp': act({ t: 'opp', id: d.id }); break;
     case 'oppUnit': ui.oppOpen = ui.oppOpen === d.id ? null : d.id; keepSheet(); break;
     case 'showList': ui.list = ui.list === d.k ? null : d.k; render(); break;
@@ -2686,7 +2762,7 @@ app.addEventListener('click', e => {
     case 'impDrop': { const a = ui.imp.army, id = ui.imp.open; a.units = a.units.filter(u => u.id !== id); Object.keys(a.attach).forEach(l => { if (l === id || a.attach[l] === id) delete a.attach[l]; }); ui.imp.open = null; saveImport(); render(); break; }
     case 'impDone': closeUnit(); break;
     case 'impUse': useArmy(ui.imp.side, ui.imp.army); endImport(); break;
-    case 'newGame': LOG = []; ui.view = 'setup'; persist(); render(); break;
+    case 'newGame': LOG = []; SETUP.mission = ''; ui.view = 'setup'; persist(); render(); break;
     default: buildTap(a, d); // the army builder's own taps all start with b
   }
 });
