@@ -57,16 +57,22 @@ button{cursor:pointer}
 .badge.ok{color:var(--vp);border-color:var(--vp);white-space:nowrap}
 
 /* ==== src/ui/atoms/buttons.css ==== */
-/* Every kind of single button: icon, full width, text link, and + or −. */
-.ib{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--mute);background:var(--card);font-size:20px}.ib:disabled{border-color:var(--line);color:var(--off);cursor:not-allowed}
-.more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;font-size:var(--t-body);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.lvl{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
-.big{width:100%;min-height:54px;margin-top:12px;padding:8px 12px;border:0;border-radius:var(--r);background:var(--youfill);color:var(--on);font-weight:700;font-size:var(--t-lead)}.big:disabled,.big.alt:disabled{background:none;color:var(--off);box-shadow:inset 0 0 0 2px var(--line);cursor:not-allowed}
-.big.alt{background:var(--card);color:var(--you);box-shadow:inset 0 0 0 2px var(--you)}
+/* Every kind of single button. docs/DESIGN.md says which one to use for what. They are filled softly or not at all, so the screen's content stays louder than its buttons.
+   .big = the way forward, a pill as wide as its words. .big.alt = anything beside it, words only. .more = a small one that shows more or changes something. .ib = a sign on its own. */
+.big{display:block;width:fit-content;max-width:100%;min-width:72px;min-height:48px;margin:12px 0 0 auto;padding:6px 22px;border:0;border-radius:24px;background:var(--youbg);color:var(--you);font-size:var(--t-lead);font-weight:600}
+.big.alt{margin-left:0;padding:6px 0;background:none;text-align:left}
+.big:disabled{background:none;color:var(--off);cursor:not-allowed}
+.card>.big{margin-left:0}
+.more{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--you);font-size:var(--t-body);font-weight:600}
+.more[aria-expanded]::after{content:"";display:inline-block;width:7px;height:7px;margin:0 4px 3px 10px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.more[aria-expanded=true]::after{margin-bottom:-2px;transform:rotate(-135deg)}
+.ib{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--corebg);font-size:20px}.ib:disabled{background:none;color:var(--off);cursor:not-allowed}
+.lvl{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--corebg);font-size:15px;font-weight:600}
+/* Back on the left and the way forward on the right, on every screen that has steps. */
+.steps2{display:flex;align-items:center;justify-content:space-between;gap:8px}.steps2 .big.alt:first-child:not(:last-child){color:var(--mute)}
 .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ink);border-radius:8px;background:var(--card)}
+.pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--corebg)}
 .pm::before,.pm.plus::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}.pm.plus::after{width:2px;height:16px}
-.pm:disabled,.pm[aria-disabled]{border-color:var(--off);border-style:dashed;color:var(--off);cursor:not-allowed}
+.pm:disabled,.pm[aria-disabled]{background:none;color:var(--off);cursor:not-allowed}
 
 /* ==== src/ui/atoms/inputs.css ==== */
 /* The slider, and a checkbox with its label. */
@@ -81,7 +87,6 @@ main{flex:1;padding-bottom:40vh}
 .sec h2{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--t-title);line-height:1.2}
 .setup{padding:16px 14px 60px}
 .stick{position:sticky;bottom:0;padding:0 0 12px;background:var(--bg)}
-.two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .setup h1{font-size:30px;margin:6px 0 2px}
 
 /* ==== src/ui/atoms/references.css ==== */
@@ -158,6 +163,13 @@ main{flex:1;padding-bottom:40vh}
 .bld .step{flex:none;display:grid;grid-template-columns:44px 36px 44px;align-items:center;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}.bld .field .hint{display:block}
 .bld .count{flex:none;width:124px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 
+/* ==== src/ui/molecules/open-row.css ==== */
+/* A row that opens something bigger, such as a panel. */
+.start{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);text-align:left}
+.start>span{flex:1}.start b{display:block;font-size:var(--t-lead)}.start svg{flex:none;width:48px}
+.start .sh{fill:var(--you);stroke:var(--you)}.start .arm{stroke-width:4;stroke-linecap:round}
+.chev{flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+
 /* ==== src/ui/molecules/phase-head.css ==== */
 /* The number beside a phase's name, and the introduction under it. */
 .num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-s);background:var(--ink);color:var(--bg);font-size:var(--t-lead)}
@@ -176,6 +188,8 @@ main{flex:1;padding-bottom:40vh}
 .ur .hint{display:block}.ur>span:last-child{flex:none}
 .bld .ur{gap:12px}.bld .ur b{font-size:16px}
 .unitline{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+/* A word such as Change inside a line that is itself the button. */
+.go2{color:var(--you);font-weight:600}
 
 /* ==== src/ui/molecules/rule-chip.css ==== */
 /* A rule as a chip, and its explanation in the panel that opens. */
@@ -183,18 +197,18 @@ main{flex:1;padding-bottom:40vh}
 .rg h3 b{padding:1px 8px;border-radius:var(--r-s);background:var(--kfill);color:var(--on);font-size:13px;letter-spacing:.04em}
 .rg.you{--k:var(--you);--kfill:var(--youfill);--kbg:var(--youbg)}.rg.them{--k:var(--them);--kfill:var(--themfill);--kbg:var(--thembg)}.rg.core{--k:var(--core);--kfill:var(--corefill);--kbg:var(--corebg)}
 .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.rc{min-height:44px;padding:4px 12px;border:1px solid var(--k);border-radius:var(--r);background:var(--kbg);color:var(--k);font-size:15px;font-weight:600;text-align:left}
+.rc{min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:var(--kbg);color:var(--k);font-size:15px;font-weight:600;text-align:left}
 .rd{margin:12px 0 0;padding:12px 14px;border:1px solid var(--k);border-left-width:5px;border-radius:var(--r);background:var(--card);font-size:var(--t-lead)}
 .sheet .rg{margin-top:0}
 
 /* ==== src/ui/molecules/segmented.css ==== */
 /* A row of buttons where one is on. */
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button,.chip{min-height:44px;padding:4px 11px;border:1px solid var(--mute);border-radius:var(--r);background:var(--card);font-size:15px;font-weight:600}
-.seg button.on,.chip.on{background:var(--youfill);border-color:var(--youfill);color:var(--on)}
-.seg button:disabled{background:none;border:1px dashed var(--off);color:var(--off);cursor:not-allowed}
+.seg button:not(.ib),.chip{min-width:44px;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:var(--corebg);font-size:15px;font-weight:600}
+.seg button.on:not(.ib),.chip.on{background:var(--youfill);color:var(--on)}
+.seg button:disabled:not(.ib){background:none;border:1px dashed var(--off);color:var(--off);cursor:not-allowed}
 .seg.lv button{min-height:44px;font-size:16px}
-.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:1px solid var(--ink);border-radius:8px;background:var(--card);font-size:16px;font-weight:600}.even button.on{background:var(--youfill);border-color:var(--youfill);color:var(--on)}
+.even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.even button{min-height:48px;padding:4px 8px;border:0;border-radius:24px;background:var(--corebg);font-size:16px;font-weight:600}.even button.on{background:var(--youfill);color:var(--on)}
 
 /* ==== src/ui/molecules/sheet.css ==== */
 /* A sheet that slides over the screen, and the heading with a button beside it. */
@@ -259,7 +273,7 @@ main{flex:1;padding-bottom:40vh}
 
 /* ==== src/ui/organisms/datasheet.css ==== */
 /* A unit's numbers, weapons and abilities. */
-.nums summary{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nums summary{display:flex;align-items:center;min-height:44px;color:var(--you);font-weight:600;cursor:pointer}
 .nums dl{margin:0}.nums dl div{display:flex;gap:10px;padding:4px 0}.nums dt{flex:0 0 64px;font-weight:700}.nums dd{margin:0}
 .stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
 .stats div{border:1px solid var(--line);border-radius:var(--r-s);text-align:center;padding:4px 0;background:var(--card)}
@@ -277,20 +291,15 @@ main{flex:1;padding-bottom:40vh}
 /* "How the game works": a tall panel whose pages sit side by side in a strip. The page snaps into place after a swipe. */
 .sheet>.how{display:flex;flex-direction:column;height:94vh;height:94dvh;max-height:none;padding:12px 0 16px;overflow:hidden}
 .how .shead{flex:none;padding:0 14px}
-/* Quiet on purpose: the dots say there is more to the side, so people swipe, and the buttons are there for those who don't. */
+/* The dots say there is more to the side, so people swipe. The buttons are there for those who don't. */
 .turn{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 14px 0;border-top:1px solid var(--line)}
-.turn button{justify-self:start;min-width:72px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mute);font-size:var(--t-lead);font-weight:600;text-align:left}.turn button:disabled{visibility:hidden}
-.turn .on[data-a]{justify-self:end;padding:0 20px;border-radius:22px;background:var(--youbg);color:var(--you);text-align:center}
+.turn .big{margin-top:0}.turn .on{justify-self:end}
 .dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--off);transition:width .2s}.dots i.on{width:24px;background:var(--you)}
-/* The way in, on the first setup step: a row that opens something, not one more big button. */
-.start{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);text-align:left}
-.start>span{flex:1}.start b{display:block;font-size:var(--t-lead)}.start svg{flex:none;width:48px}
-.start .sh{fill:var(--you);stroke:var(--you)}.start .arm{stroke-width:4;stroke-linecap:round}
-.chev{flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .track{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
 .track>section{flex:0 0 100%;overflow-y:auto;padding:4px 14px 12px;scroll-snap-align:start;scroll-snap-stop:always}
 .track h2{margin:0}.track p{margin:6px 0 0}.track .pic{margin-top:10px}
 .track ol,.track ul{margin:14px 0 0;padding-left:24px}.track li+li{margin-top:10px}.track li::marker{font-weight:700}
+.turn .big:disabled{visibility:hidden}
 
 /* ==== src/ui/organisms/matchup-card.css ==== */
 /* One kind of unit on the matchup card. */
@@ -315,6 +324,7 @@ main{flex:1;padding-bottom:40vh}
 /* ==== src/ui/organisms/stop-section.css ==== */
 /* The stop between their Movement and Shooting phases */
 .stop{background:var(--youbg)}
+.stop .big{background:var(--card)}
 .stop p{font-size:16px}
 
 /* ==== src/ui/pages/builder.css ==== */
@@ -341,7 +351,7 @@ main{flex:1;padding-bottom:40vh}
 .rail{display:flex;border-top:1px solid var(--line)}
 .rail button{flex:1 1 auto;padding:0 2px;height:44px;border:0;background:transparent;font-size:var(--t-label);font-weight:700;color:var(--mute)}
 .rail button.on{background:var(--sidefill);color:var(--on)}
-.links{display:flex;gap:24px;justify-content:center;border-top:1px solid var(--line)}.links button{min-height:44px;padding:0 6px;font-size:15px}
+.links{display:flex;gap:24px;justify-content:center;border-top:1px solid var(--line)}.links button{color:var(--mute);font-weight:600;text-decoration:none;min-height:44px;padding:0 6px;font-size:15px}
 
 /* ==== src/ui/pages/import.css ==== */
 /* Pasting and checking a list. */
@@ -1971,6 +1981,10 @@ function examples(ids, side) {
   return ids.length ? `<div class="cap">${EXAMPLES[ids[0]].cap || 'Looks wrong, but it’s the rule'}</div>${ids.map(id => { const x = EXAMPLES[id]; return `<figure class="pic ${side}"><svg viewBox="0 0 320 128" aria-hidden="true">${PIC[id]}</svg><figcaption><b>${esc(x.v)}.</b> ${fill(x.t)}${refText(x.ref)}</figcaption></figure>`; }).join('')}` : '';
 }
 
+// ==== src/ui/molecules/open-row.js ====
+// A row that opens something bigger. icon is a drawing in HTML, or nothing.
+const openRow = (attrs, title, text, icon = '') => `<button type="button" class="start" ${attrs} aria-haspopup="dialog">${icon}<span><b>${esc(title)}</b><span class="hint">${esc(text)}</span></span><i class="chev" aria-hidden="true"></i></button>`;
+
 // ==== src/ui/molecules/phase-head.js ====
 // A phase's name, the Explain more or less button, and its introduction.
 const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title.replace(/^(\d) · /, '<span class="num">$1</span> ')}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
@@ -2083,7 +2097,7 @@ function buildSheet(u, b) {
    ${roles.length ? `<div class="cap">${roles[0] === 'lead' ? 'Lead a unit' : 'Join a unit'}</div><p class="hint">${roles[0] === 'lead' ? 'Optional. They fight as one unit, and many Leader abilities help the whole squad.' : 'Support units have to join another unit.'}</p>
      ${joins.length ? (roles.length === 1 && roles[0] === 'sup' ? '' : pick(!b.attach[u.id], '', 'data-a="bJoin" data-k=""', 'On their own')) + joins.map(j => pick(b.attach[u.id] === j.u.id, j.why, `data-a="bJoin" data-k="${j.u.id}"`, numbered(b, j.u), many(j.u.models, 'model'))).join('') : `<p>Nothing in your army for them to join yet. They can join: ${esc([...new Set(roles.flatMap(k => p[k]))].filter(n => PRICE[n] && forArmy(b, n)).join(', '))}.</p>`}` : ''}
    ${rulesFor(u.n) ? `<button type="button" class="more" data-a="bInfo" data-k="${esc(u.n)}">Datasheet</button>` : '<p class="hint gap">Muster has no rules for this unit yet. Use its datasheet.</p>'}
-   <div class="two"><button type="button" class="big alt" data-a="bDrop">Remove</button><button type="button" class="big alt" data-a="bTwin"${more ? ' disabled' : ''}>Add another</button></div>
+   <div class="steps2"><button type="button" class="big alt" data-a="bDrop">Remove</button><button type="button" class="big alt" data-a="bTwin"${more ? ' disabled' : ''}>Add another</button></div>
    <button type="button" class="big" data-a="bClose">Done</button>
   </div></div>`;
 }
@@ -2098,7 +2112,7 @@ function unitColumns(m, b, probs) {
   const group = (key, label, n, body) => { const open = groupOpen(m, key); return `<div class="grp"><h3><button type="button" aria-expanded="${open}" data-a="bGroup" data-k="${key}">${label}<span>${n}</span><i aria-hidden="true"></i></button></h3>${open ? body() : ''}</div>`; };
   const mine = u => { const p = PRICE[u.n], body = b.units.find(x => x.id === b.attach[u.id]), open = isHero(u.n) && KIND[u.n] !== 'epic' && enhList(b).some(e => !enhWhy(b, u, e)),
     info = [isHero(u.n) && u.models === 1 ? '' : many(u.models, 'model'), ...extrasOf(u).map(([n, c]) => `${c}× ${n}`), body ? 'Joined' : '', u.enh || (open ? 'No enhancement' : '')].filter(Boolean).join(' · ');
-    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}<span class="lnk">${p.sizes.length > 1 || p.opts || LOADOUTS[u.n] || isHero(u.n) ? 'Change' : 'Details'}</span>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
+    return `<div class="tile${body ? ' in' : ''}${m.last === u.id ? ' new' : ''}" data-unit="${u.id}"><button type="button" class="name" data-a="bOpen" data-id="${u.id}" aria-haspopup="dialog"><b>${esc(numbered(b, u))}</b>${info ? `<span class="hint">${esc(info)}</span>` : ''}<span class="go2">${p.sizes.length > 1 || p.opts || LOADOUTS[u.n] || isHero(u.n) ? 'Change' : 'Details'}</span>${u.warlord ? '<span class="badge ok">Warlord</span>' : ''}${probs.some(p => p.id === u.id) ? '<span class="why">Tap to fix</span>' : ''}</button>
      <div class="foot2"><span>${costOf(b, u)} pts</span>${pm(false, `data-a="bDrop" data-id="${u.id}" aria-label="Remove ${esc(numbered(b, u))}"`)}</div></div>`; };
   const have = p => { const why = addWhy(b, p.n), n = copies(b, p.n).length, cost = nextPrice(b, p.n), roles = rolesOf(p.n), info = [roles.length > 1 ? 'Leader or Support' : roles[0] === 'lead' ? 'Leader' : roles[0] ? 'Support' : '', n && !why ? n + ' in army' : ''].filter(Boolean).join(' · ');
     return `<div class="tile${why ? ' no' : ''}"><button type="button" class="name" data-a="bInfo" data-k="${esc(p.n)}" aria-haspopup="dialog"><b>${esc(p.n)}</b>${info ? `<span class="hint">${info}</span>` : ''}${why ? `<span>${esc(why)}</span>` : cost > left ? `<span class="why">${cost - left} points over</span>` : ''}</button>
@@ -2150,8 +2164,7 @@ const LS_HOW = 'muster.how.v1';
 let HOW_AT = 0;
 try { HOW_AT = Math.min(HOW.length - 1, Math.max(0, parseInt(localStorage.getItem(LS_HOW), 10) || 0)); } catch (e) {}
 const howCount = () => `${HOW_AT + 1} of ${HOW.length}`;
-const howButton = () => `<button type="button" class="start" data-a="how" aria-haspopup="dialog"><svg viewBox="-4 58 60 46" aria-hidden="true">${PIC.tank}</svg>
-  <span><b>${HOW_AT ? 'How the game works' : 'New to Warhammer?'}</b><span class="hint">${HOW_AT ? `Carry on from page ${howCount()}` : 'See how the game works'}</span></span><i class="chev" aria-hidden="true"></i></button>`;
+const howButton = () => openRow('data-a="how"', HOW_AT ? 'How the game works' : 'New to Warhammer?', HOW_AT ? `Carry on from page ${howCount()}` : 'See how the game works', `<svg viewBox="-4 58 60 46" aria-hidden="true">${PIC.tank}</svg>`);
 function howSheet() {
   const draw = (id, box, cap = '') => `<figure class="pic"><svg viewBox="${box}" aria-hidden="true">${PIC[id]}</svg>${cap && `<figcaption>${cap}</figcaption>`}</figure>`;
   const named = ([n, t]) => `<b>${esc(n)}.</b> ${esc(t)}`;
@@ -2162,7 +2175,7 @@ function howSheet() {
   return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="How the game works" data-a="noop" class="how">
    <div class="shead"><span class="hint">How the game works</span><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
    <div class="track">${HOW.map(page).join('')}</div>
-   <div class="turn"><button type="button" data-a="howBack">Back</button><div class="dots" role="img">${HOW.map(() => '<i></i>').join('')}</div><button type="button" class="on" data-a="howNext"></button></div></div></div>`;
+   <div class="turn"><button type="button" class="big alt" data-a="howBack">Back</button><div class="dots" role="img">${HOW.map(() => '<i></i>').join('')}</div><button type="button" class="big on" data-a="howNext"></button></div></div></div>`;
 }
 // Brings the count, the buttons and what can be reached into line with the page being read. The pages to the side are inert: out of reach for a keyboard or screen reader.
 function howMark() {
@@ -2206,7 +2219,7 @@ function unitForm(u, a) {
    <label for="u-gear"><b>Weapons and wargear</b><span class="hint">One per line, such as 5x Bolt Rifle</span></label>
    <textarea id="u-gear" rows="5" data-a="impGear" spellcheck="false">${esc(u.gear.map(g => g.c + 'x ' + g.n).join('\n'))}</textarea>
    ${s && s.extra.length ? `<p class="hint">No details in Muster for: ${esc(s.extra.join(', '))}.</p>` : ''}
-   <div class="two"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
+   <div class="steps2"><button type="button" class="big alt" data-a="impDrop">Remove unit</button><button type="button" class="big" data-a="impDone">Done</button></div>
   </div></div>`;
 }
 
@@ -2312,14 +2325,14 @@ function secDraw(s, c, cards) {
      ${x.drawn && (fresh || id === 'burden') ? `<span class="note" style="display:block;color:var(--you);font-weight:600">${esc(x.drawn)}</span>` : ''}
      ${free ? `<button type="button" class="chip" style="margin-top:6px" data-a="secSwap" data-id="${id}" data-how="${x.swap === 'none' ? 'bin' : 'back'}">${esc(free)} · redraw free</button>` : ''}</div>
      <button type="button" data-a="pick" data-id="${id}" aria-haspopup="dialog" aria-label="Change ${esc(x.n)}">▾</button></div>`; }).join('');
-  if (!c.t.drawn) h += '<button type="button" class="big alt" data-a="draw">Draw 2 at random</button>';
+  if (!c.t.drawn) h += '<button type="button" class="big" data-a="draw">Draw 2 at random</button>';
   return h + '</div>';
 }
 function secScore(s, c, cards) {
   const you = c.side === 'you', now = cards.filter(x => scoresNow(SEC[x.id], s.idx) && !(x.id === 'stronghold' && c.round < 2)), later = cards.filter(x => !now.includes(x));
   const gained = TURNS.some(([r, sd]) => r === c.round && s.turns[r + '-' + sd]?.a.tsCp);
   const drop = id => { if (!you || isFixed() || c.A['sec:' + id]) return '';
-    const b = (l, cp) => `<button type="button" class="lnk" style="min-height:44px;margin-right:16px" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
+    const b = (l, cp) => `<button type="button" class="more" style="margin:0 16px 0 0" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
     return `<div>${c.A.dropCp ? b('Discard · no more CP this turn', 0) : b('Discard for +1 CP', 1) + (gained ? b('Discard, no CP', 0) : '')}</div>`; };
   let h = `<div class="cap">Your secondaries</div>` + (cards.length ? '' : `<p class="hint">${you ? 'No active cards.' : 'No active cards to score.'}</p>`);
   h += now.map(({ id }) => { const x = SEC[id], v = c.A['sec:' + id] || 0; return `<div class="row" style="display:block"><b>${esc(x.n)}</b><p class="hint">${esc(secText(x))}</p><div class="seg" style="margin-top:4px">${scoreOrder(secOpts(x, c.side)).map(o => btn('+' + o, v === o, ans('sec:' + id, o))).join('')}${btn('No', !v, ans('sec:' + id, null))}</div>${drop(id)}</div>`; }).join('');
@@ -2340,7 +2353,7 @@ function pickSheet(s, id) {
 // ==== src/ui/organisms/shoot-check.js ====
 // The "Can I shoot them?" sheet: one question at a time, then the answer. ui.shoot = the answers so far, as [question, answer].
 const shootTitle = c => c.side === 'you' ? 'Can I shoot them?' : 'Can they shoot me?';
-const shootButton = c => `<button type="button" class="big alt" data-a="shootOpen">${shootTitle(c)}</button>`;
+const shootButton = c => openRow('data-a="shootOpen"', shootTitle(c), 'Check it one question at a time');
 function shootSheet(c) {
   const S = c.side === 'you' ? 'your unit' : 'their unit', T = c.side === 'you' ? 'their unit' : 'your unit';
   const fill = t => { const x = t.replaceAll('{S}', S).replaceAll('{T}', T); return x[0].toUpperCase() + x.slice(1); }, say2 = t => esc(fill(t));
@@ -2359,11 +2372,11 @@ function shootSheet(c) {
     const why = !r.yes ? linked(fill(SHOOT_NO[r.no].t)) + refText(SHOOT_NO[r.no].ref) : harder.length ? harder.map(x => esc(x.t)).join(' ') + ` So a 3+ to hit becomes a ${3 + r.worse}+. A 6 always hits.` + refText(harder.map(x => x.ref).join(', ')) : 'Nothing here makes it harder to hit.';
     h = `<div class="verdict ${r.yes ? 'yes' : 'no'}" role="status"><h3 class="ask" tabindex="-1">${r.yes ? (r.close ? 'Yes, with Close-Quarters weapons' : 'Yes') + (r.worse ? `, ${r.worse} worse to hit` : '') : 'No'}</h3><p class="ex">${why}</p></div>
      ${notes.length || steady.length ? `<div class="cap">${r.yes ? 'Also check' : 'One exception'}</div><ul class="pts">${steady.map(n => `<li>${esc(n)}: ignores these penalties.</li>`).join('')}${notes.map(n => `<li>${linked(n.t)}${refText(n.ref)}</li>`).join('')}</ul>` : ''}
-     <button type="button" class="big" data-a="shootOpen">Check another unit</button>`;
+`;
   }
   return `<div class="sheet ${c.side}" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${shootTitle(c)}" data-a="noop">
    <div class="shead"><h2>${shootTitle(c)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   ${h}${ui.shoot.length ? '<button type="button" class="big alt" data-a="shootBack">‹ Back one step</button>' : ''}</div></div>`;
+   ${h}${ui.shoot.length ? `<div class="steps2"><button type="button" class="big alt" data-a="shootBack">Back</button>${r.ask ? '' : '<button type="button" class="big" data-a="shootOpen">Check another unit</button>'}</div>` : ''}</div></div>`;
 }
 // Units on the shooting side whose own rule lets them ignore penalties to hit.
 const unitsSteady = c => inGame(c.side, c).filter(u => (sheetFor(c.side, u).has || []).includes('Ignores hit penalties')).map(u => u.label);
@@ -2385,7 +2398,7 @@ function stopSection(s, c) {
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
    ${STRATS.filter(x => x.stop).map(x => { const used = c.t.strat[x.id] === 'you'; return line(x, used, used ? '' : stopWhyNot(x, s, c), `data-a="strat" data-id="${x.id}" data-side="you" data-cp="${x.cp}"`, x.cp); }).join('')}
    ${homersIn(s, c).map(id => line({ n: 'Rapid Ingress at the homer', s: `${unitName(id)} set up within 3″ of the token, more than 8″ from enemies. The token is used up.` }, false, c.round < 2 ? 'From round 2' : ingressUsed ? 'Rapid Ingress already used this phase' : '', `data-a="homerIngress" data-id="${id}"`, 0)).join('')}
-   <button type="button" class="big" data-a="jump" data-k="shoot">Carry on to their Shooting ›</button></section>`;
+   <button type="button" class="big" data-a="jump" data-k="shoot">Carry on to their Shooting</button></section>`;
 }
 
 // ==== src/ui/organisms/stratagem-list.js ====
@@ -2484,19 +2497,19 @@ function viewBuild() {
     const unread = [...new Set(b.units.map(u => u.enh).filter(e => e && !ENH_INFO[e]))]; if (unread.length) look.push(`Check who can take ${unread.join(' and ')}. Muster doesn’t know.`);
     if (b.dets.some(n => !DETS.includes(n))) look.push('Some detachments list units you must or can’t include. Check ' + b.dets.filter(n => !DETS.includes(n)).join(' and ') + '.');
     const paid = [...new Set(b.units.filter(u => !LOADOUTS[u.n] && Object.values(u.opts).some(Boolean)).map(u => u.n))]; if (paid.length) look.push(`Check on the datasheet how many paid weapons these can take: ${paid.join(', ')}.`);
-    h = `${probs.length ? `<div class="card bad"><h2>To fix · ${probs.length}</h2>${probs.map(p => `<button type="button" class="ur" data-a="bFix" data-i="${p.step}" data-id="${p.id || ''}"><span>${esc(p.text)}</span><span class="lnk">Fix</span></button>`).join('')}</div>`
+    h = `${probs.length ? `<div class="card bad"><h2>To fix · ${probs.length}</h2>${probs.map(p => `<button type="button" class="ur" data-a="bFix" data-i="${p.step}" data-id="${p.id || ''}"><span>${esc(p.text)}</span><span class="go2">Fix</span></button>`).join('')}</div>`
       : `<div class="card"><h2>✓ Follows the army-building rules Muster knows</h2><p class="hint">Checked against official points and core rules, version ${POINTS.version}.</p></div>`}
      ${look.length ? `<div class="card"><h2>Worth a look</h2><ul>${look.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
      <div class="card"><h2>${esc(b.name || ARMY_TYPES[b.army].n)}</h2>
       ${[['Battle size', size.n], ['Detachments', b.dets.join(', ') || 'None yet'], ['Warlord', lord ? lord.n : 'None yet'], ['Units', b.units.length], ['Rules in Muster', `${b.units.length - gaps.length} of ${b.units.length} units`]].map(([k, v]) => `<div class="unitline"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
       ${gaps.length ? `<p class="hint">Keep the datasheets for these to hand: ${esc([...new Set(gaps.map(u => u.n))].join(', '))}. In the game Muster tracks them, but can’t remind you of their rules.</p>` : ''}</div>`;
   }
-  const next = m.step < 3 ? `<button type="button" class="big" data-a="bStep" data-i="${m.step + 1}">Next: ${BSTEPS[m.step + 1]} ›</button>` : `<button type="button" class="big" data-a="bUse"${b.units.length ? '' : ' disabled'}>${probs.length ? 'Use it anyway ›' : 'Use this army ›'}</button>`;
+  const next = m.step < 3 ? `<button type="button" class="big" data-a="bStep" data-i="${m.step + 1}">Next: ${BSTEPS[m.step + 1]}</button>` : `<button type="button" class="big" data-a="bUse"${b.units.length ? '' : ' disabled'}>${probs.length ? 'Use it anyway' : 'Use this army'}</button>`;
   return `<div class="setup imp bld${m.step === 2 ? ' fill' : ''}"><div class="shead"><h1>Build your army</h1><button type="button" class="more" data-a="bLeave">Save and leave</button></div>
    <nav aria-label="Builder steps" class="bsteps">${BSTEPS.map((n, i) => `<button type="button" data-a="bStep" data-i="${i}"${i === m.step ? ' aria-current="step"' : ''}>${i + 1}. ${n}</button>`).join('')}</nav>
    ${m.lost?.length ? `<div class="warnbox" role="alert">The points or rules in Muster changed since you saved this army. Removed or reset: ${esc(m.lost.join(', '))}.</div>` : ''}
    ${h}
-   <div class="stick">${m.gone && m.step === 2 ? `<p class="gone" role="status"><span>Removed ${esc(m.gone.n)}</span><button type="button" class="more" data-a="bBack">Undo</button></p>` : ''}${pointsBar(b)}<div class="two">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">‹ Back</button>` : ''}${next}</div></div>
+   <div class="stick">${m.gone && m.step === 2 ? `<p class="gone" role="status"><span>Removed ${esc(m.gone.n)}</span><button type="button" class="more" data-a="bBack">Undo</button></p>` : ''}${pointsBar(b)}<div class="steps2">${m.step ? `<button type="button" class="big alt" data-a="bStep" data-i="${m.step - 1}">Back</button>` : ''}${next}</div></div>
   </div>${ui.trail.length ? termSheet({ side: 'you' }) : m.det ? detSheet(b, m.det) : m.info ? infoSheet(m.info) : m.open ? buildSheet(b.units.find(u => u.id === m.open), b) : ''}`;
 }
 
@@ -2613,7 +2626,7 @@ function viewGame() {
    </div><div class="blk vp"><div class="cap">Points this turn</div><div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
    </div>${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
    ${mission() && primary < rawPrimary ? `<p class="note">Primary is capped at ${PRIMARY_ROUND} VP a round and ${PRIMARY_GAME} a game.</p>` : ''}
-   <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn ›' : you ? `Bank +${primary + secondary} VP · next turn ›` : 'Bank scores · next turn ›'}</button></section>`;
+   <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn' : you ? `Bank +${primary + secondary} VP · next turn` : 'Bank scores · next turn'}</button></section>`;
   h += '</main>';
   if (ui.trail.length) h += termSheet(c);
   else if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : ui.sheet === '@shoot' ? shootSheet(c) : ui.sheet === '@rule' ? ruleSheet(c, ui.open) : sheet(s, ui.sheet);
@@ -2631,9 +2644,9 @@ function viewImport() {
    <textarea id="paste" data-a="impText" rows="12" maxlength="${READ_MAX}" spellcheck="false" autocapitalize="off" autocomplete="off"${m.err ? ' aria-describedby="perr" aria-invalid="true"' : ''}>${esc(m.text)}</textarea>
    ${m.err ? `<p class="warnbox" id="perr" role="alert">${esc(m.err)}</p>` : ''}
    <p class="hint">Made for the Warhammer 40,000 app’s text. New Recruit and ListForge text should work too. The list stays on this device${db ? ' and in your Claude account' : ''}.</p>
-   <div class="two"><button type="button" class="big alt" data-a="impCancel">‹ Back</button><button type="button" class="big" data-a="impRead">Read the list ›</button></div></div>`;
+   <div class="steps2"><button type="button" class="big alt" data-a="impCancel">Back</button><button type="button" class="big" data-a="impRead">Read the list</button></div></div>`;
   const a = m.army, gap = listGap(a), sum = a.units.reduce((t, u) => t + (u.pts || 0), 0), no = a.units.filter(u => !known(u)), yes = a.units.filter(known), blank = a.units.filter(u => u.pts == null || u.models == null).length;
-  const row = u => `<button type="button" class="ur" data-a="impUnit" data-id="${u.id}" aria-haspopup="dialog"><span><b>${esc(u.name || 'Unnamed unit')}</b><span class="hint">${esc(sizeText(u))}${u.warlord ? ' · Warlord' : ''}${u.enh ? ' · ' + esc(u.enh) : ''}${a.attach[u.id] ? ' · with ' + esc(a.units.find(x => x.id === a.attach[u.id])?.name || '') : ''}</span></span><span class="lnk">Change</span></button>`;
+  const row = u => `<button type="button" class="ur" data-a="impUnit" data-id="${u.id}" aria-haspopup="dialog"><span><b>${esc(u.name || 'Unnamed unit')}</b><span class="hint">${esc(sizeText(u))}${u.warlord ? ' · Warlord' : ''}${u.enh ? ' · ' + esc(u.enh) : ''}${a.attach[u.id] ? ' · with ' + esc(a.units.find(x => x.id === a.attach[u.id])?.name || '') : ''}</span></span><span class="go2">Change</span></button>`;
   const field = (k, l, v) => `<div class="field"><label for="imp-${k}">${l}</label><input id="imp-${k}" type="text" maxlength="160" value="${esc(v)}" data-a="impField" data-k="${k}"></div>`;
   return `<div class="setup imp"><h1>Check ${their} list</h1>
    <p><b>${a.units.length} unit${a.units.length === 1 ? '' : 's'}, ${sum} points.</b> ${a.total == null ? 'The list gave no total to compare with.' : a.total === sum ? 'That matches the total on the list.' : ''}</p>
@@ -2647,7 +2660,7 @@ function viewImport() {
    <p class="hint">${gap.fac && gap.det.all ? 'Muster has the rules for this faction and detachment.' : 'Muster has no rules for ' + [gap.fac ? '' : a.faction ? esc(a.faction) : 'this faction', gap.det.all ? '' : gap.det.rest ? esc(gap.det.rest) : 'this detachment'].filter(Boolean).join(' or ') + ' yet. During the game it reminds you to check ' + (mine ? 'your own' : 'theirs') + '.'}</p></div>
    ${a.notes.length ? `<div class="card"><h2>Warnings from the army builder</h2><ul>${a.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
    <button type="button" class="big alt" data-a="impCancel">Leave without saving</button>
-   <div class="two stick"><button type="button" class="big alt" data-a="impBack">‹ Paste again</button><button type="button" class="big" data-a="impUse"${a.units.length ? '' : ' disabled'}>Use this list ›</button></div>
+   <div class="steps2 stick"><button type="button" class="big alt" data-a="impBack">Paste again</button><button type="button" class="big" data-a="impUse"${a.units.length ? '' : ' disabled'}>Use this list</button></div>
   </div>${m.open ? unitForm(a.units.find(u => u.id === m.open), a) : ''}`;
 }
 
@@ -2674,7 +2687,7 @@ function viewSetup() {
     <div class="seg" style="margin-top:8px">${chars.map(id => btn(unitName(id), SETUP.warlord === id, `data-a="set" data-k="warlord" data-v="${id}"`)).join('')}</div>
     ${MINE.fac ? `<p class="hint" style="margin-top:8px">${bonus ? '<b>+1 CP each battle round:</b> ' + esc(unitName(SETUP.warlord)) + ' has Transhuman Strategist, so it is added for you.' : '<b>No bonus CP:</b> ' + (SETUP.warlord ? esc(unitName(SETUP.warlord)) + (ds(SETUP.warlord).unknown ? ' has no rules in Muster, so check for Transhuman Strategist.' : ' doesn’t have Transhuman Strategist.') : 'pick a Warlord first.') + (strategists.length ? ' On your list, these have it: ' + esc(strategists.join(', ')) + '.' : '')}</p>` : ''}</div>
     <div class="card"><h2>Opponent</h2><div class="field"><label for="opp">Name</label><input id="opp" type="text" value="${esc(SETUP.opponent)}" data-a="setText" data-k="opponent"></div>
-    ${THEIRS ? '' : `<p class="hint">With their list, the rules Muster knows show in orange when they matter. Without it, you see the core Stratagems they can use.</p><button type="button" class="big alt" data-a="import" data-k="them">Import their list</button>`}</div>
+    ${THEIRS ? '' : `<p class="hint">With their list, the rules Muster knows show in orange when they matter. Without it, you see the core Stratagems they can use.</p><button type="button" class="big" data-a="import" data-k="them">Import their list</button>`}</div>
     ${THEIRS ? armyCard(THEIRS, 'them') : ''}${matchupCard()}`;
   if (step === 1) body = `
     <div class="card"><h2>Leaders</h2><p class="hint">Which character starts attached to which unit.</p>
@@ -2707,7 +2720,7 @@ function viewSetup() {
   <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--you)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--you)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
   ${body}
-  <div style="display:flex;gap:8px">${step > 0 ? '<button type="button" class="big alt" style="flex:1" data-a="step" data-i="' + (step - 1) + '">‹ Back</button>' : ''}${step < last ? '<button type="button" class="big" style="flex:2" data-a="step" data-i="' + (step + 1) + '">Next: ' + STEPS[step + 1] + ' ›</button>' : `<button type="button" class="big" style="flex:2" data-a="startGame">${LOG.length ? 'Back to the game' : 'Start round 1'} ›</button>`}</div>
+  <div class="steps2">${step > 0 ? '<button type="button" class="big alt" data-a="step" data-i="' + (step - 1) + '">Back</button>' : ''}${step < last ? '<button type="button" class="big" data-a="step" data-i="' + (step + 1) + '">Next: ' + STEPS[step + 1] + '</button>' : `<button type="button" class="big" data-a="startGame">${LOG.length ? 'Back to the game' : 'Start round 1'}</button>`}</div>
   ${LOG.length ? '<button type="button" class="big alt" data-a="newGame">Start a new game (clears this one)</button>' : ''}
   <p class="foot">Rule summaries are short, in my own words, from the 11th edition faction pack and datasheets as of December 2026, checked against community rules references. If your own datasheet or app says something different, trust that.</p>
   ${ui.sheet === '@how' ? howSheet() : ''}</div>`;
