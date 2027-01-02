@@ -73,6 +73,8 @@ button{cursor:pointer}
 .pm{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--corebg)}
 .pm::before,.pm.plus::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:2px;background:currentColor}.pm.plus::after{width:2px;height:16px}
 .pm:disabled,.pm[aria-disabled]{background:none;color:var(--off);cursor:not-allowed}
+/* The Armies menu: a knight's helmet. Its name is there for screen readers only. */
+.menu{display:grid;place-items:center;width:52px;height:48px;border-radius:24px;color:var(--you)}.menu svg{width:30px;height:30px;fill:currentColor}
 
 /* ==== src/ui/atoms/inputs.css ==== */
 /* The slider, and a checkbox with its label. */
@@ -82,9 +84,12 @@ input[type=range]{width:100%;accent-color:var(--you);height:40px}
 /* ==== src/ui/atoms/layout.css ==== */
 /* The frame every screen sits in. */
 #app{max-width:720px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-main{flex:1;padding-bottom:40vh}
-.sec{padding:20px 12px 24px;border-bottom:8px solid var(--line)}
+main{flex:1}
+.sec{min-height:100%;padding:16px 12px 24px}
 .sec h2{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--t-title);line-height:1.2}
+/* The way forward stays at the bottom of the screen during a game. */
+.stick.bar{z-index:4;padding:8px 12px 12px;border-top:1px solid var(--line)}.bar .big{margin:0;white-space:nowrap}
+.sec h2:focus{outline:none}
 .setup{padding:16px 14px 60px}
 .stick{position:sticky;bottom:0;padding:0 0 12px;background:var(--bg)}
 .setup h1{font-size:30px;margin:6px 0 2px}
@@ -171,9 +176,9 @@ main{flex:1;padding-bottom:40vh}
 .chev{flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
 
 /* ==== src/ui/molecules/phase-head.css ==== */
-/* The number beside a phase's name, and the introduction under it. */
+/* The number beside a phase's name, and the line that says what to do. */
 .num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-s);background:var(--ink);color:var(--bg);font-size:var(--t-lead)}
-.intro{margin-top:10px}.intro p{margin:0}
+.now{margin:8px 0 0;font-size:var(--t-lead)}
 
 /* ==== src/ui/molecules/points-bar.css ==== */
 /* Points used against the limit. */
@@ -199,7 +204,7 @@ main{flex:1;padding-bottom:40vh}
 .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rc{min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:var(--kbg);color:var(--k);font-size:15px;font-weight:600;text-align:left}
 .rd{margin:12px 0 0;padding:12px 14px;border:1px solid var(--k);border-left-width:5px;border-radius:var(--r);background:var(--card);font-size:var(--t-lead)}
-.sheet .rg{margin-top:0}
+.sheet .rg{margin-top:10px}.sheet .rg+.rg{margin-top:18px}
 
 /* ==== src/ui/molecules/segmented.css ==== */
 /* A row of buttons where one is on. */
@@ -237,6 +242,13 @@ main{flex:1;padding-bottom:40vh}
 .st[aria-disabled],.st[aria-disabled] .hint,.st[aria-disabled] .rt,.st[aria-disabled]~.ex,.st[aria-disabled]~.refs{color:var(--off)}
 .st[aria-disabled]~.ex .tm{color:var(--mute)}
 .st[aria-disabled]>span:last-child{background:none;color:var(--off);box-shadow:inset 0 0 0 1px var(--line)}
+/* One of yours, in a phase: the name on the left opens it, the price on the right spends the CP. */
+.duo{display:flex;align-items:center;gap:10px;padding:6px 0}.duo+.duo{border-top:1px dashed var(--line)}
+.sn{flex:1;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:var(--t-lead);font-weight:700;line-height:1.25}
+.sn span{text-decoration:underline double 1px var(--cp);text-underline-offset:4px}
+.use{flex:none;min-width:88px;min-height:44px;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--cpfill);color:var(--on);font-size:15px;font-weight:700}
+.use.used{background:none;color:var(--cp);box-shadow:inset 0 0 0 2px var(--cp)}
+.use[aria-disabled]{background:none;color:var(--off);box-shadow:inset 0 0 0 1px var(--line);cursor:not-allowed}
 
 /* ==== src/ui/molecules/tile.css ==== */
 /* A unit in the builder's two columns. */
@@ -306,6 +318,12 @@ main{flex:1;padding-bottom:40vh}
 .trait{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .trait h3{margin:0;font-size:var(--t-lead)}.trait .row{padding:4px 0 0;border:0}
 
+/* ==== src/ui/organisms/phase-panels.css ==== */
+/* The rows at the end of a phase sit together in one box, so they read as one place to look things up. */
+.looks{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);overflow:hidden}
+.looks .start{margin:0;border:0;border-radius:0;background:none}.looks .start+.start{border-top:1px solid var(--line)}
+.seg.gap{margin-top:8px}
+
 /* ==== src/ui/organisms/secondaries.css ==== */
 /* Secondary mission cards. */
 .sec-c{display:flex;margin-top:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
@@ -313,6 +331,7 @@ main{flex:1;padding-bottom:40vh}
 .sec-c>button{flex:none;width:48px;border:0;border-left:1px solid var(--line);background:var(--vpbg);color:var(--vp);font-size:18px}
 .pk{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:left}
 .pk.go{border:2px solid var(--you);background:var(--youbg)}
+.kept{align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:8px 12px;text-align:left}.sec-c.kept>.chev{width:10px}
 
 /* ==== src/ui/organisms/shoot-check.css ==== */
 /* The "Can I shoot them?" sheet: the question, its list, and the answer. The words say yes or no, so colour is only a help. */
@@ -324,8 +343,14 @@ main{flex:1;padding-bottom:40vh}
 /* ==== src/ui/organisms/stop-section.css ==== */
 /* The stop between their Movement and Shooting phases */
 .stop{background:var(--youbg)}
-.stop .big{background:var(--card)}
 .stop p{font-size:16px}
+
+/* ==== src/ui/organisms/unit-boxes.css ==== */
+/* Your units: a name on each line, with a tick box under it for what works once per battle. */
+.ubox{padding:4px 0;border-top:1px dashed var(--line)}.cap+.ubox{border-top:0}
+.ubox .row{flex-wrap:nowrap;padding:0;border:0}.ubox .lnk{flex:1;margin:0;font-size:var(--t-body);text-align:left}.ubox .seg{flex:none}
+.tick .hint{font-size:15px}
+.limits{margin:0}.limits div+div{margin-top:8px}.limits dt{display:inline;font-weight:700}.limits dd{display:inline;margin:0 0 0 4px}
 
 /* ==== src/ui/pages/builder.css ==== */
 /* The army builder: its steps, and the bar at the bottom. */
@@ -337,21 +362,22 @@ main{flex:1;padding-bottom:40vh}
 .bld .shead h1{margin:0}.bld .shead .more{margin:0;flex:none}
 
 /* ==== src/ui/pages/game.css ==== */
-/* The game screen: scores, the phase buttons and the links at the top. */
+/* The game screen: the round, the scores and the phase buttons. */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px 0}
-.sc{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;padding:6px 12px 8px;border:2px solid var(--line);border-radius:var(--r);background:var(--card)}
-.sc .who{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-label);font-weight:700;color:var(--side)}
-.sc .vp{color:var(--vp)}.sc .cp{color:var(--cp)}.sc span{font-weight:600}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 12px 0}
+.nav h1{flex:1;margin:0;font-size:18px;line-height:1.2;text-align:center}
+.nav small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-body);font-weight:600;color:var(--side)}
+.nav .lnk{min-width:52px;min-height:44px;color:var(--you);font-weight:600;text-decoration:none}.nav .lnk:first-child{text-align:left}.nav .lnk:last-child{text-align:right}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 12px}
+.sc{display:flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.sc .who{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:var(--side)}
+.sc .vp{color:var(--vp)}.sc .cp{color:var(--cp)}.sc>.vp,.sc>.cp{flex:none;font-size:var(--t-label);font-weight:600}
 .sc.on{border-color:var(--side);background:var(--sidebg)}
-.sc b{font-size:26px;line-height:1}.sc .cp b{font-size:20px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
-.nav h1{margin:0;font-size:18px;text-align:center}
-.nav small{display:block;text-align:center;color:var(--mute);font-size:var(--t-label)}
+.sc b{font-size:18px;line-height:1.3}
 .rail{display:flex;border-top:1px solid var(--line)}
 .rail button{flex:1 1 auto;padding:0 2px;height:44px;border:0;background:transparent;font-size:var(--t-label);font-weight:700;color:var(--mute)}
 .rail button.on{background:var(--sidefill);color:var(--on)}
-.links{display:flex;gap:24px;justify-content:center;border-top:1px solid var(--line)}.links button{color:var(--mute);font-weight:600;text-decoration:none;min-height:44px;padding:0 6px;font-size:15px}
+.blk.slim{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;padding:6px 12px}.blk.slim p{flex:1 1 180px;margin:0}.blk.slim .more{margin:0}.slim .row{width:100%}
 
 /* ==== src/ui/pages/import.css ==== */
 /* Pasting and checking a list. */
@@ -711,28 +737,31 @@ const PRIMARY_ROUND = 15, PRIMARY_GAME = 45; // the most a primary mission can g
 // ==== src/data/phases.js ====
 // The phases, what each one is for, and the combat doctrines chosen in the Command phase.
 const DOCTRINES = [['tactical', 'Tactical', 'Units that Fell Back can still shoot and charge.'], ['assault', 'Assault', 'Units that Advanced can still charge.'], ['devastator', 'Devastator', 'Ranged weapons gain Assault.']];
-// What happens in each phase and why it matters. Shown at the top of a phase with full explanations. own = your turn, opp = theirs.
+// What each phase is for. now = the one line at the top of the phase: [your turn, theirs]. own and opp = what happens and why, in the panel that Explain opens.
 const INTRO = {
-  cmd: { ref: '08',
+  cmd: { ref: '08', now: ['Both players gain 1 CP. Test your badly damaged units for Battle-shock.', 'Both players gain 1 CP. They test their badly damaged units for Battle-shock.'],
     own: 'Your turn starts here. Both players gain a Command Point (CP), and your badly damaged units test for Battle-shock. Do this before moving, because a unit that fails can’t hold objectives or be picked for Stratagems.',
     opp: 'Their turn starts here. Both players gain a Command Point (CP), and their badly damaged units test for Battle-shock. Note which ones fail: they can’t hold objectives for now.' },
-  move: { ref: '09',
+  move: { ref: '09', now: ['Move each of your units once.', 'They move. Watch for units that can now reach your objectives or charge you.'],
     own: 'Move each of your units once. Where units stand decides what they can shoot, what they can charge and which objectives you hold. How a unit moves also limits what it can do later this turn.',
-    opp: 'They move their units, and units in Reserves can arrive. Look for units that can now reach your objectives or charge you. As soon as they finish, you get one chance to react, at the Stop below.' },
-  shoot: { ref: '10',
+    opp: 'They move their units, and units in Reserves can arrive. Look for units that can now reach your objectives or charge you. As soon as they finish, you get one chance to react, at the Stop that comes next.' },
+  shoot: { ref: '10', now: ['Each unit can shoot once, at enemies it can see that are in range.', 'They shoot. You roll the saves and remove destroyed models.'],
     own: 'Each unit can shoot once, at enemies it can see that are within its weapons’ range. Units in melee are usually off limits. Weaken the units you want to charge or push off an objective.',
     opp: 'They shoot at your units. You roll the saves, and remove your models as they are destroyed. Terrain makes your units harder to hit, so check whether each target has cover.' },
-  charge: { ref: '11',
+  charge: { ref: '11', now: ['Send units into melee. Units that charge fight first.', 'They send units into melee with yours. You can’t move away.'],
     own: 'Send units into melee. A charge can fail, because dice decide how far the unit goes. Charging lets you push enemies off objectives, and units that charge fight first.',
     opp: 'They send units into melee with yours. You can’t move away. Your one chance to respond is Heroic Intervention, at the end of the phase.' },
-  fight: { ref: '12',
+  fight: { ref: '12', now: ['You both fight. Units that charged go first, then you take turns.', 'You both fight. Units that charged go first, then you take turns.'],
     own: 'Both players fight in this phase, even though it is your turn. Units that charged go first. Whoever didn’t fight last then picks the next unit, and you take turns from there. Start with one that might be destroyed before it can attack.',
     opp: 'Both players fight in this phase, even though it is their turn. Units that charged go first. Whoever didn’t fight last then picks the next unit, and you take turns from there. Start with one that might be destroyed before it can attack.' },
-  end: { ref: '07.02',
+  end: { ref: '07.02', now: ['Enter what you scored, then mark damaged and destroyed units.', 'Enter what you both scored, then mark damaged and destroyed units.'],
     own: 'Points win the game, not destroyed units. Check what each mission asked for and enter what you scored, then update any units that were damaged or destroyed.',
     opp: 'Their turn is over, so they score. Some of your secondary missions score now too. Enter both, then update any units that were damaged or destroyed.' }
 };
-const PH = [['cmd', 'Command'], ['move', 'Move'], ['shoot', 'Shoot'], ['charge', 'Charge'], ['fight', 'Fight'], ['end', 'End']];
+// [id, name on the phase bar, full name where it differs]
+const PH = [['cmd', 'Command'], ['move', 'Move', 'Movement'], ['shoot', 'Shoot', 'Shooting'], ['charge', 'Charge'], ['fight', 'Fight'], ['end', 'End', 'End of turn']];
+// Their turn has one more: the stop between their Movement and Shooting phases.
+const phasesFor = side => side === 'you' ? PH : PH.flatMap(p => p[0] === 'move' ? [p, ['stop', 'Stop']] : [p]);
 
 // ==== src/data/points.js ====
 // Official points for every unit and detachment. Written by tools/update-points.mjs from the official points pages; don't edit by hand.
@@ -899,8 +928,8 @@ const RULES = [
   { id: 'braziers', o: 'you', unit: ['companions'], k: 'Companions', n: 'Braziers of Judgement', s: 'Stealth; enemy melee attacks against them get −1 to hit.', when: [['shoot', 'opp'], ['fight', 'any']] },
   { id: 'enmity', o: 'you', unit: ['companions'], k: 'Companions', n: 'Enmity for the Unworthy', s: '+1 to hit against Characters.', when: [['fight', 'any']] },
   { id: 'watcher', o: 'you', unit: ['azrael', 'knights', 'dwterm'], k: 'Several units', n: 'Watcher in the Dark', s: 'Once per battle for each unit that has one, after a mortal wound: Feel No Pain 4+ against mortal wounds for the rest of the phase.', when: [['shoot', 'opp'], ['charge', 'opp'], ['fight', 'any']] },
-  { id: 'heavy', ref: '24.16', b: 'A unit of yours stayed still, so its Heavy weapons get +1 to hit: a 4+ becomes a 3+. It only counts if no model moved more than 3″ and the unit isn’t engaged (within 2″ of an enemy).', bt: 'Their Heavy weapons are more accurate if the unit stayed still. They get +1 to hit when no model moved more than 3″ this turn and the unit isn’t engaged (within 2″ of an enemy).', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy is on', tn: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']], c: c => c.anyHeavyStill() },
-  { id: 'hazard', ref: '24.15, 06.03', b: 'Supercharged plasma can hurt the unit firing it. After it shoots, roll a D6 for each supercharged gun. Hellblasters add 1 to that roll, so only a 1 costs them a mortal wound, which skips the save.', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.shot('hellblasters') },
+  { id: 'heavy', ref: '24.16', b: 'If a unit of yours stayed still, its Heavy weapons get +1 to hit: a 4+ becomes a 3+. It only counts if no model moved more than 3″ and the unit isn’t engaged (within 2″ of an enemy).', bt: 'Their Heavy weapons are more accurate if the unit stayed still. They get +1 to hit when no model moved more than 3″ this turn and the unit isn’t engaged (within 2″ of an enemy).', o: 'you', wab: 'Heavy', k: 'Weapon ability', n: 'Heavy', s: '+1 to hit for units that stayed still (moved 3″ or less).', t: '+1 to hit for their Heavy weapons if the unit moved 3″ or less.', when: [['shoot', 'own']] },
+  { id: 'hazard', ref: '24.15, 06.03', b: 'Supercharged plasma can hurt the unit firing it. After it shoots, roll a D6 for each supercharged gun. Hellblasters add 1 to that roll, so only a 1 costs them a mortal wound, which skips the save.', o: 'you', unit: ['hellblasters'], k: 'Weapon ability', n: 'Hazardous', s: 'After shooting, roll a D6 per supercharged gun. Hellblasters add 1, so only a roll of 1 is a mortal wound.', when: [['shoot', 'own']], c: c => c.has('hellblasters') },
   { id: 'acumen', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Strategic Acumen', s: 'Pick a doctrine for his unit until your next Command phase.', t: 'They pick a doctrine for his unit until their next Command phase.', when: [['cmd', 'own']] },
   { id: 'valour', o: 'you', unit: ['captainTA'], k: 'Captain in Terminator Armour', n: 'Unstoppable Valour', s: 'His unit can re-roll charge rolls.', when: [['charge', 'own']] },
   { id: 'spiritual', o: 'you', unit: ['chaplain'], k: 'Chaplain', n: 'Spiritual Leader', s: 'Once per battle round, at the start of a phase: a friendly unit within 6″ stops being Battle-shocked.', t: 'Once per battle round, at the start of a phase: a unit of theirs within 6″ stops being Battle-shocked.', when: [['move', 'own']], c: c => c.anyShocked() },
@@ -1108,8 +1137,9 @@ const CAT_HINT = {
 // w: the weapons a unit starts with. alt: weapons it can take instead, shown only when the player's list has them.
 const W = (n, r, a, sk, s, ap, d, ab) => ({ n, r, a, sk, s, ap, d, ab: ab || [] });
 // has: abilities other rules look for, by the names used in matchup.js, shoot-check.js and their logic.
+// once: abilities that work once per battle, which get a tick box in a game. The Teleport Homer isn't one, because its token is tracked by itself.
 const UNITS = {
-  azrael: { name: 'Azrael', pts: 150, models: 1, kw: ['INFANTRY', 'CHARACTER', 'EPIC HERO', 'DEATHWING', 'EXPLOSIVES'], ok: true, strategist: true,
+  azrael: { name: 'Azrael', once: ['Watcher in the Dark'], pts: 150, models: 1, kw: ['INFANTRY', 'CHARACTER', 'EPIC HERO', 'DEATHWING', 'EXPLOSIVES'], ok: true, strategist: true,
     st: ['6″', '5', '2+', '4+', '6', '6+', '1'],
     w: [W('Lion’s Wrath', '24″', '2', '2+', '8', '-3', '2', ['Rapid Fire 1', 'Devastating Wounds', 'Anti-Infantry 4+']), W('The Sword of Secrets', 'Melee', '6', '2+', '6', '-4', '2', ['Devastating Wounds'])],
     ab: [['Supreme Grand Master', 'His unit’s attacks gain Sustained Hits 1.', 'passive'], ['Masterful Tactician', 'Your Movement phase: a visible friendly unit within 9″ gets a Combat Doctrine of your choice until your next Command phase.', 'move'], ['Watcher in the Dark', 'Once per battle, after his unit takes a mortal wound: Feel No Pain 4+ against mortal wounds.', 'any'], ['The Lion Helm', 'His whole unit has a 4+ invulnerable save.', 'passive']],
@@ -1140,12 +1170,12 @@ const UNITS = {
     st: ['6″', '5', '3+', '4+', '3', '6+', '1'],
     w: [W('Heavy bolt pistol', '18″', '1', '3+', '5', '-1', '1', ['Close-Quarters']), W('Master-crafted power sword', 'Melee', '4', '3+', '5', '-2', '2')],
     ab: [['Bladeguard', 'Once per turn in the Fight phase, when it fights or is targeted, pick one: +1 to hit in melee, or −1 to hit for attacks against it.', 'fight']] },
-  knights: { name: 'Deathwing Knights', pts: 255, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true, homer: true,
+  knights: { name: 'Deathwing Knights', once: ['Watcher in the Dark'], pts: 255, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true, homer: true,
     st: ['5″', '6', '2+', '4+', '4', '6+', '1'],
     w: [W('Great weapon of the Unforgiven (Knight Master)', 'Melee', '5', '2+', '6', '-2', '2', ['Devastating Wounds', 'Sustained Hits 1']), W('Mace of absolution', 'Melee', '4', '2+', '6', '-2', '2', ['Anti-Monster 4+', 'Anti-Vehicle 4+'])],
     alt: [W('Relic weapon (Knight Master)', 'Melee', '6', '2+', '7', '-2', '2', ['Lethal Hits']), W('Power weapon', 'Melee', '5', '2+', '6', '-2', '2')],
     ab: [['Inner Circle', 'Attacks against this unit get −1 Damage.', 'defence'], ['Teleport Homer', 'Once per battle: Rapid Ingress costs 1 CP less to arrive near the homer.', 'any'], ['Watcher in the Dark', 'An option the unit can take. Once per battle, after a mortal wound: Feel No Pain 4+ against mortal wounds this phase.', 'any']] },
-  dwterm: { name: 'Deathwing Terminator Squad', has: ['Ignores hit penalties'], pts: 190, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true,
+  dwterm: { name: 'Deathwing Terminator Squad', once: ['Watcher in the Dark'], has: ['Ignores hit penalties'], pts: 190, models: 5, kw: ['INFANTRY', 'TERMINATOR', 'DEATHWING'], ok: true, ds: true,
     st: ['5″', '6', '2+', '4+', '3', '6+', '1'],
     w: [W('Storm bolter', '24″', '2', '3+', '5', '-1', '1', ['Rapid Fire 2']), W('Power fist', 'Melee', '3', '3+', '8', '-2', '2')],
     alt: [W('Assault cannon', '24″', '6', '3+', '6', '-2', '1', ['Sustained Hits 1']), W('Cyclone missile launcher · frag', '36″', '8', '3+', '4', '-1', '1', ['Blast 2']), W('Cyclone missile launcher · krak', '36″', '2', '3+', '10', '-2', 'D3+3'), W('Heavy flamer', '12″', '3', '—', '5', '-1', '1', ['Blast 2', 'Torrent']), W('Plasma cannon · standard', '36″', '3', '3+', '7', '-2', '2', ['Blast 1']), W('Plasma cannon · supercharge', '36″', '3', '3+', '8', '-3', '3', ['Blast 1', 'Hazardous']), W('Power weapon', 'Melee', '5', '3+', '5', '-2', '1'), W('Chainfist · any target', 'Melee', '2', '4+', '8', '-2', '2'), W('Chainfist · Monsters and Vehicles only', 'Melee', '3', '3+', '12', '-2', '3', ['Hunter (Monster or Vehicle)'])],
@@ -1367,9 +1397,8 @@ function ctx(s) {
   const [round, side] = TURNS[s.idx], k = round + '-' + side, t = s.turns[k] || { a: {}, strat: {} }, A = t.a;
   const groups = groupsOf(s);
   const doc = A.doc;
-  const mv = g => (g.reserve ? 'res' : A['mv:' + g.id] || 'move');
   const c = {
-    round, side, key: k, t, A, groups, doc, mv, oppDead: s.opp,
+    round, side, key: k, t, A, groups, doc, oppDead: s.opp,
     alive: id => s.units[id] && s.units[id].hp !== 'dead',
     onTable: id => c.alive(id) && groups.some(g => !g.reserve && g.members.includes(id)),
     strategist: () => !!SETUP.warlord && ds(SETUP.warlord).strategist && c.alive(SETUP.warlord),
@@ -1381,13 +1410,12 @@ function ctx(s) {
     anyShocked: () => groups.some(g => A['bs:' + g.id] === 'fail' && s.units[g.id].hp === 'half'),
     halfWith: key => groups.some(g => !g.reserve && g.members.some(m => unitOf(m).key === key) && s.units[g.id].hp === 'half'),
     anyCharacter: () => groups.some(g => !g.reserve && g.members.some(m => ds(m).kw.includes('CHARACTER'))),
-    anyExplosives: () => groups.some(g => g.members.some(m => ds(m).unknown || ds(m).kw.includes('EXPLOSIVES')) && (['move', 'still'].includes(mv(g)) || (mv(g) === 'fb' && doc === 'tactical'))),
+    anyExplosives: () => groups.some(g => !g.reserve && g.members.some(m => ds(m).unknown || ds(m).kw.includes('EXPLOSIVES'))),
     usedBefore: id => Object.entries(s.turns).some(([tk, x]) => tk !== k && x.strat[id] === 'you'),
-    anyReserve: () => groups.some(g => g.reserve),
+    // Also true for the rest of the turn a unit arrives in, because that is when its rules are needed.
+    anyReserve: () => groups.some(g => g.reserve || A['arr:' + g.id]),
     homers: () => homerUnits().filter(id => s.units[id].homer === 'placed' && s.units[id].hp !== 'dead'),
-    anyHalf: () => groups.some(g => s.units[g.id].hp === 'half'),
-    anyHeavyStill: () => groups.some(g => mv(g) === 'still' && g.ws.some(w => w.ab.includes('Heavy'))),
-    shot: key => groups.some(g => g.members.some(m => unitOf(m).key === key) && shootState(c, g) === 'shot')
+    anyHalf: () => groups.some(g => s.units[g.id].hp === 'half')
   };
   return c;
 }
@@ -1399,18 +1427,8 @@ function groupsOf(s) {
     const ws = members.flatMap(m => ds(m).w);
     const name = [unitName(id)].concat((led[id] || []).map(unitName)).join(' + ');
     const reserve = s.units[id].reserve;
-    // guess: some of its weapons have no data. sure: Muster knows every rule that could let it break the normal limits.
-    const guess = members.some(m => ds(m).unknown || ds(m).extra.length), sure = MINE.fac && MINE.det.all && !members.some(m => ds(m).unknown);
-    return { id, members, ws, name, short: unitName(id), guess, sure, reserve, dead: s.units[id].hp === 'dead' };
+    return { id, members, ws, name, short: unitName(id), reserve, dead: s.units[id].hp === 'dead' };
   }).filter(g => !g.dead);
-}
-function shootState(c, g) {
-  const m = c.mv(g), forced = c.A['sh:' + g.id];
-  if (forced) return forced;
-  if (m === 'res') return 'none';
-  if (m === 'fb' && c.doc !== 'tactical') return 'none';
-  if (m === 'adv' && c.doc !== 'devastator' && !g.ws.some(w => w.ab.includes('Assault'))) return 'none';
-  return g.guess || g.ws.some(w => w.r !== 'Melee') ? 'shot' : 'none';
 }
 
 // ==== src/logic/detachments.js ====
@@ -1458,6 +1476,8 @@ function reduce(s, a) {
     case 'secDrop': { const c = s.cards.find(c => c.id === a.id && c.out == null); if (!c) break; c.out = s.idx; wipe(c.id, s.idx); if (a.cp) { s.cp.you++; T().a.dropCp = true; } T().taps++; break; }
     case 'start': s.started = true; s.startedAt = a.at; s.visited[0] = 1; gainCp(s); T(); addCards(a.draw); break;
     case 'go': if (a.idx < 0 || a.idx >= TURNS.length) break; s.idx = a.idx; if (!s.visited[a.idx]) { s.visited[a.idx] = 1; gainCp(s); T(); addCards(a.draw); } T(); break;
+    // A once-per-battle ability, ticked or unticked. k = its name. It keeps the round it was used in.
+    case 'once': { const o = s.units[a.id].once ||= {}; if (o[a.k]) delete o[a.k]; else o[a.k] = TURNS[s.idx][0]; T().taps++; break; }
     case 'homer': s.units[a.id].homer = a.v; T().taps++; break;
     case 'homerIngress': { const u = s.units[a.id]; u.reserve = false; u.homer = 'used'; const t = T(); t.a['arr:' + a.id] = true; t.a['homerIn:' + a.id] = true; t.taps++; break; }
     case 'ans': { const t = T(); if (a.v === null) delete t.a[a.k]; else t.a[a.k] = a.v; t.taps++; break; }
@@ -1862,7 +1882,12 @@ function persist() {
   saveTimer = setTimeout(() => { if (db && uid) db.doc('data/users/' + uid + '/games/current').set(doc).catch(() => {}); }, 600);
 }
 function loadDoc(doc) { if (!doc || !doc.setup) return; SETUP = Object.assign(defaultSetup(), doc.setup); LOG = doc.log || []; if (LOG.length && !SETUP.mission) SETUP.mission = 'other'; /* a game from before Muster knew missions */ syncArmies(); TURNS = turnsFor(SETUP); ui.view = LOG.length ? 'game' : 'setup'; }
-function act(a) { a.at = Date.now(); LOG.push(a); persist(); render(); }
+// Every tap remembers the phase it was made in, so Undo can go back there.
+function act(a) { a.at = Date.now(); a.ph ||= ui.ph; LOG.push(a); persist(); keepSheet(); }
+// The phase you are looking at is kept apart from the game, so opening Muster again continues where you were.
+const LS_PHASE = 'muster.phase.v1';
+function savePhase() { try { localStorage.setItem(LS_PHASE, state().idx + ':' + ui.ph); } catch (e) {} }
+function readPhase() { try { const [idx, ph] = (localStorage.getItem(LS_PHASE) || '').split(':'); if (LOG.length && +idx === state().idx && PH.concat([['stop']]).some(([id]) => id === ph)) ui.ph = ph; } catch (e) {} }
 
 // ==== src/logic/terms.js ====
 // Finds the terms inside a text, and what each one opens. A term's id says what it is:
@@ -1954,6 +1979,8 @@ const PIC = (() => {
     melee: ground + man(45, 'sh', gun) + man(195, 'sh', gun) + '<g class="ta"><path d="M236 102V84H232V40H288V84H284V102H268V84H252V102Z"/></g>' + line(75, 74, 230, 44) + word(120, 42, '−1 to hit') + word(45, 122, 'Shooter') + word(195, 122, 'Friend') + word(262, 122, 'Vehicle')
   };
 })();
+// The sign on the Armies button: a plain medieval helmet with a plume, our own drawing. Keep it that way, so it never looks like a Games Workshop symbol.
+const HELMET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.3 5.2C11.2 2.6 13.4 1 16 1.200c3.2.2 5.300 2.700 5 6.300-1.300-2-3.1-2.900-5.1-2.800-1.1.1-2 .3-2.900.6z"/><path fill-rule="evenodd" d="M12 6c4.200 0 7 2.400 7 6.200v6.300L12 23l-7-4.500v-6.300C5 8.400 7.800 6 12 6zM6.700 11.600v2h4.500v-2zm6.1 0v2h4.500v-2zM8.300 15.600v1.300h1.300v-1.300zm0 2.400v1.300h1.300V18zm6.1-2.400v1.300h1.300v-1.300zm0 2.400v1.300h1.300V18z"/></svg>';
 
 // ==== src/ui/atoms/references.js ====
 // Links to the exact wording in the official core rules.
@@ -1985,10 +2012,16 @@ function examples(ids, side) {
 // A row that opens something bigger. icon is a drawing in HTML, or nothing.
 const openRow = (attrs, title, text, icon = '') => `<button type="button" class="start" ${attrs} aria-haspopup="dialog">${icon}<span><b>${esc(title)}</b><span class="hint">${esc(text)}</span></span><i class="chev" aria-hidden="true"></i></button>`;
 
+// ==== src/ui/molecules/panel.js ====
+// A panel from the bottom: its heading, the close button and whatever goes inside. side colours it. back is HTML for a way back.
+const panel = (title, body, { side = '', back = '' } = {}) => `<div class="sheet ${side}" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(title)}" data-a="noop">${back}
+   <div class="shead"><h2>${esc(title)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
+   ${body}</div></div>`;
+
 // ==== src/ui/molecules/phase-head.js ====
-// A phase's name, the Explain more or less button, and its introduction.
-const phaseHead = (title, ph, c) => `<div class="shead"><h2>${title.replace(/^(\d) · /, '<span class="num">$1</span> ')}</h2><button type="button" class="lvl" data-a="level">${FULL ? 'Explain less' : 'Explain more'}</button></div>` +
-  (FULL ? `<div class="intro"><p>${linked(INTRO[ph][c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(INTRO[ph].ref)}</div>` : '');
+// A phase's name, what to do in it in one line, and the button that opens the whole explanation.
+const phaseHead = (title, ph, c) => `<div class="shead"><h2 tabindex="-1">${title.replace(/^(\d) · /, '<span class="num">$1</span> ')}</h2><button type="button" class="lvl" data-a="sheet" data-id="@phase" aria-haspopup="dialog">Explain</button></div>
+   <p class="now">${linked(INTRO[ph].now[c.side === 'you' ? 0 : 1])}</p>`;
 
 // ==== src/ui/molecules/points-bar.js ====
 // Points used against the limit.
@@ -2148,13 +2181,11 @@ function unitBody(d, on = () => false, idle = () => '') {
      ${d.ab.map(([n, t]) => `<p class="ab"><b>${esc(n)}:</b> ${linked(t)}</p>`).join('')}`;
 }
 function sheet(s, gid) {
+  if (gid.startsWith('opp:')) return theirUnit(s, gid);
   const c = ctx(s), g = groupsOf(s).find(x => x.id === gid) || { members: [gid], name: unitName(gid) };
-  const ch = !!c.A['ch:' + gid], still = c.A['mv:' + gid] === 'still';
-  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-label="${esc(g.name)}" data-a="noop">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">${esc(g.name)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   ${g.members.map(m => { const d = ds(m); return `<div style="margin-top:14px"><div class="cap" style="margin:0">${esc(unitName(m))} · ${d.models ?? '?'} model${d.models === 1 ? '' : 's'} ${d.ok ? '' : '<span class="badge">check stats</span>'}</div>
-     ${unitBody(d, a => (a === 'Heavy' && still) || (a === 'Lance' && ch), a => idleAnti(a, 'you', c))}</div>`; }).join('')}
-  </div></div>`;
+  const ch = !!c.A['ch:' + gid];
+  return panel(g.name, g.members.map(m => { const d = ds(m); return `<div style="margin-top:14px"><div class="cap" style="margin:0">${esc(unitName(m))} · ${d.models ?? '?'} model${d.models === 1 ? '' : 's'} ${d.ok ? '' : '<span class="badge">check stats</span>'}</div>
+     ${unitBody(d, a => a === 'Lance' && ch, a => idleAnti(a, 'you', c))}</div>`; }).join(''), { back: backTo() });
 }
 
 // ==== src/ui/organisms/how-it-works.js ====
@@ -2245,11 +2276,65 @@ function matchupCard() {
       const pick = (v, l) => btn(l, said === v, `data-a="table" data-side="${side}" data-id="${id}" data-v="${v}" aria-label="${esc(who)}, ${esc(TRAITS[id].n)}: ${l}"`);
       return `<div class="row"><b>${esc(who)}: any?</b><div class="seg">${pick('yes', 'Yes')}${pick('no', 'None')}</div></div>`;
     }).join('');
+    // Where Muster can tell, one line is enough. Each rule's own panel names the units it is there for.
     const out = ['you', 'them'].every(side => sideHas(id, side) === 'no');
+    if (['you', 'them'].every(side => traitFound(id, side) !== 'maybe')) return `<div class="unitline"><span>${esc(TRAITS[id].n)}</span><span class="hint">${out ? 'left out' : 'shown'}</span></div>`;
     return `<div class="trait"><h3>${esc(TRAITS[id].n)} <span class="hint">· rules ${out ? 'left out' : 'shown'}</span></h3>${sides}</div>`;
   };
   const asks = Object.keys(TRAITS).filter(id => TRAITS[id].ask), unsure = asks.some(id => ['you', 'them'].some(side => traitFound(id, side) === 'maybe'));
   return `<div class="card"><h2>Rules for this matchup</h2><p class="hint">Muster leaves out rules that neither army can use.${unsure ? ' Where it can’t tell from the list, it keeps the rule until you say there are none.' : ''}</p>${asks.map(row).join('')}</div>`;
+}
+
+// ==== src/ui/organisms/phase-panels.js ====
+// The panels a phase can open, and the rows that open them. Reading lives here, so a phase's page holds only what you enter.
+// n = the panel's name, for the way back from a term inside it. draw = its HTML.
+const PANELS = {
+  '@phase': { n: () => 'this phase', draw: (c, s, ph) => phasePanel(c, ph) },
+  '@rules': { n: () => 'the rules', draw: (c, s, ph) => panel('Rules for this phase', rulesStrip(c, ph)) },
+  '@rule': { n: c => rulesNow(c, ui.open.split(':')[0]).find(r => r.id === ui.open.split(':')[1])?.n, draw: c => ruleSheet(c, ui.open) },
+  '@strat': { n: () => STRATS.find(x => x.id === ui.open)?.n, draw: (c, s, ph) => stratPanel(c, s, ph) },
+  '@theirs': { n: () => 'their Stratagems', draw: (c, s, ph) => panel(theirTitle(c), theirStrats(c, s, ph), { side: 'them' }) },
+  '@losses': { n: () => 'the units', draw: (c, s) => lossPanel(s) },
+  '@drop': { n: () => 'your cards', draw: (c, s) => dropPanel(s, c) },
+  '@shoot': { n: c => shootTitle(c), draw: c => shootSheet(c) },
+  '@armies': { n: () => 'the armies', draw: (c, s, ph) => armiesPanel(c, s, ph) }
+};
+const openPanel = (id, title, text) => openRow(`data-a="sheet" data-id="${id}"`, title, text);
+
+// The rows at the end of every phase: what you can look up, the same in the same order each time. Both armies are in the Armies menu instead.
+function lookUps(c, s, ph) {
+  const rules = ph === 'stop' || (ph === 'end' && !FULL) ? [] : rulesNow(c, ph), n = o => rules.filter(r => r.o === o).length;
+  const counts = [['core', 'core'], ['you', 'of yours'], ['them', 'of theirs']].filter(([o]) => n(o)).map(([o, l]) => `${n(o)} ${l}`).join(' · ');
+  const rows = (rules.length ? openPanel('@rules', 'Rules for this phase', counts) : '') + (ph === 'stop' ? '' : theirRow(c, s, ph));
+  return rows ? `<div class="looks">${rows}</div>` : '';
+}
+
+// The Armies menu: always in the middle of the bar at the bottom. One panel, with a switch between the two armies.
+const armiesButton = () => `<button type="button" class="ib menu" data-a="sheet" data-id="@armies" aria-haspopup="dialog" aria-label="Armies">${HELMET}</button>`;
+function armiesPanel(c, s, ph) {
+  const theirs = THEIRS && ui.army === 'them', pick = (side, l) => btn(l, theirs === (side === 'them'), `data-a="army" data-k="${side}"`);
+  return panel('Armies', `${THEIRS ? `<div class="seg gap">${pick('you', 'Your army')}${pick('them', SETUP.opponent + '’s army')}</div>` : ''}${theirs ? theirList(s) : unitBoxes(c, s, ph)}`, { side: theirs ? 'them' : '' });
+}
+// The way back to the panel this one was opened from.
+const backTo = () => ui.up ? `<button type="button" class="more" data-a="panelBack">‹ Back to ${PANELS[ui.up].n()}</button>` : '';
+
+function phasePanel(c, ph) {
+  const x = INTRO[ph], name = PH.find(([id]) => id === ph);
+  return panel(ph === 'end' ? 'The end of a turn' : `The ${name[2] || name[1]} phase`, `<p>${linked(x[c.side === 'you' ? 'own' : 'opp'])}</p>${refLinks(x.ref)}
+   <div class="cap">How much should Muster explain?</div>${levelPick()}`);
+}
+const levelPick = () => `<div class="seg lv">${btn('Explain in full', FULL, 'data-a="level" data-v="1"')}${btn('Short reminders', !FULL, 'data-a="level" data-v=""')}</div>`;
+
+// Which units are hurt or gone, on both sides. One panel, opened from the Command phase and the end of the turn.
+const lossUnits = () => MINE.units.filter(({ id }) => !SETUP.attach[id]);
+function lossRow(s, part) {
+  const named = hp => lossUnits().filter(({ id }) => s.units[id].hp === hp).map(({ id }) => unitName(id)), half = named('half'), dead = named('dead'), gone = (THEIRS?.units || []).filter(u => s.opp[u.id]).map(u => u.label);
+  const text = [half.length && 'At half: ' + half.join(', '), dead.length && 'Destroyed: ' + dead.join(', '), part === 'end' && gone.length && 'Theirs destroyed: ' + gone.join(', ')].filter(Boolean).join(' · ');
+  return openPanel('@losses', part === 'half' ? 'Any units at or below half-strength?' : 'Any units damaged or destroyed?', text || 'None marked');
+}
+function lossPanel(s) {
+  return panel('Damaged and destroyed units', `<div class="cap">Your units</div><p class="hint">Tap once for half-strength or below, twice for destroyed, and again for healthy.</p><div class="seg gap">${lossUnits().map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
+   ${THEIRS ? `<div class="cap">${esc(SETUP.opponent)}’s units</div><p class="hint">Tap when one is destroyed.</p><div class="seg gap">${THEIRS.units.map(u => btn(u.label + (s.opp[u.id] ? ' · ✕' : ''), !!s.opp[u.id], `data-a="opp" data-id="${u.id}"`)).join('')}</div>` : ''}`);
 }
 
 // ==== src/ui/organisms/primary.js ====
@@ -2285,7 +2370,7 @@ function primaryCommand(s, c) {
 }
 
 // ==== src/ui/organisms/rules-strip.js ====
-// The rules that apply in this phase, as chips. A tap opens one in a panel from the bottom, so nothing is left open on the page.
+// The rules that apply in this phase, as chips inside a panel. A tap opens one, and Back returns to the list.
 function rulesNow(c, ph) {
   // A core rule belongs to nobody, so "own" on one means it shows on your turn.
   const now = (r, o) => r.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === ((o === 'core' ? 'you' : o) === c.side)));
@@ -2295,19 +2380,19 @@ function rulesNow(c, ph) {
 const RULE_OWNERS = { you: () => ['YOU', 'Your rules'], them: () => ['THEM', SETUP.opponent + '’s rules'], core: () => ['CORE', 'For both players'] };
 function rulesStrip(c, ph) {
   const list = rulesNow(c, ph);
-  // One group per owner, theirs first.
-  return ['them', 'you', 'core'].map(o => {
+  // One group per owner. Core rules come first, because how the phase works is what a new player looks up most.
+  return ['core', 'you', 'them'].map(o => {
     const mine = list.filter(r => r.o === o), [tag, label] = RULE_OWNERS[o]();
     return mine.length ? `<div class="rg ${o}"><h3><b>${tag}</b>${esc(label)}</h3><div class="rules">` +
       mine.map(r => `<button type="button" class="rc" aria-haspopup="dialog" data-a="open" data-k="${ph}:${r.id}">${esc(r.n)}</button>`).join('') + '</div></div>' : '';
-  }).join('') + (ph === 'shoot' && noGuns(c) ? `<p class="hint gap">${c.side === 'you' ? 'Your army' : esc(SETUP.opponent) + '’s army'} has nothing that shoots, so shooting rules are left out this turn.</p>` : '');
+  }).join('');
 }
 // The panel for one rule. key = phase:rule.
 function ruleSheet(c, key) {
   const [ph, id] = key.split(':'), r = rulesNow(c, ph).find(r => r.id === id);
   if (!r) return '';
   const o = r.o, [tag] = RULE_OWNERS[o]();
-  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(r.n)}" data-a="noop"><div class="rg ${o}">
+  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(r.n)}" data-a="noop">${backTo()}<div class="rg ${o}">
    <div class="shead"><h2>${esc(r.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
    <h3><b>${tag}</b>${o === 'core' ? 'For both players' : esc(r.k) + ' · ' + (o === c.side ? 'on its owner’s turn' : 'during the other player’s turn')}${r.unverified ? ' · check wording' : ''}</h3>
    ${steps(r.do)}${r.do ? examples(r.ex || [], c.side) : ''}<p class="rd">${linked(say(r, o === 'them'), [termOfRule(r.id)])}</p>${r.needs ? `<p class="hint gap">${esc(whyShown(r, c))}</p>` : ''}${refLinks(r.ref)}${r.do ? '' : examples(r.ex || [], c.side)}</div></div></div>`;
@@ -2321,6 +2406,8 @@ function secDraw(s, c, cards) {
   if (isFixed()) return `<div class="blk vp"><div class="cap">Your fixed secondaries</div>${cards.map(({ id }) => `<div class="sec-c"><div><b>${esc(SEC[id].n)}</b> <span class="hint">· ${secWhen(SEC[id])}</span><br><span class="hint">${esc(secText(SEC[id]))}</span></div></div>`).join('')}</div>`;
   let h = '<div class="blk vp"><div class="cap">Your secondaries</div>' + cards.map(({ id, from }) => {
     const x = SEC[id], fresh = from === s.idx, free = fresh && freeSwap(x, s, s.idx);
+    // A card you kept is one you have read, so it shows only its name. Its words are in its panel.
+    if (!fresh && id !== 'burden') return `<button type="button" class="sec-c kept" data-a="pick" data-id="${id}" aria-haspopup="dialog"><span><b>${esc(x.n)}</b> <span class="hint">· ${secWhen(x)} · kept</span></span><i class="chev" aria-hidden="true"></i></button>`;
     return `<div class="sec-c"><div><b>${esc(x.n)}</b> <span class="hint">· ${secWhen(x)}${fresh ? '' : ' · kept'}</span><br><span class="hint">${esc(x.s)}</span>
      ${x.drawn && (fresh || id === 'burden') ? `<span class="note" style="display:block;color:var(--you);font-weight:600">${esc(x.drawn)}</span>` : ''}
      ${free ? `<button type="button" class="chip" style="margin-top:6px" data-a="secSwap" data-id="${id}" data-how="${x.swap === 'none' ? 'bin' : 'back'}">${esc(free)} · redraw free</button>` : ''}</div>
@@ -2330,24 +2417,28 @@ function secDraw(s, c, cards) {
 }
 function secScore(s, c, cards) {
   const you = c.side === 'you', now = cards.filter(x => scoresNow(SEC[x.id], s.idx) && !(x.id === 'stronghold' && c.round < 2)), later = cards.filter(x => !now.includes(x));
-  const gained = TURNS.some(([r, sd]) => r === c.round && s.turns[r + '-' + sd]?.a.tsCp);
-  const drop = id => { if (!you || isFixed() || c.A['sec:' + id]) return '';
-    const b = (l, cp) => `<button type="button" class="more" style="margin:0 16px 0 0" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
-    return `<div>${c.A.dropCp ? b('Discard · no more CP this turn', 0) : b('Discard for +1 CP', 1) + (gained ? b('Discard, no CP', 0) : '')}</div>`; };
   let h = `<div class="cap">Your secondaries</div>` + (cards.length ? '' : `<p class="hint">${you ? 'No active cards.' : 'No active cards to score.'}</p>`);
-  h += now.map(({ id }) => { const x = SEC[id], v = c.A['sec:' + id] || 0; return `<div class="row" style="display:block"><b>${esc(x.n)}</b><p class="hint">${esc(secText(x))}</p><div class="seg" style="margin-top:4px">${scoreOrder(secOpts(x, c.side)).map(o => btn('+' + o, v === o, ans('sec:' + id, o))).join('')}${btn('No', !v, ans('sec:' + id, null))}</div>${drop(id)}</div>`; }).join('');
-  h += later.map(({ id }) => `<div class="row" style="display:block"><b>${esc(SEC[id].n)}</b><p class="hint">${id === 'stronghold' && c.round < 2 ? 'Scores from round 2.' : 'Scores at the ' + secWhen(SEC[id]) + '.'} You keep it.</p>${drop(id)}</div>`).join('');
-  if (you && gained && !isFixed() && cards.length && !c.A.dropCp) h += '<p class="note">You already gained a bonus CP this round from Transhuman Strategist. Event rules allow only one, so discard without CP at events.</p>';
+  h += now.map(({ id }) => { const x = SEC[id], v = c.A['sec:' + id] || 0; return `<div class="row" style="display:block"><b>${esc(x.n)}</b><p class="hint">${esc(secText(x))}</p><div class="seg" style="margin-top:4px">${scoreOrder(secOpts(x, c.side)).map(o => btn('+' + o, v === o, ans('sec:' + id, o))).join('')}${btn('No', !v, ans('sec:' + id, null))}</div></div>`; }).join('');
+  if (later.length) h += `<p class="hint gap"><b>Kept for later:</b> ${later.map(({ id }) => `${esc(SEC[id].n)} (${id === 'stronghold' && c.round < 2 ? 'from round 2' : secWhen(SEC[id])})`).join(', ')}.</p>`;
+  if (you && !isFixed() && cards.some(x => !c.A['sec:' + x.id])) h += '<button type="button" class="more" data-a="sheet" data-id="@drop" aria-haspopup="dialog">Discard a card for 1 CP</button>';
   return h;
 }
 function pickSheet(s, id) {
   const [round] = TURNS[s.idx], x = SEC[id], deck = deckOf(s, round), opt = (d, a, cls = '') => `<button type="button" class="pk ${cls}" ${a}>${d}</button>`;
-  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="Change ${esc(x.n)}" data-a="noop">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">Change ${esc(x.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   ${s.swapped ? '<p class="hint" style="margin-top:10px">You’ve used your once-per-battle 1 CP swap.</p>' : s.cp.you < 1 ? '<p class="hint" style="margin-top:10px">The once-per-battle swap needs 1 CP.</p>' : opt('<b>Discard and draw at random · 1 CP</b><br><span class="hint">Once per battle, at the end of your Command phase.</span>', `data-a="secSwap" data-id="${id}" data-how="paid"`, 'go')}
+  return `<div class="sheet" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(x.n)}" data-a="noop">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">${esc(x.n)}</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
+   <p>${esc(x.s)} <span class="hint">Scores at the ${secWhen(x)}.</span></p>
+   ${s.swapped ? '<div class="cap">Change it</div><p class="hint">You’ve used your once-per-battle 1 CP swap.</p>' : s.cp.you < 1 ? '<div class="cap">Change it</div><p class="hint">The once-per-battle swap needs 1 CP.</p>' : '<div class="cap">Change it</div>' + opt('<b>Discard and draw at random · 1 CP</b><br><span class="hint">Once per battle, at the end of your Command phase.</span>', `data-a="secSwap" data-id="${id}" data-how="paid"`, 'go')}
    <div class="cap">Or pick the card you drew · free</div>
    ${deck.map(d => opt(`<b>${esc(SEC[d].n)}</b> <span class="hint">· ${secWhen(SEC[d])}</span><br><span class="hint">${esc(SEC[d].s)}</span>`, `data-a="secSwap" data-id="${id}" data-how="pick" data-to="${d}"`)).join('')}
   </div></div>`;
+}
+// Discarding cards at the end of your turn. A card that scored this turn can't be discarded.
+function dropPanel(s, c) {
+  const gained = TURNS.some(([r, sd]) => r === c.round && s.turns[r + '-' + sd]?.a.tsCp), done = c.A.dropCp;
+  const b = (id, l, cp) => `<button type="button" class="more" style="margin:0 16px 0 0" data-a="secDrop" data-id="${id}" data-cp="${cp}">${l}</button>`;
+  return panel('Discard a card', `${done ? '<p>You have had your 1 CP for discarding this turn.</p>' : gained ? '<p>You already gained a bonus CP this round from Transhuman Strategist. Event rules allow only one, so discard without CP at events.</p>' : ''}
+   ${cardsAt(s, s.idx).filter(x => !c.A['sec:' + x.id]).map(({ id }) => `<div class="row" style="display:block"><b>${esc(SEC[id].n)}</b><p class="hint">${esc(SEC[id].s)}</p>${done ? b(id, 'Discard · no more CP this turn', 0) : b(id, 'Discard for +1 CP', 1) + (gained ? b(id, 'Discard, no CP', 0) : '')}</div>`).join('') || '<p class="hint gap">No cards left to discard.</p>'}`);
 }
 
 // ==== src/ui/organisms/shoot-check.js ====
@@ -2394,38 +2485,62 @@ function stopWhyNot(x, s, c) {
 function stopSection(s, c) {
   const line = (x, used, why, attrs, cost) => `<div class="sg"><button type="button" class="st${used ? ' used' : why ? ' off' : ''}" ${attrs}${why ? ' aria-disabled="true"' : ''}><span><b>${esc(x.n)}</b>${FULL ? '' : ` <span class="hint" style="display:block">${esc(x.s)}${refText(x.ref)}</span>`}</span><span style="white-space:normal;max-width:40%;text-align:center">${used ? 'Used ✓ · undo' : why ? esc(why) : `Use · ${cost} CP`}</span></button>${FULL ? `<p class="ex">${linked(say(x), ['strat:' + x.id])}</p>${refLinks(x.ref)}` : ''}</div>`;
   const ingressUsed = c.t.strat.ingress === 'you' || homerUnits().some(id => c.A['homerIn:' + id]);
-  return `<section class="sec stop" id="p-stop" data-ph="stop"><h2>Stop · before they shoot</h2>
+  return `<h2 tabindex="-1">Stop · before they shoot</h2>
    <p style="margin:6px 0 0">${esc(SETUP.opponent)} has finished moving. This is your only chance this turn to use these.</p>
    ${STRATS.filter(x => x.stop).map(x => { const used = c.t.strat[x.id] === 'you'; return line(x, used, used ? '' : stopWhyNot(x, s, c), `data-a="strat" data-id="${x.id}" data-side="you" data-cp="${x.cp}"`, x.cp); }).join('')}
-   ${homersIn(s, c).map(id => line({ n: 'Rapid Ingress at the homer', s: `${unitName(id)} set up within 3″ of the token, more than 8″ from enemies. The token is used up.` }, false, c.round < 2 ? 'From round 2' : ingressUsed ? 'Rapid Ingress already used this phase' : '', `data-a="homerIngress" data-id="${id}"`, 0)).join('')}
-   <button type="button" class="big" data-a="jump" data-k="shoot">Carry on to their Shooting</button></section>`;
+   ${c.t.strat.ingress === 'you' && !Object.keys(c.A).some(k => k.startsWith('arr:')) ? reserveBox(c, s, 'stop') : ''}
+   ${homersIn(s, c).map(id => line({ n: 'Rapid Ingress at the homer', s: `${unitName(id)} set up within 3″ of the token, more than 8″ from enemies. The token is used up.` }, false, c.round < 2 ? 'From round 2' : ingressUsed ? 'Rapid Ingress already used this phase' : '', `data-a="homerIngress" data-id="${id}"`, 0)).join('')}`;
 }
 
 // ==== src/ui/organisms/stratagem-list.js ====
 // The Stratagems you or your opponent can use in this phase.
 const whole = n => esc(n).replace(/-/g, '\u2011'); // a hyphen that keeps "Re-roll" on one line
-function stratBtns(c, s, ph) {
-  const t = c.t;
-  const ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
+function stratsNow(c, ph) {
+  const t = c.t, ok = (x, side) => c.round >= (x.from || 1) && !(x.alt && t.strat[x.alt] === side);
   const mine = STRATS.filter(x => !(x.stop && c.side === 'them') && (!x.det || iHave(x, c)) && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'you'))) && (!x.c || x.c(c)) && ok(x, 'you'));
   const theirs = STRATS.filter(x => (x.det ? theyHave(x, c) : x.side === 'any') && (!x.needs || sideHas(x.needs, 'them', c) !== 'no') && ok(x, 'them') && x.when.some(([p, w]) => p === ph && (w === 'any' || (w === 'own') === (c.side === 'them'))))
     // Where both players can use a Stratagem in the same phase, theirs needs its own id. Older saves have it under the shared one.
     .map(x => !x.det && x.when.some(([, w]) => w === 'any') && t.strat[stratKey(x, ph)] !== 'them' ? { ...x, id: 'opp.' + x.id } : x);
-  // Common ones first; rare ones wait behind More unless they have already been used this phase.
-  const listed = (list, side, draw) => {
-    const rare = x => x.more && t.strat[stratKey(x, ph)] !== side, k = [c.key, ph, side].join(':'), open = ui.more === k;
-    const sorted = [...list].sort(byUse), hidden = sorted.filter(rare);
-    return sorted.filter(x => !rare(x)).map(draw).join('') + (hidden.length ? `<button type="button" class="more" aria-expanded="${open}" data-a="more" data-k="${k}">${open ? 'Fewer' : `More · ${hidden.length} rarely used`}</button>` + (open ? hidden.map(draw).join('') : '') : '');
-  };
-  // Full: the explanation sits under the button, so reading it can't spend CP by accident. Short: one line inside the button.
-  const draw = (x, them, cls, attrs, cost) => FULL
-    ? `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><b>${whole(x.n)}</b><span>${cost}</span></button><p class="ex">${linked(say(x, them), ['strat:' + x.id])}</p>${refLinks(x.ref)}</div>`
-    : `<div class="sg"><button type="button" class="st ${cls}" ${attrs}><span><b>${whole(x.n)}</b><span class="hint" style="display:block">${esc(say(x, them))}${refText(x.ref)}</span></span><span>${cost}</span></button></div>`;
-  let h = '';
-  const gap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
-  if (mine.length || gap(MINE)) h += '<div class="blk cp"><div class="cap">Your Stratagems now</div><p class="hint">Each once per phase, one per unit per phase, never on a Battle-shocked unit.</p>' + listed(mine, 'you', x => { const used = t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp; return draw(x, false, used ? 'used' : '', `data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`); }) + gap(MINE, 'your') + '</div>';
-  if (theirs.length || gap(THEIRS)) h += `<div class="blk them"><div class="cap">${esc(SETUP.opponent)} can ${c.side === 'them' ? 'use' : 'react with'}</div>` + listed(theirs, 'them', x => { const id = (x.det ? 'opp.' : '') + stratKey(x, ph), used = t.strat[id] === 'them', need = !used && s.cp.them < x.cp; return draw(x, true, used ? 'used' : '', `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`, used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP'); }) + gap(THEIRS, 'their') + '</div>';
-  return h;
+  return { mine, theirs };
+}
+// Common ones first; rare ones wait behind More unless they have already been used this phase.
+function stratRows(c, ph, list, side, draw) {
+  const rare = x => x.more && c.t.strat[stratKey(x, ph)] !== side, k = [c.key, ph, side].join(':'), open = ui.more === k;
+  const sorted = [...list].sort(byUse), hidden = sorted.filter(rare);
+  return sorted.filter(x => !rare(x)).map(draw).join('') + (hidden.length ? `<button type="button" class="more" aria-expanded="${open}" data-a="more" data-k="${k}">${open ? 'Fewer' : `More · ${hidden.length} rarely used`}</button>` + (open ? hidden.map(draw).join('') : '') : '');
+}
+const stratGap = (a, whose) => a && !a.det.all ? `<p class="hint gap">Not listed: ${whose} ${a.det.rest ? esc(a.det.rest) + ' Stratagems. Check them' : 'detachment Stratagems. Check them'} in the book or app.</p>` : '';
+
+// Yours: the name opens the explanation, and the price beside it spends the CP. Two buttons, so reading can't spend CP by accident.
+function useButton(x, c, s, ph, cls) {
+  const used = c.t.strat[stratKey(x, ph)] === 'you', need = !used && s.cp.you < x.cp;
+  return `<button type="button" class="${cls}${used ? ' used' : ''}" aria-label="${used ? 'Undo' : need ? 'Can’t use' : 'Use'} ${esc(x.n)}, ${x.cp} CP" data-a="strat" data-id="${stratKey(x, ph)}" data-side="you" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}>${used ? 'Used ✓ · undo' : need ? `Need ${x.cp} CP` : `Use · ${x.cp} CP`}</button>`;
+}
+function yourStrats(c, s, ph) {
+  const { mine } = stratsNow(c, ph), gap = stratGap(MINE, 'your');
+  if (!mine.length && !gap) return '';
+  return '<div class="blk cp"><div class="cap">Your Stratagems now</div>' + stratRows(c, ph, mine, 'you', x =>
+    `<div class="duo"><button type="button" class="sn" aria-haspopup="dialog" data-a="stratInfo" data-id="${x.id}"><span>${whole(x.n)}</span></button>${useButton(x, c, s, ph, 'use')}</div>`) + gap + '</div>';
+}
+function stratPanel(c, s, ph) {
+  const x = stratsNow(c, ph).mine.find(x => x.id === ui.open); if (!x) return '';
+  return panel(x.n, `<div class="rg cp"><h3><b>YOU</b>Stratagem · costs ${x.cp} CP</h3><p class="rd">${linked(say(x), ['strat:' + x.id])}</p></div>${refLinks(x.ref)}
+   <p class="hint">Use each Stratagem once per phase, one per unit per phase, and never on a Battle-shocked unit.</p>${useButton(x, c, s, ph, 'big')}`);
+}
+
+// Theirs: you only mark what they used, so they wait behind one row.
+const theirTitle = c => `${SETUP.opponent} can ${c.side === 'them' ? 'use' : 'react with'}`;
+const theirKey = (x, ph) => (x.det ? 'opp.' : '') + stratKey(x, ph);
+function theirRow(c, s, ph) {
+  const { theirs } = stratsNow(c, ph), used = theirs.filter(x => c.t.strat[theirKey(x, ph)] === 'them').map(x => x.n);
+  return theirs.length || stratGap(THEIRS, 'their') ? openPanel('@theirs', theirTitle(c), used.length ? 'Used: ' + used.join(', ') : many(theirs.length, 'Stratagem')) : '';
+}
+function theirStrats(c, s, ph) {
+  return '<div class="blk them"><div class="cap">Tap the price when they use one</div>' + stratRows(c, ph, stratsNow(c, ph).theirs, 'them', x => {
+    const id = theirKey(x, ph), used = c.t.strat[id] === 'them', need = !used && s.cp.them < x.cp, attrs = `data-a="strat" data-id="${id}" data-side="them" data-cp="${x.cp}"${need ? ' aria-disabled="true"' : ''}`;
+    const cost = used ? 'They used it ✓' : need ? `Need ${x.cp} CP` : 'Mark used · ' + x.cp + ' CP';
+    return `<div class="sg"><button type="button" class="st${used ? ' used' : ''}" ${attrs}><b>${whole(x.n)}</b><span>${cost}</span></button><p class="ex">${linked(say(x, true), ['strat:' + x.id.replace('opp.', '')])}</p>${refLinks(x.ref)}</div>`;
+  }) + stratGap(THEIRS, 'their') + '</div>';
 }
 
 // ==== src/ui/organisms/term-sheet.js ====
@@ -2437,7 +2552,7 @@ function trailName(c) {
   if (prev) return termInfo(prev.id)?.n;
   if (ui.view === 'build') { const m = ui.bld; return m.det || m.info || m.b.units.find(u => u.id === m.open)?.n || ''; }
   if (!ui.sheet) return '';
-  return ui.sheet === '@rule' ? rulesNow(c, ui.open.split(':')[0]).find(r => r.id === ui.open.split(':')[1])?.n : ui.sheet === '@shoot' ? shootTitle(c) : ui.sheet === '@opp' ? 'their army' : unitName(ui.sheet);
+  return PANELS[ui.sheet] ? PANELS[ui.sheet].n(c) : ui.sheet.startsWith('opp:') ? THEIRS.units.find(u => 'opp:' + u.id === ui.sheet)?.label : unitName(ui.sheet);
 }
 function termSheet(c) {
   const { id } = ui.trail.at(-1), from = trailName(c);
@@ -2451,15 +2566,51 @@ function termSheet(c) {
 }
 
 // ==== src/ui/organisms/their-army.js ====
-// Their whole list, one tap from any phase.
-function theirSheet(s) {
-  const c = ctx(s), lead = Object.entries(THEIRS.attach || {});
-  return `<div class="sheet them" data-a="closeSheet"><div role="dialog" aria-modal="true" aria-label="${esc(SETUP.opponent)}’s army" data-a="noop">
-   <div class="shead"><h2>${esc(SETUP.opponent)}’s army</h2><button type="button" class="ib" aria-label="Close" data-a="closeSheet">✕</button></div>
-   <p class="hint gap">${[THEIRS.faction, THEIRS.det.raw].filter(Boolean).map(esc).join(' · ')} · ${THEIRS.pts} pts</p>${THEIRS.units.some(known) ? '<p class="hint gap">On these datasheets, “your” means the player who owns the unit.</p>' : ''}
-   ${THEIRS.units.map(u => { const d = THEIRS.sheet[u.id], open = ui.oppOpen === u.id, led = lead.filter(([, b]) => b === u.id).map(([l]) => THEIRS.units.find(x => x.id === l)?.label).filter(Boolean);
-     return `<button type="button" class="ur" aria-expanded="${open}" data-a="oppUnit" data-id="${u.id}"><span><b>${esc(u.label)}${s.opp[u.id] ? ' · destroyed' : ''}</b><span class="hint">${esc(sizeText(d))}${u.warlord ? ' · Warlord' : ''}${led.length ? ' · led by ' + esc(led.join(', ')) : ''}</span></span><span>${d.unknown ? '<span class="badge">no rules yet</span>' : open ? 'Hide' : 'Show'}</span></button>${open ? unitBody(d, undefined, a => idleAnti(a, 'them', c)) + (u.enh ? `<p><b>Enhancement:</b> ${esc(u.enh)}</p>` : '') : ''}`; }).join('')}
-  </div></div>`;
+// Their list, in the Armies menu. A unit opens its datasheet.
+function theirList(s) {
+  const lead = Object.entries(THEIRS.attach || {});
+  return `<p class="hint gap">${[THEIRS.faction, THEIRS.det.raw].filter(Boolean).map(esc).join(' · ')} · ${THEIRS.pts} pts</p>
+   ${THEIRS.units.map(u => { const d = THEIRS.sheet[u.id], led = lead.filter(([, b]) => b === u.id).map(([l]) => THEIRS.units.find(x => x.id === l)?.label).filter(Boolean);
+     return `<button type="button" class="ur" aria-haspopup="dialog" data-a="sheet" data-id="opp:${u.id}"><span><b>${esc(u.label)}${s.opp[u.id] ? ' · destroyed' : ''}</b><span class="hint">${esc(sizeText(d))}${u.warlord ? ' · Warlord' : ''}${led.length ? ' · led by ' + esc(led.join(', ')) : ''}</span></span>${d.unknown ? '<span class="badge">no rules yet</span>' : '<i class="chev" aria-hidden="true"></i>'}</button>`; }).join('')}`;
+}
+function theirUnit(s, id) {
+  const u = THEIRS?.units.find(u => 'opp:' + u.id === id); if (!u) return '';
+  return panel(u.label, `${known(u) ? '<p class="hint">On this datasheet, “your” means the player who owns the unit.</p>' : ''}${unitBody(THEIRS.sheet[u.id], undefined, a => idleAnti(a, 'them', ctx(s)))}${u.enh ? `<p><b>Enhancement:</b> ${esc(u.enh)}</p>` : ''}`, { side: 'them', back: backTo() });
+}
+
+// ==== src/ui/organisms/unit-boxes.js ====
+// Your units in two boxes, On the table and In Reserves, in the Armies menu. A name opens the datasheet. Reserves also show in your Movement phase, because that is when they arrive.
+// A unit's abilities that work once per battle get a tick box, so nobody has to remember whether one is gone. Abilities that can happen again get none.
+function unitRow(g, c, s, ph) {
+  // In their turn, Rapid Ingress brings in one unit.
+  const arrive = g.reserve && c.round > 1 && (c.side === 'you' ? ph === 'move' : c.t.strat.ingress === 'you' && !Object.keys(c.A).some(k => k.startsWith('arr:')));
+  const ticks = g.members.flatMap(id => {
+    const u = s.units[id], of = id === g.id || g.members.length < 2 ? '' : ` (${unitName(id)})`;
+    const tick = (n, when, on, a) => `<label class="only tick"><input type="checkbox" data-a="${a}" data-id="${id}" data-k="${esc(n)}"${on ? ' checked' : ''}><span>${esc(n + of)} <span class="hint">· ${when}</span></span></label>`;
+    return (ds(id).once || []).map(n => tick(n, u.once?.[n] ? 'used in round ' + u.once[n] : 'tick when used', !!u.once?.[n], 'once'))
+      .concat(u.homer ? [tick('Teleport Homer', { placed: 'token on the table', used: 'used', removed: 'token gone' }[u.homer], u.homer !== 'placed', 'homer')] : []);
+  }).join('');
+  return `<div class="ubox"><div class="row">${unitLink(g)}${arrive ? `<div class="seg">${btn('Arrive now', false, `data-a="arrive" data-id="${g.id}"`)}</div>` : ''}</div>${ticks}</div>`;
+}
+function unitBox(title, list, c, s, ph, note = '') {
+  return list.length ? `<div class="blk units"><div class="cap">${title}</div>${note}${list.map(g => unitRow(g, c, s, ph)).join('')}</div>` : '';
+}
+const reserveBox = (c, s, ph) => unitBox('In Reserves', c.groups.filter(g => g.reserve), c, s, ph, c.round < 2 ? '<p class="hint">Can’t arrive in round 1.</p>' : '');
+const unitBoxes = (c, s, ph) => unitBox('On the table', c.groups.filter(g => !g.reserve), c, s, ph) + reserveBox(c, s, ph);
+
+// How a unit moved limits what it can do next. Players remember how theirs moved, so this only says what it means. ph = shoot or charge.
+function limitsBox(c, ph) {
+  const doctrine = id => c.doc === id, unless = n => MINE.fac === 'sm' ? `, unless a rule such as the ${n} doctrine allows it` : ', unless one of its rules allows it', heavy = c.groups.some(g => !g.reserve && g.ws.some(w => w.ab.includes('Heavy')));
+  const list = ph === 'shoot' ? [
+    ['Advanced', doctrine('devastator') ? 'can fire all its ranged weapons (Devastator doctrine)' : 'can fire only Assault weapons'],
+    ['Fell Back', doctrine('tactical') ? 'can still shoot (Tactical doctrine)' : 'can’t shoot' + unless('Tactical')],
+    ...(heavy ? [['Stayed still', 'gets +1 to hit with Heavy weapons']] : [])
+  ] : [
+    ['Advanced', doctrine('assault') ? 'can still charge (Assault doctrine)' : 'can’t charge' + unless('Assault')],
+    ['Fell Back', doctrine('tactical') ? 'can still charge (Tactical doctrine)' : 'can’t charge' + unless('Tactical')],
+    ...(c.t.strat.teleport ? [['Arrived with Relic Teleportarium', 'can’t charge this turn']] : [])
+  ];
+  return `<div class="blk"><div class="cap">A unit that…</div><dl class="limits">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${linked(v)}.</dd></div>`).join('')}</dl></div>`;
 }
 
 // ==== src/ui/pages/builder.js ====
@@ -2514,7 +2665,7 @@ function viewBuild() {
 }
 
 // ==== src/ui/pages/game.js ====
-// A turn, phase by phase.
+// A turn, one phase at a time. What you enter is on the page. What you read opens in a panel (src/ui/organisms/phase-panels.js).
 function viewGame() {
   const s = state(), c = ctx(s), you = c.side === 'you', A = c.A;
   const tot = k => TURNS.reduce((t, [r, sd], i) => { const b = s.banked[r + '-' + sd]; return !b ? t : t + (sd === k ? b.p : 0) + (k === 'you' ? secVP(s, i) : sd === k ? b.s : 0); }, 0);
@@ -2526,110 +2677,91 @@ function viewGame() {
   const secondary = you ? mySec : (A.their || 0);
   const elapsed = s.startedAt ? Math.round((Date.now() - s.startedAt) / 60000) : 0;
   const G = c.groups;
-  let h = `<div class="top ${c.side}">
-   <div class="board">${['you', 'them'].map(k => `<div class="sc ${k}${k === c.side ? ' on' : ''}"><span class="who">${k === 'you' ? 'You' : esc(SETUP.opponent)}</span><span class="vp"><b>${tot(k)}</b> VP</span><span class="cp"><b>${s.cp[k]}</b> CP</span></div>`).join('')}</div>
-   <div class="nav"><button type="button" class="ib" aria-label="Previous turn" data-a="go" data-d="-1"${s.idx === 0 ? ' disabled' : ''}>‹</button>
-     <div><h1>Round ${c.round} · ${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</h1><small>${many(c.t.taps || 0, 'tap')} this turn · ${elapsed} min played${banked ? ' · banked' : ''}</small></div>
-     <button type="button" class="ib" aria-label="Next turn" data-a="go" data-d="1"${s.idx === TURNS.length - 1 ? ' disabled' : ''}>›</button></div>
-   <div class="rail" role="navigation" aria-label="Phases">${(you ? PH : PH.flatMap(p => p[0] === 'move' ? [p, ['stop', 'Stop']] : [p])).map(([id, l]) => `<button type="button" data-a="jump" data-k="${id}" class="${ui.ph === id ? 'on' : ''}">${l}</button>`).join('')}</div>
-   <div class="links"><button type="button" class="lnk" data-a="undo">Undo</button><button type="button" class="lnk" data-a="toSetup">Setup</button>${THEIRS ? `<button type="button" class="lnk" data-a="sheet" data-id="@opp">Their army</button>` : ''}</div>
-  </div><main id="main">`;
+  const phases = phasesFor(c.side), ph = phases.some(([id]) => id === ui.ph) ? ui.ph : 'cmd', at = phases.findIndex(([id]) => id === ph), next = phases[at + 1];
+  const who = k => `<div class="sc ${k}${k === c.side ? ' on' : ''}"><span class="who">${k === 'you' ? 'You' : esc(SETUP.opponent)}</span><span class="vp"><b>${tot(k)}</b> VP</span><span class="cp"><b>${s.cp[k]}</b> CP</span></div>`;
+  const top = `<div class="top ${c.side}">
+   <div class="nav"><button type="button" class="lnk" data-a="toSetup">Home</button><button type="button" class="ib" aria-label="Previous turn" data-a="go" data-d="-1"${s.idx === 0 ? ' disabled' : ''}>‹</button>
+     <h1>Round ${c.round} <small>${you ? 'Your' : esc(SETUP.opponent) + '’s'} turn</small></h1>
+     <button type="button" class="ib" aria-label="Next turn" data-a="go" data-d="1"${s.idx === TURNS.length - 1 ? ' disabled' : ''}>›</button><button type="button" class="lnk" data-a="undo">Undo</button></div>
+   <div class="board">${who('you')}${who('them')}</div>
+   <div class="rail" role="navigation" aria-label="Phases">${phases.map(([id, l]) => `<button type="button" data-a="jump" data-k="${id}" class="${id === ph ? 'on' : ''}"${id === ph ? ' aria-current="step"' : ''}>${l}</button>`).join('')}</div>
+  </div>`;
+  ui.ph = ph;
+  // Each phase is a function, so only the one on screen is drawn.
+  const draw = {};
 
   // ---- COMMAND
-  h += `<section class="sec" id="p-cmd" data-ph="cmd">${phaseHead('1 · Command', 'cmd', c)}${rulesStrip(c, 'cmd')}
-   <div class="blk cp"><div class="cap">Command Points</div><p style="margin:0"><span class="auto">auto</span>+1 CP each${A.tsCp ? ' · +1 more for you (Transhuman Strategist, new round)' : ''}${A.tsCpThem ? ' · +1 more for ' + esc(SETUP.opponent) + ' (Transhuman Strategist, new round)' : ''} · You ${s.cp.you} · ${esc(SETUP.opponent)} ${s.cp.them}</p>${cpFix(s)}</div>`;
+  draw.cmd = () => { let h = '';
+  h += `${phaseHead('1 · Command', 'cmd', c)}
+   <div class="blk cp slim"><p><span class="auto">auto</span>+1 CP each${A.tsCp || A.tsCpThem ? `, and +1 more for ${[A.tsCp && 'you', A.tsCpThem && esc(SETUP.opponent)].filter(Boolean).join(' and ')} from Transhuman Strategist` : ''}</p>${cpFix(s)}</div>`;
   if (you) {
     h += secDraw(s, c, cards);
     const used = doctrineUses(s, c.key);
-    h += `<div class="blk">${MINE.fac === 'sm' ? `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
-     ${A.doc ? `<p class="note">${esc(DOCTRINES.find(d => d[0] === A.doc)[2])}</p>` : ''}
-` : ''}${MINE.det.known.includes('Inner Circle Task Force') ? `<div class="cap">Vowed objective</div><div class="seg">${btn('None', !A.vow, ans('vow', null))}${[1, 2, 3, 4, 5].map(n => btn('O' + n, A.vow === n, ans('vow', n))).join('')}</div>` : ''}
-     <div class="cap">At or below half-strength? (carries over)</div><div class="seg">${G.map(g => { const hp = s.units[g.id].hp; return btn(g.short + (hp === 'half' ? ' · ½' : ''), hp === 'half', `data-a="hp" data-id="${g.id}"`); }).join('')}</div>
-     ${G.filter(g => s.units[g.id].hp === 'half').map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}</div>`;
+    const doctrine = MINE.fac === 'sm' ? `<div class="cap">Combat Doctrine this round</div><div class="seg">${btn('None', !A.doc, ans('doc', null))}${DOCTRINES.map(([id, l]) => btn(l + (used[id] ? ' · used R' + used[id] : ''), A.doc === id, ans('doc', id), used[id] && A.doc !== id)).join('')}</div>
+     ${A.doc ? `<p class="note">${esc(DOCTRINES.find(d => d[0] === A.doc)[2])}</p>` : ''}` : '', vow = MINE.det.known.includes('Inner Circle Task Force') ? `<div class="cap">Vowed objective</div><div class="seg">${btn('None', !A.vow, ans('vow', null))}${[1, 2, 3, 4, 5].map(n => btn('O' + n, A.vow === n, ans('vow', n))).join('')}</div>` : '', hurt = G.filter(g => s.units[g.id].hp === 'half');
+    h += (doctrine || vow ? `<div class="blk">${doctrine}${vow}</div>` : '') + lossRow(s, 'half');
+    if (hurt.length) h += `<div class="blk">${hurt.map(g => { const r = A['bs:' + g.id]; return `<div class="row"><b>${esc(g.short)} · Battle-shock</b><div class="seg">${btn('Passed', r === 'pass', ans('bs:' + g.id, 'pass'))}${btn('Failed · OC 0', r === 'fail', ans('bs:' + g.id, 'fail'))}</div>${r ? '' : '<span class="note w">Not entered yet. Roll 2D6, then tap the result.</span>'}</div>`; }).join('')}</div>`;
   }
   h += (mission() ? primaryCommand(s, c) : `<div class="blk vp"><label class="cap" for="held" style="display:block">${you ? 'Objectives you hold' : 'Objectives ' + esc(SETUP.opponent) + ' holds'}</label>
    <div style="display:flex;align-items:center;gap:12px"><input id="held" type="range" min="0" max="5" value="${held}" data-a="held"><span style="white-space:nowrap;flex:none"><b style="font-size:22px">${held}</b> → <b style="color:var(--vp)">+${primary} VP</b></span></div>
-   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p></div>`) + `${stratBtns(c, s, 'cmd')}</section>`;
+   <p class="hint">${c.round < SETUP.primaryFrom ? 'No primary scoring this round.' : A.held == null ? 'Set to last turn’s count. Slide only if it changed.' : SETUP.primaryPer + ' VP each, max ' + SETUP.primaryCap + '.'}</p></div>`);
+
+  return h; };
 
   // ---- MOVEMENT
-  h += `<section class="sec" id="p-move" data-ph="move">${phaseHead('2 · Movement', 'move', c)}${rulesStrip(c, 'move')}`;
-  if (you) {
-    h += `<div class="blk"><p class="hint">Everyone is set to <b>Moved</b>. Tap only units that did something else.</p>` + G.map(g => {
-      const m = c.mv(g);
-      if (g.reserve) return `<div class="row">${unitLink(g)}<div class="seg">${c.round < 2 ? btn('In Reserves', true, '', true) : btn('Stay off', true, '') + btn('Arrive now', false, `data-a="arrive" data-id="${g.id}"`)}</div></div>`;
-      return `<div class="row">${unitLink(g)}<div class="seg">${[['move', 'Moved'], ['still', 'Still'], ['adv', 'Advanced'], ['fb', 'Fell back']].map(([v, l]) => btn(l, m === v, ans('mv:' + g.id, v))).join('')}</div></div>`;
-    }).join('') + '</div>';
-  } else h += '<p class="hint" style="margin-top:8px">Nothing to enter. Use a reaction only if you need one.</p>';
-  const hm = homerUnits().filter(id => s.units[id].homer && s.units[id].hp !== 'dead');
-  if (hm.length) {
-    h += `<div class="blk"><div class="cap">Teleport Homer tokens</div>` + hm.map(id => { const u = s.units[id], st = u.homer;
-      const label = st === 'placed' ? 'On the table' : st === 'used' ? 'Used' : 'Removed';
-      let row = `<div class="row"><b>${esc(unitName(id))} token · ${label}</b><div class="seg">`;
-      if (st === 'placed') row += btn('Enemy ended within 1″ · remove', false, `data-a="homer" data-id="${id}" data-v="removed"`);
-      if (st === 'removed') row += btn('Undo removal', false, `data-a="homer" data-id="${id}" data-v="placed"`);
-      row += '</div>';
-      if (st === 'placed' && !u.reserve) row += `<span class="note">The Knights are on the table, so the token only matters if they go back into Reserves.</span>`;
-      if (A['homerIn:' + id]) row += `<span class="note">${esc(unitName(id))} arrived at the homer this turn.</span>`;
-      return row + '</div>'; }).join('') + '</div>';
-  }
-  h += stratBtns(c, s, 'move') + '</section>';
-  if (!you) h += stopSection(s, c);
+  draw.move = () => { let h = '';
+  h += `${phaseHead('2 · Movement', 'move', c)}`;
+  if (you) h += reserveBox(c, s, ph);
+  return h; };
+
+  draw.stop = () => stopSection(s, c);
 
   // ---- SHOOTING
-  h += `<section class="sec" id="p-shoot" data-ph="shoot">${phaseHead('3 · Shooting', 'shoot', c)}${noGuns(c) ? '' : shootButton(c)}${rulesStrip(c, 'shoot')}`;
-  if (you) {
-    h += `<div class="blk"><p class="hint">Everyone who can is set to <b>Shot</b>. Tap exceptions.</p>` + G.filter(g => c.mv(g) !== 'res' && (g.guess || g.ws.some(w => w.r !== 'Melee'))).map(g => {
-      const m = c.mv(g), st = shootState(c, g), notes = [];
-      if (m === 'fb' && c.doc !== 'tactical') notes.push([g.sure ? 'Fell back: can’t shoot' : 'Fell back: can’t shoot, unless one of your rules allows it', 1]);
-      if (m === 'fb' && c.doc === 'tactical') notes.push(['Tactical Doctrine: can shoot after Falling Back', 0]);
-      if (m === 'adv') notes.push([c.doc === 'devastator' ? 'Devastator Doctrine: all ranged weapons count as Assault' : 'Advanced: Assault weapons only', 0]);
-      if (m === 'still' && g.ws.some(w => w.ab.includes('Heavy'))) notes.push(['Heavy: +1 to hit', 0]);
-      if (st === 'shot' && g.ws.some(w => w.ab.includes('Hazardous'))) notes.push([`Supercharge? Roll Hazardous after (${g.members.some(m => unitOf(m).key === 'hellblasters') ? 'only a 1 hurts' : 'a 1 or 2 hurts'})`, 0]);
-      if (g.guess) notes.push(['Not all of its weapons are in Muster. Check the datasheet.', 0]);
-      const blocked = m === 'fb' && c.doc !== 'tactical' && g.sure;
-      return `<div class="row">${unitLink(g)}<div class="seg">${blocked ? '' : btn('Shot', st === 'shot', ans('sh:' + g.id, 'shot')) + btn('Didn’t', st === 'none', ans('sh:' + g.id, 'none'))}</div>${notes.map(([n, w]) => `<span class="note${w ? ' w' : ''}">${esc(n)}</span>`).join('')}</div>`;
-    }).join('') + '</div>';
-  } else h += '<p class="hint" style="margin-top:8px">Your units being shot: check the defensive rules above.</p>';
+  draw.shoot = () => { let h = '';
+  h += `${phaseHead('3 · Shooting', 'shoot', c)}${noGuns(c) ? '' : shootButton(c)}`;
+  if (you && !noGuns(c)) h += limitsBox(c, 'shoot');
+  if (noGuns(c)) h += `<p class="hint gap">${you ? 'Your army' : esc(SETUP.opponent) + '’s army'} has nothing that shoots, so shooting rules are left out this turn.</p>`;
   if (you && mission()?.act) h += `<p class="note" style="margin:10px 0 0"><b>${esc(mission().n)}, your primary mission:</b> ${esc(mission().act)}</p>`;
   if (you) cards.filter(x => SEC[x.id].act).forEach(x => { h += `<p class="note" style="margin:10px 0 0"><b>${esc(SEC[x.id].n)}:</b> ${esc(SEC[x.id].act)}</p>`; });
-  h += stratBtns(c, s, 'shoot') + '</section>';
+  return h; };
 
   // ---- CHARGE
-  h += `<section class="sec" id="p-charge" data-ph="charge">${phaseHead('4 · Charge', 'charge', c)}${rulesStrip(c, 'charge')}`;
+  draw.charge = () => { let h = '';
+  h += `${phaseHead('4 · Charge', 'charge', c)}`;
   if (you) {
-    const can = [], cant = [], normally = []; // normally: can't by the core rules, but this army has rules Muster doesn't know
-    G.forEach(g => { const m = c.mv(g), arrived = g.reserve && A['arr:' + g.id];
-      if (m === 'res') return;
-      if (m === 'adv' && c.doc !== 'assault') g.sure ? cant.push(g.short + ' (advanced)') : (normally.push(g.short + ' (advanced)'), can.push(g));
-      else if (m === 'fb' && c.doc !== 'tactical') g.sure ? cant.push(g.short + ' (fell back)') : (normally.push(g.short + ' (fell back)'), can.push(g));
-      else if (arrived && c.t.strat.teleport) cant.push(g.short + ' (Relic Teleportarium)');
-      else can.push(g); });
-    h += `<div class="blk"><p class="hint">Tap who charged. Units that can’t are left out.</p><div class="seg" style="margin-top:6px">${can.map(g => btn(g.short, !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
-     ${normally.length ? `<p class="note">Normally can’t charge: ${esc(normally.join(', '))}. Tap one only if a rule of yours allows it.</p>` : ''}
-     ${cant.length ? `<p class="note">Can’t charge: ${esc(cant.join(', '))}</p>` : ''}
+    const can = G.filter(g => !g.reserve);
+    h += `${limitsBox(c, 'charge')}<div class="blk"><div class="cap">Tap who charged</div><div class="seg">${can.map(g => btn(g.short, !!A['ch:' + g.id], ans('ch:' + g.id, A['ch:' + g.id] ? null : true))).join('')}</div>
      ${can.filter(g => A['ch:' + g.id] && g.members.some(m => ['chaplain', 'chaplainJP'].includes(unitOf(m).key))).map(g => `<p class="note">${esc(g.short)}: +1 to wound in melee this turn (Chaplain).</p>`).join('')}</div>`;
-  } else h += '<p class="hint" style="margin-top:8px">They declare charges. Reactions below.</p>';
-  h += stratBtns(c, s, 'charge') + '</section>';
+  }
+  return h; };
 
   // ---- FIGHT
+  draw.fight = () => { let h = '';
   const ff = G.filter(g => A['ch:' + g.id]).map(g => g.short);
-  h += `<section class="sec" id="p-fight" data-ph="fight">${phaseHead('5 · Fight', 'fight', c)}${rulesStrip(c, 'fight')}
-    <p style="margin:10px 0 0"><span class="auto">auto</span>Fights first: ${you ? (ff.length ? esc(ff.join(', ')) : 'nobody charged') : 'their chargers'}</p>${stratBtns(c, s, 'fight')}</section>`;
+  h += `${phaseHead('5 · Fight', 'fight', c)}
+    <p style="margin:10px 0 0"><span class="auto">auto</span>Fights first: ${you ? (ff.length ? esc(ff.join(', ')) : 'nobody charged') : 'their chargers'}</p>`;
+
+  return h; };
 
   // ---- END
-  h += `<section class="sec" id="p-end" data-ph="end" style="border-bottom:0">${phaseHead('6 · End of turn', 'end', c)}${FULL ? rulesStrip(c, 'end') : ''}`;
+  draw.end = () => { let h = '';
+  h += `${phaseHead('6 · End of turn', 'end', c)}`;
   if (mission()) h += `<div class="blk vp"><div class="cap">Primary mission · ${esc(mission().n)}</div>${primaryAsk(s, c, 'end')}</div>`;
   h += '<div class="blk vp">' + secScore(s, c, cards);
   if (!you) h += `<div class="row" style="display:block"><b>${esc(SETUP.opponent)}’s secondaries this turn</b><div class="seg" style="margin-top:6px">${[0, 2, 3, 4, 5, 6, 8, 10].map(v => btn(v ? '+' + v : '0', (A.their || 0) === v, ans('their', v || null))).join('')}</div></div>`;
-  h += `</div><div class="blk"><div class="cap">Your units now · tap: half or below → destroyed → healthy</div><div class="seg">${MINE.units.filter(({ id }) => !SETUP.attach[id]).map(({ id }) => { const hp = s.units[id].hp; return btn(unitName(id) + (hp === 'half' ? ' · ½' : hp === 'dead' ? ' · ✕' : ''), hp !== 'ok', `data-a="hp" data-id="${id}"`); }).join('')}</div>
-   ${THEIRS ? `<div class="cap">Their units · tap when destroyed</div><div class="seg">${THEIRS.units.map(u => btn(u.label + (s.opp[u.id] ? ' · ✕' : ''), !!s.opp[u.id], `data-a="opp" data-id="${u.id}"`)).join('')}</div>` : ''}
-   </div><div class="blk vp"><div class="cap">Points this turn</div><div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
+  h += `</div>${lossRow(s, 'end')}<div class="blk vp"><div class="cap">Points this turn</div><div class="sum">${you ? '' : `<div><span>Your secondaries</span><b>+${mySec}</b></div>`}<div><span>${you ? 'Primary' : esc(SETUP.opponent) + ' · primary'}</span><b>+${primary}</b></div><div><span>${you ? 'Secondary' : esc(SETUP.opponent) + ' · secondary'}</span><b>+${secondary}</b></div><div><span>${you ? 'This turn' : esc(SETUP.opponent) + ' this turn'}</span><span>+${primary + secondary} VP</span></div></div>
    </div>${mySec < rawSec ? `<p class="note">Your secondaries are capped at ${SEC_ROUND} VP a round, ${SEC_GAME} a game${isFixed() ? ` and ${FIXED_CARD} per fixed card` : ''}.</p>` : ''}
    ${mission() && primary < rawPrimary ? `<p class="note">Primary is capped at ${PRIMARY_ROUND} VP a round and ${PRIMARY_GAME} a game.</p>` : ''}
-   <button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update banked score · next turn' : you ? `Bank +${primary + secondary} VP · next turn` : 'Bank scores · next turn'}</button></section>`;
-  h += '</main>';
+   <p class="hint gap">${many(c.t.taps || 0, 'tap')} this turn · ${elapsed} min played${banked ? ' · banked' : ''}</p>`;
+  return h; };
+
+  const back = phases[at - 1];
+  const forward = next ? `<button type="button" class="big" data-a="jump" data-k="${next[0]}">Next: ${next[1]}</button>`
+    : `<button type="button" class="big" data-a="bank" data-p="${primary}" data-s="${secondary}">${banked ? 'Update score' : you ? `Bank +${primary + secondary} VP` : 'Bank scores'}</button>`;
+  let h = `${top}<main id="main"><section class="sec${ph === 'stop' ? ' stop' : ''}" id="p-${ph}" data-ph="${ph}">${draw[ph]()}${ph === 'stop' ? '' : yourStrats(c, s, ph)}${lookUps(c, s, ph)}</section></main>
+   <div class="stick bar"><div class="steps2">${back ? `<button type="button" class="big alt" data-a="jump" data-k="${back[0]}">Back</button>` : '<span></span>'}${armiesButton()}${forward}</div></div>`;
   if (ui.trail.length) h += termSheet(c);
-  else if (ui.sheet) h += ui.sheet === '@opp' ? (THEIRS ? theirSheet(s) : '') : ui.sheet === '@shoot' ? shootSheet(c) : ui.sheet === '@rule' ? ruleSheet(c, ui.open) : sheet(s, ui.sheet);
+  else if (ui.sheet) h += (PANELS[ui.sheet] ? PANELS[ui.sheet].draw(c, s, ph) : sheet(s, ui.sheet));
   if (ui.pick && !isFixed() && cards.some(x => x.id === ui.pick)) h += pickSheet(s, ui.pick);
   return h;
 }
@@ -2680,8 +2812,8 @@ function viewSetup() {
   let body = '';
   if (step === 0) body = `${howButton()}${installCard()}
     <div class="card"><h2>How much should Muster explain?</h2>
-    <div class="seg lv">${btn('Explain in full', FULL, 'data-a="level" data-v="1"')}${btn('Short reminders', !FULL, 'data-a="level" data-v=""')}</div>
-    <p style="margin:8px 0 0">${FULL ? 'Each phase says what happens and why, and core rules are written for someone new to the game.' : 'One line per rule, for players who know the game.'} You can switch at any point in a game without losing anything.</p></div>
+    ${levelPick()}
+    <p style="margin:8px 0 0">${FULL ? 'Rules are written for someone new to the game.' : 'One line per rule, for players who know the game.'} You can switch at any point in a game without losing anything.</p></div>
     ${armyCard(MINE, 'you')}
     <div class="card"><h2>Warlord</h2><p class="hint">${chars.length ? (MINE.units.some(u => u.warlord) ? 'Taken from your list. Tap to change it.' : 'Your list has none yet. Pick one.') : 'No Characters on this list. If that’s wrong, change the unit in your list and mark it as a Character.'}</p>
     <div class="seg" style="margin-top:8px">${chars.map(id => btn(unitName(id), SETUP.warlord === id, `data-a="set" data-k="warlord" data-v="${id}"`)).join('')}</div>
@@ -2717,13 +2849,19 @@ function viewSetup() {
     <div class="card"><h2>Ready check</h2>
     ${[[!!SETUP.warlord && all.includes(SETUP.warlord), 'Warlord: ' + (SETUP.warlord ? unitName(SETUP.warlord) : 'not picked')], [true, many(Object.values(SETUP.attach).filter(Boolean).length, 'leader') + ' attached'], [true, many(resUnits.length, 'unit') + ' in Reserves'], [true, 'Mission: ' + (mission()?.n || 'set by hand')], [!isFixed() || SETUP.fixed.length === 2, 'Secondaries: ' + (isFixed() ? SETUP.fixed.map(id => SEC[id].n).join(' + ') || 'none picked' : '2 random each turn')], [pts <= limit, pts + ' / ' + limit + ' pts'], [true, THEIRS ? 'Their list: ' + many(THEIRS.units.length, 'unit') : 'Their list: not imported'], [true, (SETUP.youFirst ? 'You' : SETUP.opponent) + ' go' + (SETUP.youFirst ? '' : 'es') + ' first']].map(([ok, t]) => `<div class="unitline"><span>${esc(t)}</span><span style="color:var(${ok ? '--vp' : '--warn'});font-weight:700">${ok ? '✓' : '!'}</span></div>`).join('')}</div>`;
   return `<div class="setup">
-  <h1>${LOG.length ? 'Game setup' : 'New game'}</h1>
+  <h1>${!LOG.length ? 'New game' : step ? 'Game setup' : 'Home'}</h1>${LOG.length && !step ? resumeCard() : ''}
   <nav aria-label="Setup steps" style="display:grid;grid-template-columns:repeat(${STEPS.length},minmax(0,1fr));gap:4px;margin-top:10px">${STEPS.map((n, i) => `<button type="button" data-a="step" data-i="${i}" aria-current="${i === step ? 'step' : 'false'}" style="min-height:44px;padding:4px 2px;border:0;border-bottom:4px solid ${i <= step ? 'var(--you)' : 'var(--line)'};background:none;font-size:12px;font-weight:${i === step ? 800 : 600};color:${i === step ? 'var(--you)' : 'var(--mute)'}">${i + 1}. ${n}</button>`).join('')}</nav>
   ${body}
   <div class="steps2">${step > 0 ? '<button type="button" class="big alt" data-a="step" data-i="' + (step - 1) + '">Back</button>' : ''}${step < last ? '<button type="button" class="big" data-a="step" data-i="' + (step + 1) + '">Next: ' + STEPS[step + 1] + '</button>' : `<button type="button" class="big" data-a="startGame">${LOG.length ? 'Back to the game' : 'Start round 1'}</button>`}</div>
-  ${LOG.length ? '<button type="button" class="big alt" data-a="newGame">Start a new game (clears this one)</button>' : ''}
   <p class="foot">Rule summaries are short, in my own words, from the 11th edition faction pack and datasheets as of December 2026, checked against community rules references. If your own datasheet or app says something different, trust that.</p>
   ${ui.sheet === '@how' ? howSheet() : ''}</div>`;
+}
+// The way back into a game that is running. Starting again needs a second tap, because it clears this one.
+function resumeCard() {
+  const [round, side] = TURNS[state().idx], ph = phasesFor(side).find(([id]) => id === ui.ph) || PH[0];
+  return `<div class="card"><h2>Your game is saved</h2><p>Round ${round} · ${side === 'you' ? 'your' : esc(SETUP.opponent) + '’s'} turn · ${ph[2] || ph[1]}</p>
+   <button type="button" class="big" data-a="startGame">Back to the game</button>
+   <button type="button" class="big alt" data-a="newGame">${ui.wipe ? 'Tap again to clear this game' : 'Start a new game'}</button></div>`;
 }
 
 // ==== src/app/back-button.js ====
@@ -2731,7 +2869,7 @@ function viewSetup() {
 // Every panel that opens adds one step to the browser's history, and each press of back uses one up.
 let backSteps = history.state?.muster || 0;
 function watchBack() {
-  const open = !!document.querySelector('.sheet'), depth = open ? (ui.sheet || ui.view === 'build' || !ui.trail.length ? 1 : 0) + ui.trail.length : 0;
+  const open = !!document.querySelector('.sheet'), depth = open ? (ui.up ? 2 : ui.sheet || ui.view === 'build' || !ui.trail.length ? 1 : 0) + ui.trail.length : 0;
   document.documentElement.classList.toggle('held', open); // the page behind stays where it is
   while (backSteps < depth) history.pushState({ muster: ++backSteps }, '');
 }
@@ -2739,7 +2877,7 @@ window.addEventListener('popstate', () => {
   backSteps = history.state?.muster || 0;
   const panel = document.querySelector('.sheet');
   // Without a panel, this step was left over from one that was closed another way, so go on.
-  if (!panel) history.back(); else if (ui.trail.length) termBack(); else panel.click();
+  if (!panel) history.back(); else if (ui.trail.length) termBack(); else if (ui.up) panelBack(); else panel.click();
 });
 
 // ==== src/app/builder-taps.js ====
@@ -2831,6 +2969,7 @@ function render() {
   const main = document.getElementById('main'), y = main ? window.scrollY : 0;
   app.classList.toggle('full', FULL);
   app.innerHTML = ui.view === 'import' && ui.imp ? viewImport() : ui.view === 'build' && ui.bld ? viewBuild() : ui.view === 'game' && LOG.length ? viewGame() : viewSetup();
+  if (ui.view === 'game' && LOG.length) savePhase();
   if (main) window.scrollTo(0, y);
   howPlace();
   watchBack();
@@ -2844,25 +2983,24 @@ app.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a, d = el.dataset;
   if (el.getAttribute('aria-disabled') === 'true') return;
+  const wipe = ui.wipe; ui.wipe = false;
   switch (a) {
     case 'noop': break;
     case 'ans': act({ t: 'ans', k: d.k, v: JSON.parse(d.v) }); break;
     case 'arrive': act({ t: 'arrive', id: d.id }); break;
-    case 'go': { const s = state(); const to = s.idx + +d.d; ui.ph = 'cmd'; act({ t: 'go', idx: to, ...drawFor(s, to) }); window.scrollTo(0, 0); break; }
-    case 'strat': act({ t: 'strat', id: d.id, side: d.side, cp: +d.cp }); break;
+    case 'go': goTurn(state().idx + +d.d); break;
+    case 'strat': act({ t: 'strat', id: d.id, side: d.side, cp: +d.cp }); if (ui.sheet === '@strat') closeSheet(); break;
+    case 'stratInfo': ui.sheet = '@strat'; ui.open = d.id; render(); document.querySelector('.sheet .ib')?.focus(); break;
+    case 'panelBack': panelBack(); break;
+    case 'army': ui.army = d.k; render(); document.querySelector(`[data-a=army][data-k=${d.k}]`)?.focus(); break;
     case 'cp': act({ t: 'cp', side: d.side, d: +d.d }); break;
     case 'hp': { const s = state(), cur = s.units[d.id].hp, nx = { ok: 'half', half: 'dead', dead: 'ok' }[cur]; act({ t: 'unit', id: d.id, patch: { hp: nx } }); break; }
-    case 'bank': { const s = state(); act({ t: 'bank', p: +d.p, s: +d.s }); if (s.idx < TURNS.length - 1) { ui.ph = 'cmd'; act({ t: 'go', idx: s.idx + 1, ...drawFor(s, s.idx + 1) }); window.scrollTo(0, 0); } break; }
-    case 'open': ui.sheet = '@rule'; ui.open = d.k; render(); document.querySelector('.sheet .ib')?.focus(); break;
+    case 'bank': { const s = state(); act({ t: 'bank', p: +d.p, s: +d.s }); if (s.idx < TURNS.length - 1) goTurn(s.idx + 1); break; }
+    case 'open': ui.open = d.k; openInside('@rule', el); break;
     case 'install': { const e = installEvent; installEvent = null; e?.prompt(); redrawInstall(); break; } // each event works once
-    case 'level': {
-      // The text above changes height, so keep the button that was tapped where it was on screen.
-      const sec = el.closest('section')?.id, find = () => sec ? document.querySelector(`#${sec} [data-a=level]`) : [...document.querySelectorAll('[data-a=level]')].find(x => x.dataset.v === d.v), y = el.getBoundingClientRect().top;
-      setFull(d.v == null ? !FULL : !!d.v); render();
-      const now = find(); window.scrollBy(0, now.getBoundingClientRect().top - y); now.focus({ preventScroll: true }); break;
-    }
+    case 'level': setFull(!!d.v); keepSheet(); document.querySelector(`[data-a=level][data-v="${d.v}"]`)?.focus({ preventScroll: true }); break;
     case 'more': ui.more = ui.more === d.k ? null : d.k; render(); break;
-    case 'sheet': ui.sheet = d.id; render(); break;
+    case 'sheet': openInside(d.id, el); break;
     case 'how': ui.sheet = '@how'; render(); document.querySelector('.sheet .ib')?.focus(); break;
     case 'howBack': howTurn(-1); break;
     case 'howNext': howTurn(1); break;
@@ -2878,18 +3016,19 @@ app.addEventListener('click', e => {
     case 'secSwap': { const s = state(), to = d.to || randomCards(s, TURNS[s.idx][0], 1)[0]; ui.pick = null; if (to) act({ t: 'secSwap', id: d.id, to, how: d.how }); else render(); break; }
     case 'secDrop': act({ t: 'secDrop', id: d.id, cp: +d.cp }); break;
     case 'fix': { const f = SETUP.fixed, i = f.indexOf(d.id); if (i >= 0) f.splice(i, 1); else { if (f.length > 1) f.shift(); f.push(d.id); } persist(); render(); break; }
-    case 'jump': { const t = document.getElementById('p-' + d.k); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - document.querySelector('.top').offsetHeight + 1, behavior: 'smooth' }); break; }
-    case 'undo': if (LOG.length > 1) { LOG.pop(); persist(); render(); } break;
-    case 'toSetup': ui.view = 'setup'; render(); window.scrollTo(0, 0); break;
+    case 'jump': showPhase(d.k); break;
+    // Undo goes back to the phase where the tap was made, so you can see what changed.
+    case 'undo': if (LOG.length > 1) { const was = LOG.pop(); persist(); if (was.ph && was.ph !== ui.ph) showPhase(was.ph); else render(); } break;
+    case 'toSetup': ui.view = 'setup'; ui.step = 0; render(); window.scrollTo(0, 0); break;
     case 'set': SETUP[d.k] = d.j ? JSON.parse(d.j) : d.v; TURNS = turnsFor(SETUP); persist(); render(); break;
     case 'reserve': SETUP.reserve[d.id] = !SETUP.reserve[d.id]; persist(); render(); break;
     case 'step': ui.step = +d.i; render(); window.scrollTo(0, 0); break;
     case 'homerSet': SETUP.homers = SETUP.homers || {}; SETUP.homers[d.id] = !SETUP.homers[d.id]; persist(); render(); break;
-    case 'homer': act({ t: 'homer', id: d.id, v: d.v === 'null' ? null : d.v }); break;
+    case 'once': act({ t: 'once', id: d.id, k: d.k }); refocus(d); break;
+    case 'homer': act({ t: 'homer', id: d.id, v: el.checked ? 'removed' : 'placed' }); refocus(d); break;
     case 'homerIngress': act({ t: 'homerIngress', id: d.id }); break;
-    case 'startGame': if (!LOG.length) { SETUP.mission = missionId(); TURNS = turnsFor(SETUP); act({ t: 'start', ...drawFor(state(), 0) }); } ui.view = 'game'; ui.ph = 'cmd'; render(); window.scrollTo(0, 0); break;
+    case 'startGame': if (!LOG.length) { SETUP.mission = missionId(); TURNS = turnsFor(SETUP); ui.ph = 'cmd'; act({ t: 'start', ...drawFor(state(), 0) }); } ui.view = 'game'; render(); window.scrollTo(0, 0); break;
     case 'opp': act({ t: 'opp', id: d.id }); break;
-    case 'oppUnit': ui.oppOpen = ui.oppOpen === d.id ? null : d.id; keepSheet(); break;
     case 'showList': ui.list = ui.list === d.k ? null : d.k; render(); break;
     case 'import': startImport(d.k); render(); window.scrollTo(0, 0); break;
     case 'useSample': useArmy('you', null); render(); break;
@@ -2909,10 +3048,24 @@ app.addEventListener('click', e => {
     case 'impDrop': { const a = ui.imp.army, id = ui.imp.open; a.units = a.units.filter(u => u.id !== id); Object.keys(a.attach).forEach(l => { if (l === id || a.attach[l] === id) delete a.attach[l]; }); ui.imp.open = null; saveImport(); render(); break; }
     case 'impDone': closeUnit(); break;
     case 'impUse': useArmy(ui.imp.side, ui.imp.army); endImport(); break;
-    case 'newGame': LOG = []; SETUP.mission = ''; ui.view = 'setup'; persist(); render(); break;
+    case 'newGame': if (!wipe) { ui.wipe = true; render(); break; } LOG = []; SETUP.mission = ''; ui.view = 'setup'; persist(); render(); break;
     default: buildTap(a, d); // the army builder's own taps all start with b
   }
 });
+// A tick box is redrawn when it is tapped, so the keyboard goes back to it.
+function refocus(d) { [...document.querySelectorAll(`[data-a=${d.a}]`)].find(e => e.dataset.id === d.id && e.dataset.k === d.k)?.focus({ preventScroll: true }); }
+// Another phase starts at its top, with the screen reader and keyboard on its name.
+function showPhase(ph) { ui.ph = ph; render(); window.scrollTo(0, 0); document.querySelector('main h2')?.focus({ preventScroll: true }); }
+function goTurn(to) { const a = { t: 'go', idx: to, ph: ui.ph, ...drawFor(state(), to) }; ui.ph = 'cmd'; act(a); window.scrollTo(0, 0); }
+// Opens a panel. One opened from inside another remembers it (ui.up) and how far it was scrolled, so Back returns to the same place.
+function openInside(id, el) {
+  const list = el.closest('.sheet>div'); ui.up = list ? ui.sheet : null; ui.upY = list?.scrollTop || 0;
+  ui.sheet = id; render(); document.querySelector('.sheet .ib')?.focus();
+}
+function panelBack() {
+  const was = ui.sheet === '@rule' ? `[data-a=open][data-k="${ui.open}"]` : `[data-a=sheet][data-id="${ui.sheet}"]`; ui.sheet = ui.up; ui.up = null; render();
+  document.querySelector('.sheet>div').scrollTop = ui.upY; document.querySelector('.sheet ' + was)?.focus({ preventScroll: true });
+}
 // Each step puts the screen reader and keyboard at the new question.
 function showShoot() { render(); document.querySelector('.sheet .ask')?.focus(); }
 // Opening a term that is already open further back returns to it, so the trail never goes round in circles.
@@ -2926,10 +3079,10 @@ function termBack() {
   const panel = document.querySelector('.sheet>div'); if (panel) panel.scrollTop = y;
   document.querySelector(`${panel ? '.sheet' : 'main'} [data-a=term][data-id="${id}"]`)?.focus({ preventScroll: true });
 }
-function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const id = ui.pick, from = { '@shoot': '[data-a=shootOpen]', '@how': '[data-a=how]', '@rule': `[data-a=open][data-k="${ui.open}"]` }[ui.sheet], trail = ui.trail; ui.sheet = ui.pick = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
+function closeSheet() { if (ui.view === 'build') return closeBuildSheet(); const id = ui.pick, from = !ui.sheet ? '' : { '@shoot': '[data-a=shootOpen]', '@how': '[data-a=how]', '@rule': '[data-a=sheet][data-id="@rules"]', '@strat': `[data-a=stratInfo][data-id="${ui.open}"]` }[ui.sheet] || `[data-a=sheet][data-id="${ui.up || ui.sheet}"]`, trail = ui.trail; ui.sheet = ui.pick = ui.up = null; ui.trail = []; render(); if (id) document.querySelector(`[data-a=pick][data-id=${id}]`)?.focus(); if (from || trail.length) document.querySelector(from || `main [data-a=term][data-id="${trail[0].id}"]`)?.focus({ preventScroll: true }); }
 
 // ==== src/app/typing.js ====
-// Keys, choices in menus, typing and scrolling.
+// Keys, choices in menus and typing.
 window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ui.imp?.open) closeUnit(); else if (ui.bld?.open || ui.bld?.info || ui.bld?.det) closeBuildSheet(); else if (ui.sheet || ui.pick || ui.trail.length) closeSheet(); });
 app.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
@@ -2952,17 +3105,11 @@ app.addEventListener('input', e => {
   if (a === 'impKey') { keepSheet(); document.getElementById('u-key')?.focus(); }
 });
 app.addEventListener('input', e => { const el = e.target; if (el.dataset.a === 'held') { const span = el.nextElementSibling; if (span) span.firstElementChild.textContent = el.value; } });
-window.addEventListener('scroll', () => {
-  if (ui.view !== 'game') return;
-  const top = (document.querySelector('.top')?.offsetHeight || 0) + 20; let cur = 'cmd';
-  document.querySelectorAll('section[data-ph]').forEach(sct => { if (sct.getBoundingClientRect().top <= top) cur = sct.dataset.ph; });
-  if (cur !== ui.ph) { ui.ph = cur; document.querySelectorAll('.rail button').forEach(b => { b.classList.toggle('on', b.dataset.k === cur); }); }
-}, { passive: true });
 
 // ==== src/start.js ====
 // Runs last: opens the saved game and draws the first screen.
 function boot(data) {
-  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, trail: [], pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); }
+  try { if (data && data.doc) { loadDoc(data.doc); if (data.ui) ui = Object.assign(ui, data.ui, { sheet: null, up: null, trail: [], pick: null }); } else { const raw = localStorage.getItem(LS); if (raw) loadDoc(JSON.parse(raw)); readPhase(); }
     const draft = JSON.parse(localStorage.getItem(LS_IMPORT) || 'null'); if (draft && ['you', 'them'].includes(draft.side)) { ui.imp = draft; ui.view = 'import'; }
     else if (!LOG.length) { const d = readDraft(); if (d?.on && d.b) { ui.bld = openDraft(d); ui.view = 'build'; } } } catch (e) {}
   render();
